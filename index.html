@@ -266,8 +266,8 @@ const TWISTS = [
   { id: "windy", word: "Windy", name: "Windy", desc: "A steady wind pushes every shot.", color: "#6b7f92", games: ["golf", "coins", "skee", "blast", "rush", "splat"],
     apply: () => { const a = Math.random() * Math.PI * 2; WIND = [Math.cos(a) * 1.6, Math.sin(a) * 1.6]; } },
   { id: "rocket", word: "Rocket", name: "Rocket putts", desc: "Shots go 60% faster.", color: "#ff3b3b", games: ["golf", "coins", "potato"], apply: () => { SHOT_MULT = 1.6; } },
-  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward." }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street"],
-    apply: () => { HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
+  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", sand: "The tide comes after just 5 seconds." }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand"],
+    apply: () => { SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
   { id: "speedy", word: "Speedy", name: "Speedy targets", desc: "Targets pop up and drop twice as fast.", color: "#ffd23f", games: ["blast"], apply: () => { TARGET_SPEED = 1.9; } },
   { id: "big", word: "Big-Target", name: "Big targets", desc: "Targets are easier to hit.", color: "#5ccf4f", games: ["blast"], apply: () => { TARGET_SIZE = 1.5; } },
   { id: "rapid", word: "Rapid-Fire", name: "Rapid fire", desc: "The blaster fires three times as fast.", color: "#ff8a3d", games: ["blast", "rush", "splat"], apply: () => { FIRE_COOLDOWN = 0.07; } },
@@ -280,6 +280,8 @@ const TWISTS = [
   { id: "hungry", word: "Hungry-Fish", name: "Hungry fish", desc: "Fish bite every 4–12 seconds.", color: "#3fbf55", games: ["fish"], apply: () => { FISH_BITE = [4, 12]; } },
   { id: "monster", word: "Monster", name: "Monster fish", desc: "Tuna and sharks show up way more.", color: "#1d3557", games: ["fish"], apply: () => { FISH_BIG = 3; } },
   { id: "sense", word: "Super-Detector", name: "Super detector", desc: "Your metal detector hears treasure from twice as far.", color: "#2fa8ff", games: ["dig"], apply: () => { DET_RANGE = 2; } },
+  { id: "tide", word: "Monster-Waves", name: "Monster waves", desc: "Every wave is 40% stronger.", color: "#1d6fa5", games: ["sand"], apply: () => { SAND_TIDE = 1.4; } },
+  { id: "brigade", word: "Bucket-Brigade", name: "Bucket brigade", desc: "New buckets of sand arrive twice as fast.", color: "#ffb02e", games: ["sand"], apply: () => { SAND_REFILL = 2; } },
   { id: "traffic", word: "Rush-Hour", name: "Rush hour", desc: "Way more cars on every road.", color: "#ff3b3b", games: ["street"], apply: () => { TRAFFIC = 1.8; } },
   { id: "lucky", word: "Lucky", name: "Lucky street", desc: "Every bush, fridge and cupboard hides something.", color: "#3fbf55", games: ["street"], apply: () => { LUCKY = 1; } },
   { id: "hop", word: "Super-Jump", name: "Super jump", desc: "Jumps go way higher and further.", color: "#3fbf55", games: ["race"], apply: () => { JUMP_MULT = 1.5; } },
@@ -289,6 +291,7 @@ function resetRules() {
   BLAST_TIME = 30; FIRE_COOLDOWN = 0.22; TARGET_SPEED = 1; TARGET_SIZE = 1; ROBOT_SPEED = 1; ROBOT_COUNT = 1; LIVES = 3;
   AVATAR_SPEED = 1; FRICTION_AV = 1; BOT_COUNT = 3; SPLAT_TIME = 60; RACE_LIMIT = 90; GOALS_TO_WIN = 3; PITCH_BALL_R = 0.45; JUMP_MULT = 1;
   BOWL_FRAMES = 5; KOTH_TIME = 45; COIN_SHOTS = 5; POTATO_POPS = 3; SKEE_BALLS = 9; DIG_TIME = 90; DET_RANGE = 1; HURRY_TIME = 15; TRAFFIC = 1; LUCKY = 0; FISH_BITE = [10, 45]; FISH_BIG = 1; FISH_TIME = fishMinutes * 60;
+  SAND_BUILD = 20; SAND_TIDE = 1; SAND_REFILL = 1;
   activeTwists = [];
 }
 function applyTwists(list) { resetRules(); activeTwists = list; for (const t of list) t.apply(); }
@@ -822,6 +825,7 @@ const GAMES = {
   potato: { name: "Hot Potato Golf", needs: "start", needLabel: "at least 6 tiles" },
   dig: { name: "Treasure Hunt", needs: "", needLabel: "" },
   street: { name: "Street Hop", needs: "", needLabel: "" },
+  sand: { name: "Sandcastle Smash", needs: "", needLabel: "" },
   skee: { name: "Skee Blast", needs: "start", needLabel: "some tiles at least 5 m from the tee" },
 };
 // Mini-golf, Coin Dash and Hot Potato Golf all putt balls with the same physics and controls.
@@ -830,7 +834,7 @@ function validity(g = game) {
   let starts = 0, goals = 0, targets = 0, nets = 0;
   for (const p of grid.values()) { if (p.type === "start") starts++; if (p.type === "goal") goals++; if (p.type === "target") targets++; if (p.type === "net") nets++; }
   if (g === "pitch") return { starts, goals, targets, nets, need: nets >= 2 ? 1 : 0, ok: nets >= 2, noTee: true };
-  if (g === "fish" || g === "dig" || g === "street") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
+  if (g === "fish" || g === "dig" || g === "street" || g === "sand") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
   if (g === "skee") { const st = findStart(), ok = !!st && skeeRingCells(st).length >= 3; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
   if (g === "coins" || g === "potato") { const ok = grid.size >= 6; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
   if (g === "koth") { const hill = grid.size >= 6 && [...grid.values()].some(p => p.lvl >= 1); return { starts, goals, targets, nets, need: hill ? 1 : 0, ok: hill, noTee: true }; }
@@ -851,6 +855,7 @@ function startPlay() {
   if (game === "koth") return startKoth();
   if (game === "fish") return startFish();
   if (game === "dig") return startDig();
+  if (game === "sand") return startSand();
   if (game === "street") return startStreet();
   if (game === "coins") return startCoins();
   if (game === "potato") return startPotato();
@@ -1244,6 +1249,197 @@ function updateDig(dt) {
       if (players.every(p => p.done)) showResults();
       else { turn = (turn + 1) % players.length; readyDigTurn(); }
     }, 1400);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// SANDCASTLE SMASH (Kirin's idea). Stack buckets of sand into walls in front of your flag tower, then the tide
+// comes in. Each wave is 7 columns of water. A column loses strength when it hits sand (and washes some away).
+// Water that reaches the flag tower knocks it down; water that gets past the walls floods it by one level.
+// The flag tower can't be fixed, so walls are the only defence. Pass the phone; most waves survived wins.
+// Tuned with a simulation: no building lasts about 3 waves, a good front wall about 10.
+// ---------------------------------------------------------------------------
+let SAND_BUILD = 20, SAND_TIDE = 1, SAND_REFILL = 1, sand = null, sandKit = null;
+const SAND_COLS = 7, SAND_ROWS = 6, SAND_KEEP = [5, 3], SAND_MAXH = 4, SAND_LAYER = 0.3, SAND_GAP = 5, SAND_START = 30;
+const sandX = (c) => -8 + c, sandY = (r) => 3 - r; // plane coords of a cell's middle (row 0 is next to the sea)
+const isSandKeep = (r, c) => r === SAND_KEEP[0] && c === SAND_KEEP[1];
+function getSandKit() {
+  if (sandKit) return sandKit;
+  sandKit = {
+    layer: new THREE.CylinderGeometry(0.36, 0.46, SAND_LAYER, 10), keep: new THREE.CylinderGeometry(0.42, 0.5, SAND_LAYER, 12),
+    tooth: new THREE.BoxGeometry(0.14, 0.14, 0.14), pole: new THREE.CylinderGeometry(0.025, 0.025, 1.1, 6), flag: new THREE.PlaneGeometry(0.5, 0.3),
+    sand: [new THREE.MeshLambertMaterial({ color: "#d3a352" }), new THREE.MeshLambertMaterial({ color: "#c29247" })],
+    white: new THREE.MeshLambertMaterial({ color: "#ffffff" }),
+  };
+  return sandKit;
+}
+function makeSandCell(h, keep, color) { // a stack of upside-down buckets of sand, with little battlements on top
+  const k = getSandKit(), g = new THREE.Group();
+  for (let i = 0; i < h; i++) { const m = new THREE.Mesh(keep ? k.keep : k.layer, k.sand[i % 2]); m.position.y = SAND_LAYER * (i + 0.5); m.castShadow = m.receiveShadow = true; g.add(m); }
+  const top = SAND_LAYER * h;
+  if (h > 0) { const n = keep ? 6 : 4, r = keep ? 0.34 : 0.28; for (let i = 0; i < n; i++) { const t = new THREE.Mesh(k.tooth, k.sand[0]), a = i / n * Math.PI * 2; t.position.set(Math.cos(a) * r, top + 0.07, Math.sin(a) * r); t.castShadow = true; g.add(t); } }
+  if (keep) {
+    const pole = new THREE.Mesh(k.pole, k.white); pole.position.y = top + 0.55; g.add(pole);
+    const flag = new THREE.Mesh(k.flag, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide })); flag.position.set(0.25, top + 0.95, 0); flag.castShadow = true; g.add(flag);
+  }
+  return netTrack(g, "sandcell", `${h}|${keep ? 1 : 0}|${color}`);
+}
+function makeSandPlot() { // the patch of packed sand you build on, with faint lines so you can see the squares
+  const g = new THREE.Group(), lineMat = new THREE.MeshBasicMaterial({ color: "#9c7434" });
+  const patch = new THREE.Mesh(new THREE.PlaneGeometry(SAND_COLS, SAND_ROWS), new THREE.MeshLambertMaterial({ color: "#b98a3e" }));
+  patch.rotation.x = -Math.PI / 2; patch.receiveShadow = true; g.add(patch);
+  for (let c = 0; c <= SAND_COLS; c++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.04, SAND_ROWS), lineMat); l.rotation.x = -Math.PI / 2; l.position.set(c - SAND_COLS / 2, 0.003, 0); g.add(l); }
+  for (let r = 0; r <= SAND_ROWS; r++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(SAND_COLS, 0.04), lineMat); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.003, r - SAND_ROWS / 2); g.add(l); }
+  return netTrack(g, "sandplot", "#dcb86c");
+}
+function makeSandWave() { // one column of a wave: a block of sea water with foam on top (moved up and down, never stretched, so Play Together can copy it)
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1, 0.8), new THREE.MeshStandardMaterial({ color: "#59c3f0", roughness: 0.2, transparent: true, opacity: 0.85 }));
+  const foam = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.14, 0.84), new THREE.MeshLambertMaterial({ color: "#ffffff" })); foam.position.y = 0.5; m.add(foam);
+  return netTrack(m, "sandwave", "#59c3f0");
+}
+function sandCellRebuild(r, c) {
+  const s = sand, old = s.meshes[r][c], keep = isSandKeep(r, c), h = Math.max(0, s.cells[r][c]);
+  if (old) scene.remove(old);
+  s.meshes[r][c] = null;
+  if (h === 0 && !keep) return;
+  const m = makeSandCell(h, keep, PLAYER_COLORS[players[turn].i] === "#ffffff" ? "#ff3b3b" : PLAYER_COLORS[players[turn].i]);
+  m.position.set(sandX(c), 0.04, -sandY(r)); scene.add(m); s.meshes[r][c] = m;
+}
+function sandPalm(hide) { // the palm tree next to the castle blocks the view, so it steps aside during the game
+  const p = buildBeach().children.find(o => o.position.x === -7 && o.position.z === 4); if (p) p.visible = !hide;
+}
+function sandCam() {
+  const p = innerWidth < innerHeight;
+  controls.target.set(-5, 0.4, -0.4); // from the right, so the palm tree at (-7, -4) isn't in the way
+  camera.position.set(p ? -4.6 : 0, p ? 12 : 8.5, p ? 6 : 7.4); camera.lookAt(controls.target);
+}
+function stopSand() {
+  if (!sand) return;
+  for (const row of sand.meshes) for (const m of row) if (m) scene.remove(m);
+  scene.remove(sand.plot);
+  if (sand.wave) for (const g of sand.wave.segs) scene.remove(g.mesh);
+  sandPalm(false);
+  sand = null;
+}
+function startSand() {
+  stopAvatarGames(); stopFish(); stopSand();
+  for (const pl of players) scene.remove(pl.mesh);
+  players = [];
+  for (let i = 0; i < playerCount; i++) players.push({ i, score: 0, done: false, mesh: new THREE.Group() });
+  turn = 0;
+  setMode("play");
+  readySandTurn();
+}
+function readySandTurn() {
+  const pl = players[turn];
+  stopSand();
+  sandPalm(true);
+  const cells = Array.from({ length: SAND_ROWS }, () => Array(SAND_COLS).fill(0));
+  cells[SAND_KEEP[0]][SAND_KEEP[1]] = 3;
+  sand = { cells, meshes: cells.map(row => row.map(() => null)), plot: makeSandPlot(), buckets: SAND_START, phase: "build", buildLeft: SAND_BUILD,
+    waveT: 0, wave: null, waves: 0, refillT: 0, running: false, shown: -1 };
+  sand.plot.position.set(-5, 0.035, -0.5); scene.add(sand.plot);
+  sandCellRebuild(SAND_KEEP[0], SAND_KEEP[1]);
+  sandCam();
+  sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Build your sandcastle!"}</h2>
+    <p>You have ${SAND_BUILD} seconds and ${SAND_START} buckets of sand. ${ctl("Tap", "Click")} a square to stack a bucket there (up to ${SAND_MAXH} high). Then the tide comes in, and every wave is bigger than the last. Walls between the sea and your 🚩 flag tower soak up the water. The flag tower can't be fixed, so build walls! More buckets arrive during the tide.</p>
+    <button class="btn primary" id="goSand">Start building!</button>`, (h, close) => { h.querySelector("#goSand").onclick = () => { beepInit(); close(); if (sand) sand.running = true; renderHud(); }; });
+  renderHud();
+}
+function sandCellAt(ev) { // which square was tapped: try the tops of tall stacks first so they're easy to hit
+  for (let h = SAND_MAXH; h >= 0; h--) {
+    const g = groundHit(ev, 0.04 + h * SAND_LAYER); if (!g) continue;
+    const c = Math.round(g[0] + 8), r = Math.round(3 - g[1]);
+    if (c < 0 || c >= SAND_COLS || r < 0 || r >= SAND_ROWS) continue;
+    if (sand.cells[r][c] >= h) return [r, c];
+  }
+  return null;
+}
+function sandTap(ev) {
+  const s = sand; if (!s || !s.running) return;
+  beepInit();
+  const rc = sandCellAt(ev); if (!rc) return;
+  const [r, c] = rc;
+  if (isSandKeep(r, c)) { toast("The flag tower can't be fixed. Build walls in front of it!"); return; }
+  if (s.cells[r][c] >= SAND_MAXH) { toast("That one's as tall as it gets"); return; }
+  if (s.buckets < 1) { toast(s.phase === "build" ? "Out of sand!" : "Out of sand! More buckets are coming…"); return; }
+  s.buckets--; s.cells[r][c]++; sandCellRebuild(r, c);
+  burst(sandX(c), sandY(r), s.cells[r][c] * SAND_LAYER, "#e6c27a");
+  beep(260 + s.cells[r][c] * 90, 0.06, 0.05, "triangle");
+  if (s.phase === "build" && s.buckets === 0) s.buildLeft = Math.min(s.buildLeft, 2); // all spent: bring the tide
+  renderHud();
+}
+function sandWave() { // work out what this wave will do to each column, then animate it rolling in
+  const s = sand, w = s.waves + 1, segs = [];
+  for (let c = 0; c < SAND_COLS; c++) {
+    let st = Math.max(0, (0.8 + 0.3 * w) * SAND_TIDE + (Math.random() * 1.2 - 0.6));
+    const g = { c, mesh: makeSandWave(), y: 6.5, stop: -3.5, hits: [], cur: st, flood: false };
+    if (st <= 0) g.stop = 4.2;
+    for (let r = 0; r < SAND_ROWS && st > 0; r++) {
+      const h = s.cells[r][c];
+      if (isSandKeep(r, c)) { g.hits.push({ r, keep: Math.max(1, Math.ceil(st / 2)), s: 0 }); st = 0; g.stop = sandY(r) + 0.5; break; }
+      if (h > 0) { const lost = Math.min(h, Math.ceil(st / 2)); st -= h * 1.2; g.hits.push({ r, lost, s: Math.max(0, st) }); if (st <= 0) g.stop = sandY(r) + 0.5; }
+      else { st -= 0.35; if (st <= 0) g.stop = sandY(r); }
+    }
+    g.flood = c !== SAND_KEEP[1] && st > 0;
+    g.mesh.position.set(sandX(c), -0.5, -g.y); scene.add(g.mesh);
+    segs.push(g);
+  }
+  s.wave = { segs, fade: 0, ended: false };
+  beep(110, 0.5, 0.05, "sine");
+}
+function sandHitKeep(n, why) {
+  const s = sand, [kr, kc] = SAND_KEEP;
+  s.cells[kr][kc] = Math.max(0, s.cells[kr][kc] - n); sandCellRebuild(kr, kc);
+  burst(sandX(kc), sandY(kr), 0.6, "#59c3f0"); burst(sandX(kc), sandY(kr), 0.4, "#e6c27a");
+  beep(150, 0.25, 0.07, "sawtooth");
+  toast(s.cells[kr][kc] > 0 ? why : "Your flag tower washed away!");
+}
+function updateSand(dt) {
+  const s = sand; if (!s) return;
+  if (s.running && s.phase === "build") {
+    s.buildLeft -= dt;
+    const secs = Math.max(0, Math.ceil(s.buildLeft)); if (secs !== s.shown) { s.shown = secs; renderHud(); }
+    if (s.buildLeft <= 0) { s.phase = "tide"; s.waveT = 0; toast("Here comes the tide!"); renderHud(); }
+  } else if (s.running && s.phase === "tide") {
+    s.refillT += dt * SAND_REFILL;
+    if (s.refillT >= 0.5) { const n = Math.floor(s.refillT / 0.5); s.refillT -= n * 0.5; s.buckets = Math.min(40, s.buckets + n); renderHud(); }
+    s.waveT -= dt;
+    if (s.waveT <= 0 && !s.wave) { s.waveT = SAND_GAP; sandWave(); renderHud(); }
+  }
+  const wv = s.wave; if (!wv) return;
+  let moving = false;
+  for (const g of wv.segs) {
+    if (g.y > g.stop) { g.y = Math.max(g.stop, g.y - 5 * dt); moving = true; }
+    while (g.hits.length && g.y <= sandY(g.hits[0].r) + 0.5) {
+      const hit = g.hits.shift(); g.cur = hit.s;
+      if (hit.keep) sandHitKeep(hit.keep, "Splash! The wave hit your flag tower!");
+      else { s.cells[hit.r][g.c] = Math.max(0, s.cells[hit.r][g.c] - hit.lost); sandCellRebuild(hit.r, g.c); burst(sandX(g.c), sandY(hit.r), 0.3, "#ffffff"); }
+    }
+    const hgt = Math.min(1.1, 0.25 + 0.16 * g.cur);
+    g.mesh.position.set(sandX(g.c), hgt - 0.5 - wv.fade * (hgt + 0.1), -g.y);
+  }
+  if (!moving && !wv.ended) { // every column has stopped: anything that got past the walls floods the tower
+    wv.ended = true;
+    if (wv.segs.some(g => g.flood)) sandHitKeep(1, "Water got past your walls and flooded the tower!");
+  }
+  if (wv.ended) {
+    wv.fade = Math.min(1, wv.fade + dt * 1.6);
+    if (wv.fade >= 1) {
+      for (const g of wv.segs) scene.remove(g.mesh);
+      s.wave = null;
+      const pl = players[turn];
+      if (s.cells[SAND_KEEP[0]][SAND_KEEP[1]] > 0) { s.waves++; pl.score = s.waves; renderHud(); }
+      else if (s.running) {
+        s.running = false; s.phase = "over"; pl.score = s.waves; pl.done = true; renderHud();
+        toast(`Washed away after ${s.waves} wave${s.waves === 1 ? "" : "s"}!`);
+        setTimeout(() => {
+          if (!sand || game !== "sand" || mode !== "play") return;
+          if (players.every(p => p.done)) showResults();
+          else { turn = (turn + 1) % players.length; readySandTurn(); }
+        }, 1800);
+      }
+    }
   }
 }
 
@@ -2783,7 +2979,7 @@ function stopAvatarGames() {
   if (splat) { removeAvatar(splat.you); splat.bots.forEach(removeAvatar); splat.shots.forEach(s => scene.remove(s.mesh)); splat = null; }
   if (race) { removeAvatar(race.you); race = null; }
   if (pitch) { pitch.members.flat().forEach(removeAvatar); scene.remove(pitch.ball.mesh); pitch = null; }
-  stopDig(); stopStreet();
+  stopDig(); stopStreet(); stopSand();
 }
 
 // Pointer handling for the character games (called from the canvas listeners first).
@@ -2949,6 +3145,7 @@ canvas.addEventListener("pointerdown", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("down", ev); return; }
+  if (mode === "play" && game === "sand") { sandTap(ev); return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("down", ev); return; }
   down = { x: ev.clientX, y: ev.clientY, t: performance.now(), id: ev.pointerId };
   if (mode === "play" && (putting() || (game === "bowl" && bowl && bowl.phase === "aim") || (game === "skee" && skee && !skee.ball && !skee.over)) && !shotLive && players[turn] && !players[turn].done && !players[turn].bot) {
@@ -2965,6 +3162,7 @@ canvas.addEventListener("pointermove", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("move", ev); return; }
+  if (mode === "play" && game === "sand") return;
   if (mode === "play" && isAvatarGame()) { avatarPointer("move", ev); return; }
   if (aiming) { const b = players[turn].ball, g = groundHit(ev, b.z); if (g) aiming.cur = g; return; }
   if (mode === "build" && ev.pointerType === "mouse") {
@@ -2978,6 +3176,7 @@ canvas.addEventListener("pointerup", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("up", ev); return; }
+  if (mode === "play" && game === "sand") return;
   if (mode === "play" && isAvatarGame()) { avatarPointer("up", ev); return; }
   if (aiming) {
     const [dx, dy] = [aiming.start[0] - aiming.cur[0], aiming.start[1] - aiming.cur[1]];
@@ -2996,7 +3195,7 @@ canvas.addEventListener("pointerup", ev => {
     const t = blastAimPoint(ev); if (t) fireAt(t);
   }
 });
-canvas.addEventListener("pointercancel", (ev) => { if (Net.mirror) { guestPointer("up", ev); return; } if (isAvatarGame()) avatarPointer("up", ev); aiming = null; down = null; if (!(mode === "play" && isAvatarGame())) controls.enabled = true; aimGroup.visible = false; });
+canvas.addEventListener("pointercancel", (ev) => { if (Net.mirror) { guestPointer("up", ev); return; } if (isAvatarGame()) avatarPointer("up", ev); aiming = null; down = null; if (!(mode === "play" && (isAvatarGame() || game === "sand"))) controls.enabled = true; aimGroup.visible = false; });
 
 const controls = new THREE.OrbitControls(camera, canvas);
 controls.target.set(0, 0, 0);
@@ -3038,8 +3237,8 @@ function toast(msg) {
 function setMode(m) {
   mode = m;
   board.visible = m === "build"; cursor.visible = false;
-  controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee")); // these games steer the camera themselves
-  showBeach((game === "fish" || game === "dig") && m !== "build");
+  controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee" || game === "sand")); // these games steer the camera themselves
+  showBeach((game === "fish" || game === "dig" || game === "sand") && m !== "build");
   kerbsDirty = true;
   const off = camera.position.clone().sub(controls.target);
   const shooter = game === "blast" || game === "rush";
@@ -3063,6 +3262,8 @@ function setMode(m) {
     controls.target.set(0, 0.5, -20); camera.position.set(3, 6, 4);
   } else if (m === "preview" && game === "dig") { // look down the sand
     controls.target.set(0, 0, 6); camera.position.set(0, 9, 17);
+  } else if ((m === "preview" || m === "play") && game === "sand") { // look over the castle out to sea
+    sandCam();
   } else if (m === "preview" && game === "street") { // a town to hop across
     streetPreview();
   } else if (m === "preview" && grid.size) { // frame this arena behind the lobby card
@@ -3102,6 +3303,15 @@ function renderHud() {
     top.innerHTML = chips(p => p.score);
     const cur = players[turn], secs = dig ? Math.max(0, Math.ceil(dig.timeLeft)) : 0;
     bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="width:min(420px,88vw);padding:10px 12px;display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px"><span>📡 Metal detector</span><span id="detPct">0%</span></div><div style="height:22px;border-radius:11px;background:#e6edf3;overflow:hidden"><div id="detBar" style="height:100%;width:0%;background:var(--go);border-radius:11px"></div></div></div><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums">${cur ? `${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · ${cur.score} pts · ${cur.finds.length} found` : ""}</div>${hint(ctl("Left thumb: walk · tap the right side: dig", "WASD or arrow keys: walk · Space: dig"))}</div>`;
+    return;
+  }
+  if (mode === "play" && game === "sand") {
+    top.innerHTML = chips(p => `${p.score} 🌊`);
+    const s = sand, cur = players[turn];
+    if (!s || !cur) { bottom.innerHTML = ""; return; }
+    const keepH = s.cells[SAND_KEEP[0]][SAND_KEEP[1]], left = Math.max(0, Math.ceil(s.buildLeft));
+    const status = s.phase === "build" ? `<span style="color:${left <= 5 ? "var(--warn)" : "var(--ink)"}">⏳ tide in ${left}s</span>` : `🌊 ${s.waves} wave${s.waves === 1 ? "" : "s"} survived`;
+    bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}🪣 ${s.buckets} · ${status} · 🚩 ${"▮".repeat(keepH)}${"▯".repeat(Math.max(0, 3 - keepH))}</div>${hint(s.phase === "build" ? ctl("Tap the sand to stack buckets. Build walls between the sea and your flag!", "Click the sand to stack buckets. Build walls between the sea and your flag!") : "Patch your walls! Every wave is bigger.")}</div>`;
     return;
   }
   if (mode === "play" && game === "street") {
@@ -3232,7 +3442,7 @@ function sheet(html, wire) {
   wire(host, close);
 }
 
-const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗" };
+const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰" };
 const GAME_HOWTO = {
   golf: "Drag back from your ball to putt. Fewest strokes wins.",
   blast: "Tap targets as they pop up. Most points in 30 seconds wins.",
@@ -3246,6 +3456,7 @@ const GAME_HOWTO = {
   coins: "Putt over coins to grab them. 5 shots each, and a hole is worth 3 coins. Most coins wins.",
   street: "Hop across the roads without getting bonked. Search bushes and fridges for hidden power-ups. Hop forward every 15 seconds!",
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
+  sand: "Stack buckets of sand into walls, then the tide comes in. Protect your flag tower from the waves. Most waves survived wins.",
   skee: "Drag back and let go to lob the ball into the rings. Higher, smaller rings score more. 9 balls each.",
   potato: "One ball has the ticking potato. Putt into another ball to pass it before it pops! Fewest pops wins.",
 };
@@ -3338,6 +3549,11 @@ function showResults() {
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].score} points of treasure!`;
     table = rows.map(p => { const best = [...p.finds].sort((a, b) => b.pts - a.pts)[0]; return `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.finds.length} found${best ? ` · best: ${best.name}` : ""}</span></td><td>${p.score} pts</td></tr>`; }).join("");
     again = "Dig again";
+  } else if (game === "sand") {
+    const rows = [...players].sort((a, b) => b.score - a.score);
+    head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].score} wave${rows[0].score === 1 ? "" : "s"} survived!`;
+    table = rows.map(p => `<tr><td>${chip(p)}</td><td>${p.score} wave${p.score === 1 ? "" : "s"}</td></tr>`).join("");
+    again = "Build again";
   } else if (game === "street") {
     const rows = [...players].sort((a, b) => b.score - a.score);
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].best} rows crossed!`;
@@ -3754,6 +3970,9 @@ function mirrorMake(kind, color, r) {
   if (kind === "treasure") return makeTreasure(TREASURES.find(t => t.color === color) || TREASURES[0]);
   if (kind === "ring") return makeRing(color, r, 0);
   if (kind === "hoprow") return buildStreetRow(color);
+  if (kind === "sandcell") { const [h, k, c] = String(color).split("|"); return makeSandCell(+h, k === "1", c); }
+  if (kind === "sandplot") return makeSandPlot();
+  if (kind === "sandwave") return makeSandWave();
   if (kind === "roof") return makeRoof(color);
   if (kind === "car") return makeCar(color, r || 1.35);
   if (kind === "pow") return makePow(color);
@@ -3778,8 +3997,9 @@ function onSnap(s) {
   aimGroup.visible = !!s.aim;
   if (s.aim) { const [x, y, z, ry, L, c] = s.aim; aimGroup.position.set(x, y, z); aimGroup.rotation.y = ry; shaft.scale.z = L; shaft.position.z = -L / 2 - BALL_R; head.position.z = -L - BALL_R - 0.2; aimMat.color.set(c); }
   time = s.tm; board.visible = !!s.bv;
-  showBeach((s.g === "fish" || s.g === "dig") && s.m !== "build");
-  const lm = beach && beach.userData.leafMat, seeThrough = s.g === "dig" && s.m === "play"; // match the host's see-through palms
+  showBeach((s.g === "fish" || s.g === "dig" || s.g === "sand") && s.m !== "build");
+  const lm = beach && beach.userData.leafMat, seeThrough = s.g === "dig" && s.m === "play";
+  if (beach) sandPalm(s.g === "sand" && s.m === "play"); // match the host's see-through palms
   if (lm && lm.transparent !== seeThrough) { lm.transparent = seeThrough; lm.opacity = seeThrough ? 0.3 : 1; lm.needsUpdate = true; }
   if (s.ln) setLine(tmpA.set(s.ln[0], s.ln[1], s.ln[2]), tmpB.set(s.ln[3], s.ln[4], s.ln[5])); else fishLine.visible = false;
 }
@@ -4521,6 +4741,7 @@ const GAME_CARDS = [
   { id: "potato", title: "Hot Potato Golf", desc: "Putt the ticking potato into a friend's ball before it pops. Play solo vs bots.", tag: "Party · New", tint: "#ff8a3d" },
   { id: "skee", title: "Skee Blast", desc: "Lob balls into rings at different heights. Higher and smaller rings score more.", tag: "Arcade · New", tint: "#ff4fa0" },
   { id: "dig", title: "Treasure Hunt", desc: "Sweep the beach with a metal detector. Follow the beeps and dig up coins, rings and a treasure chest.", tag: "Beach · New", tint: "#e8c07a" },
+  { id: "sand", title: "Sandcastle Smash", desc: "Stack buckets of sand into walls, then hold off the tide. Every wave is bigger than the last.", tag: "Beach · New", tint: "#f2d58c" },
   { id: "street", title: "Street Hop", desc: "Hop across busy roads. Search bushes and the fridges inside houses for hidden power-ups, but keep moving!", tag: "Arcade · New", tint: "#ff6b5b" },
   { id: "together", title: "Play Together", desc: "Play any game with a friend on their own screen: in the same room, or far away online with a code.", tag: "Online · New", tint: "#2fa8ff" },
   { id: "random", title: "Random Game", desc: "A surprise game, a surprise arena and surprise rules. Every time.", tag: "Surprise", tint: "#8a5cff" },
@@ -4529,7 +4750,6 @@ const GAME_CARDS = [
 ];
 const SOON_CARDS = [
   { title: "Bumper Cars", desc: "Drive a little car and bump everyone off the arena.", tint: "#2fa8ff" },
-  { title: "Sandcastle Smash", desc: "Build a sandcastle, then defend it from the waves.", tint: "#f2d58c" },
 ];
 const BLAST_SAMPLE = [
   ["start", 4, 0, 0, 0], ["target", 2, 4, 0, 2], ["target", 5, 5, 1, 2], ["target", 7, 3, 0, 2], ["target", 3, 7, 2, 2],
@@ -4581,7 +4801,7 @@ function randomArenaFor(kind, play) {
   else if (kind === "pitch") { loadList(randomPitchLayout()); rebuildKerbs(); par = null; }
   else if (kind === "bowl") { loadList(randomBowlLayout()); rebuildKerbs(); par = null; }
   else if (kind === "koth") { loadList(randomHillLayout()); kerbsDirty = true; par = null; }
-  else if (kind === "fish" || kind === "dig" || kind === "street") { clearArena(); par = null; }
+  else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand") { clearArena(); par = null; }
   else if (kind === "skee") { loadList(randomSkeeLayout()); rebuildKerbs(); par = null; }
   else if (kind === "coins") { loadList(randomLayout().list); rebuildKerbs(); par = null; }
   else if (kind === "potato") { loadList(randomPlaygroundLayout().filter(t => t[0] !== "spinner")); rebuildKerbs(); par = null; }
@@ -4654,7 +4874,7 @@ function rollTwists(kind) {
   }
   return out;
 }
-const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop" };
+const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle" };
 function rollRandomGame() {
   transition(() => {
     stopEverything(); showHome(false);
@@ -4863,6 +5083,18 @@ function makeThumbnails() {
       thumbs.dig = renderer.domElement.toDataURL("image/jpeg", 0.82);
       for (const m of [hunter, det, chest, coin]) scene.remove(m);
     }
+    { // Sandcastle Smash: walls in front of a flag tower, with a wave rolling in
+      const bits = [makeSandPlot()]; bits[0].position.set(-5, 0.035, -0.5);
+      for (const [r, c, h, k] of [[1, 1, 2], [1, 2, 3], [1, 3, 4], [1, 4, 3], [1, 5, 2], [0, 3, 1], [3, 2, 1], [3, 4, 1], [5, 3, 3, 1]]) {
+        const m = makeSandCell(h, !!k, "#ff4fa0"); m.position.set(sandX(c), 0.04, -sandY(r)); bits.push(m);
+      }
+      for (let c = 0; c < 7; c++) { const w = makeSandWave(); w.position.set(sandX(c), 0.1 + (c % 3) * 0.12, -4.3 + (c % 2) * 0.3); bits.push(w); }
+      for (const b of bits) scene.add(b);
+      camera.position.set(-2.6, 5.2, 6.8); camera.lookAt(-5, 0.3, -1.2);
+      renderer.render(scene, camera);
+      thumbs.sand = renderer.domElement.toDataURL("image/jpeg", 0.82);
+      for (const b of bits) scene.remove(b);
+    }
     for (const o of [fisher, bob, jumper]) scene.remove(o);
     showBeach(false);
     { // Street Hop: a hopper in front of a road with cars and a house
@@ -4933,6 +5165,7 @@ function frame(now) {
   if (mode === "play" && game === "koth") updateKoth(dt);
   if (mode === "play" && game === "fish") updateFish(dt);
   if (mode === "play" && game === "dig") updateDig(dt);
+  if (mode === "play" && game === "sand") updateSand(dt);
   if (mode === "play" && game === "street") updateStreet(dt);
   if (mode === "play" && game === "skee") { updateSkee(dt); if (aiming) drawAim(); }
   animateBeach(time);
