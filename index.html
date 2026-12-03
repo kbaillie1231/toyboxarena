@@ -266,16 +266,16 @@ const TWISTS = [
   { id: "windy", word: "Windy", name: "Windy", desc: "A steady wind pushes every shot.", color: "#6b7f92", games: ["golf", "coins", "skee", "blast", "rush", "splat"],
     apply: () => { const a = Math.random() * Math.PI * 2; WIND = [Math.cos(a) * 1.6, Math.sin(a) * 1.6]; } },
   { id: "rocket", word: "Rocket", name: "Rocket putts", desc: "Shots go 60% faster.", color: "#ff3b3b", games: ["golf", "coins", "potato"], apply: () => { SHOT_MULT = 1.6; } },
-  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds." }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump"],
-    apply: () => { BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
+  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds.", clash: "Only 2 seconds to find your color." }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump", "clash"],
+    apply: () => { CLASH_CALL = 2; BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
   { id: "speedy", word: "Speedy", name: "Speedy targets", desc: "Targets pop up and drop twice as fast.", color: "#ffd23f", games: ["blast"], apply: () => { TARGET_SPEED = 1.9; } },
   { id: "big", word: "Big-Target", name: "Big targets", desc: "Targets are easier to hit.", color: "#5ccf4f", games: ["blast"], apply: () => { TARGET_SIZE = 1.5; } },
   { id: "rapid", word: "Rapid-Fire", name: "Rapid fire", desc: "The blaster fires three times as fast.", color: "#ff8a3d", games: ["blast", "rush", "splat"], apply: () => { FIRE_COOLDOWN = 0.07; } },
   { id: "turbo", word: "Turbo", name: "Turbo robots", desc: "Robots move 60% faster.", color: "#ff3b3b", games: ["rush"], apply: () => { ROBOT_SPEED = 1.6; } },
   { id: "swarm", word: "Swarm", name: "Robot swarm", desc: "Way more robots per wave.", color: "#8a5cff", games: ["rush"], apply: () => { ROBOT_COUNT = 1.7; } },
-  { id: "legs", word: "Turbo-Legs", name: "Turbo legs", desc: "Everyone runs 50% faster.", color: "#ff3b3b", games: ["splat", "race", "pitch", "koth", "dig", "street", "bump"], apply: () => { AVATAR_SPEED = 1.5; } },
-  { id: "slip", word: "Slippery", name: "Slippery floor", desc: "It's hard to stop and turn.", color: "#2fa8ff", games: ["splat", "race", "pitch", "koth", "bump"], apply: () => { FRICTION_AV = 0.25; } },
-  { id: "army", word: "Bot-Army", name: "Bot army", desc: "Six robots instead of three.", color: "#46566a", games: ["splat", "bump"], apply: () => { BOT_COUNT = 6; } },
+  { id: "legs", word: "Turbo-Legs", name: "Turbo legs", desc: "Everyone runs 50% faster.", color: "#ff3b3b", games: ["splat", "race", "pitch", "koth", "dig", "street", "bump", "clash"], apply: () => { AVATAR_SPEED = 1.5; } },
+  { id: "slip", word: "Slippery", name: "Slippery floor", desc: "It's hard to stop and turn.", color: "#2fa8ff", games: ["splat", "race", "pitch", "koth", "bump", "clash"], apply: () => { FRICTION_AV = 0.25; } },
+  { id: "army", word: "Bot-Army", name: "Bot army", desc: "Six robots instead of three.", color: "#46566a", games: ["splat", "bump", "clash"], apply: () => { BOT_COUNT = 6; } },
   { id: "mega", word: "Mega-Ball", name: "Mega ball", desc: "A giant ball, easier to hit, harder to stop.", color: "#ffd23f", games: ["pitch"], apply: () => { PITCH_BALL_R = 0.8; } },
   { id: "hungry", word: "Hungry-Fish", name: "Hungry fish", desc: "Fish bite every 4–12 seconds.", color: "#3fbf55", games: ["fish"], apply: () => { FISH_BITE = [4, 12]; } },
   { id: "monster", word: "Monster", name: "Monster fish", desc: "Tuna and sharks show up way more.", color: "#1d3557", games: ["fish"], apply: () => { FISH_BIG = 3; } },
@@ -292,7 +292,7 @@ function resetRules() {
   BLAST_TIME = 30; FIRE_COOLDOWN = 0.22; TARGET_SPEED = 1; TARGET_SIZE = 1; ROBOT_SPEED = 1; ROBOT_COUNT = 1; LIVES = 3;
   AVATAR_SPEED = 1; FRICTION_AV = 1; BOT_COUNT = 3; SPLAT_TIME = 60; RACE_LIMIT = 90; GOALS_TO_WIN = 3; PITCH_BALL_R = 0.45; JUMP_MULT = 1;
   BOWL_FRAMES = 5; KOTH_TIME = 45; COIN_SHOTS = 5; POTATO_POPS = 3; SKEE_BALLS = 9; DIG_TIME = 90; DET_RANGE = 1; HURRY_TIME = 15; TRAFFIC = 1; LUCKY = 0; FISH_BITE = [10, 45]; FISH_BIG = 1; FISH_TIME = fishMinutes * 60;
-  SAND_BUILD = 20; SAND_TIDE = 1; SAND_REFILL = 1; BUMP_TIME = 60; BUMP_POWER = 1; BUMP_LIVES = 3;
+  SAND_BUILD = 20; SAND_TIDE = 1; SAND_REFILL = 1; BUMP_TIME = 60; BUMP_POWER = 1; BUMP_LIVES = 3; CLASH_CALL = 4;
   activeTwists = [];
 }
 function applyTwists(list) { resetRules(); activeTwists = list; for (const t of list) t.apply(); }
@@ -499,7 +499,7 @@ scene.add(kerbGroup);
 let kerbsDirty = true;
 function rebuildKerbs() {
   kerbsDirty = false; kerbs.clear(); kerbGroup.clear();
-  if ((game === "koth" || game === "bump") && mode !== "build") return; // King of the Hill and Bumper Cars: no rails, so you can be shoved off
+  if ((game === "koth" || game === "bump" || game === "clash") && mode !== "build") return; // King of the Hill and Bumper Cars: no rails, so you can be shoved off
   for (const p of grid.values()) {
     if (p.type === "ramp") continue;
     const list = [], [cx, cy] = cellCenter(p.x, p.y), h = p.lvl + TOP;
@@ -828,6 +828,7 @@ const GAMES = {
   street: { name: "Street Hop", needs: "", needLabel: "" },
   sand: { name: "Sandcastle Smash", needs: "", needLabel: "" },
   bump: { name: "Bumper Cars", needs: "start", needLabel: "at least 8 tiles to drive on" },
+  clash: { name: "Color Clash", needs: "start", needLabel: "at least 12 tiles to run on" },
   skee: { name: "Skee Blast", needs: "start", needLabel: "some tiles at least 5 m from the tee" },
 };
 // Mini-golf, Coin Dash and Hot Potato Golf all putt balls with the same physics and controls.
@@ -838,6 +839,7 @@ function validity(g = game) {
   if (g === "pitch") return { starts, goals, targets, nets, need: nets >= 2 ? 1 : 0, ok: nets >= 2, noTee: true };
   if (g === "fish" || g === "dig" || g === "street" || g === "sand") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
   if (g === "skee") { const st = findStart(), ok = !!st && skeeRingCells(st).length >= 3; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
+  if (g === "clash") { const ok = grid.size >= 12; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
   if (g === "bump") { const ok = grid.size >= 8; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
   if (g === "coins" || g === "potato") { const ok = grid.size >= 6; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
   if (g === "koth") { const hill = grid.size >= 6 && [...grid.values()].some(p => p.lvl >= 1); return { starts, goals, targets, nets, need: hill ? 1 : 0, ok: hill, noTee: true }; }
@@ -860,6 +862,7 @@ function startPlay() {
   if (game === "dig") return startDig();
   if (game === "sand") return startSand();
   if (game === "bump") return startBump();
+  if (game === "clash") return startClash();
   if (game === "street") return startStreet();
   if (game === "coins") return startCoins();
   if (game === "potato") return startPotato();
@@ -2421,7 +2424,7 @@ function randomRushThenPlay() {
 // ===========================================================================
 const AV_R = 0.28, AV_SPEED = 5.2, JUMP_V = 5.2;
 let AVATAR_SPEED = 1, FRICTION_AV = 1, BOT_COUNT = 3, SPLAT_TIME = 60, RACE_LIMIT = 90, GOALS_TO_WIN = 3, PITCH_BALL_R = 0.45, JUMP_MULT = 1;
-const AVATAR_GAMES = ["splat", "race", "pitch", "koth", "dig", "street", "bump"];
+const AVATAR_GAMES = ["splat", "race", "pitch", "koth", "dig", "street", "bump", "clash"];
 const isAvatarGame = (g = game) => AVATAR_GAMES.includes(g);
 
 const capsuleGeo = new THREE.CapsuleGeometry(0.24, 0.3, 6, 14), visorGeo = new THREE.BoxGeometry(0.36, 0.15, 0.12);
@@ -2984,7 +2987,7 @@ function stopAvatarGames() {
   if (splat) { removeAvatar(splat.you); splat.bots.forEach(removeAvatar); splat.shots.forEach(s => scene.remove(s.mesh)); splat = null; }
   if (race) { removeAvatar(race.you); race = null; }
   if (pitch) { pitch.members.flat().forEach(removeAvatar); scene.remove(pitch.ball.mesh); pitch = null; }
-  stopDig(); stopStreet(); stopSand(); stopBump();
+  stopDig(); stopStreet(); stopSand(); stopBump(); stopClash();
 }
 
 // Pointer handling for the character games (called from the canvas listeners first).
@@ -3006,6 +3009,9 @@ function avatarPointer(type, ev) {
     } else if (game === "dig") {
       beepInit();
       if (ev.clientX < innerWidth * 0.5 && ![...sticks.values()].some(s => s.owner === 0)) stickStart(ev, 0); else digNow();
+    } else if (game === "clash") {
+      beepInit();
+      if (![...sticks.values()].some(s => s.owner === 0)) stickStart(ev, 0); // run anywhere on the screen
     } else if (game === "bump") {
       beepInit();
       if (ev.clientX < innerWidth * 0.45 && ![...sticks.values()].some(s => s.owner === 0)) stickStart(ev, 0); else bumpYouBoost();
@@ -3313,6 +3319,17 @@ function renderHud() {
     bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="width:min(420px,88vw);padding:10px 12px;display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px"><span>📡 Metal detector</span><span id="detPct">0%</span></div><div style="height:22px;border-radius:11px;background:#e6edf3;overflow:hidden"><div id="detBar" style="height:100%;width:0%;background:var(--go);border-radius:11px"></div></div></div><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums">${cur ? `${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · ${cur.score} pts · ${cur.finds.length} found` : ""}</div>${hint(ctl("Left thumb: walk · tap the right side: dig", "WASD or arrow keys: walk · Space: dig"))}</div>`;
     return;
   }
+  if (mode === "play" && game === "clash") {
+    top.innerHTML = chips(p => `${p.score} 🎨`);
+    const c = clash, cur = players[turn];
+    if (!c || !cur || !c.you) { bottom.innerHTML = ""; return; }
+    const left = c.bots.filter(b => !b.out).length, ink = c.target && ["YELLOW", "GREEN", "BLUE", "ORANGE"].includes(c.target[0]) ? "#1d2b3a" : "#fff";
+    const call = c.phase === "call" ? `<span style="background:${c.target[1]};color:${ink};padding:4px 14px;border-radius:12px;font-size:24px;box-shadow:inset 0 -3px 0 #0003">${c.target[0]}! ${Math.max(0, Math.ceil(c.t))}</span>`
+      : c.phase === "drop" ? `<span>Only <span style="background:${c.target[1]};color:${ink};padding:2px 8px;border-radius:8px">${c.target[0]}</span> is safe!</span>`
+      : c.phase === "over" ? "<span>Round over</span>" : "<span>Get ready…</span>";
+    bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}${call} · round ${c.round + 1} · 🤖 ${left} left</div>${hint(ctl("Drag your thumb to run to the called color!", "WASD or arrow keys: run to the called color!"))}</div>`;
+    return;
+  }
   if (mode === "play" && game === "bump") {
     top.innerHTML = chips(p => `${p.score} 💥`);
     const b = bump, cur = players[turn];
@@ -3458,7 +3475,7 @@ function sheet(html, wire) {
   wire(host, close);
 }
 
-const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥" };
+const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨" };
 const GAME_HOWTO = {
   golf: "Drag back from your ball to putt. Fewest strokes wins.",
   blast: "Tap targets as they pop up. Most points in 30 seconds wins.",
@@ -3472,6 +3489,7 @@ const GAME_HOWTO = {
   coins: "Putt over coins to grab them. 5 shots each, and a hole is worth 3 coins. Most coins wins.",
   street: "Hop across the roads without getting bonked. Search bushes and fridges for hidden power-ups. Hop forward every 15 seconds!",
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
+  clash: "The floor turns into colored tiles. When a color is called, run onto it before the countdown ends. Every other tile drops into the abyss! Most rounds survived wins.",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
   sand: "Stack buckets of sand into walls, then the tide comes in. Protect your flag tower from the waves. Most waves survived wins.",
   skee: "Drag back and let go to lob the ball into the rings. Higher, smaller rings score more. 9 balls each.",
@@ -3571,6 +3589,11 @@ function showResults() {
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].score} point${rows[0].score === 1 ? "" : "s"}!`;
     table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.kos} knocked off${p.score > p.kos ? " · last car rolling" : ""}</span></td><td>${p.score} 💥</td></tr>`).join("");
     again = "Bump again";
+  } else if (game === "clash") {
+    const rows = [...players].sort((a, b) => b.score - a.score);
+    head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].rounds} round${rows[0].rounds === 1 ? "" : "s"} survived!`;
+    table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.rounds} round${p.rounds === 1 ? "" : "s"}${p.last ? " · last one standing" : ""}</span></td><td>${p.score} 🎨</td></tr>`).join("");
+    again = "Clash again";
   } else if (game === "sand") {
     const rows = [...players].sort((a, b) => b.score - a.score);
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].score} wave${rows[0].score === 1 ? "" : "s"} survived!`;
@@ -3995,6 +4018,8 @@ function mirrorMake(kind, color, r) {
   if (kind === "sandcell") { const [h, k, c] = String(color).split("|"); return makeSandCell(+h, k === "1", c); }
   if (kind === "sandplot") return makeSandPlot();
   if (kind === "bcar") return makeBumperCar(color);
+  if (kind === "cpad") return makeClashPad(color);
+  if (kind === "cabyss") return makeClashAbyss();
   if (kind === "sandwave") return makeSandWave();
   if (kind === "roof") return makeRoof(color);
   if (kind === "car") return makeCar(color, r || 1.35);
@@ -4023,6 +4048,9 @@ function onSnap(s) {
   showBeach((s.g === "fish" || s.g === "dig" || s.g === "sand") && s.m !== "build");
   const lm = beach && beach.userData.leafMat, seeThrough = s.g === "dig" && s.m === "play";
   if (beach) sandPalm(s.g === "sand" && s.m === "play"); // match the host's see-through palms
+  const clashing = s.g === "clash" && s.m === "play"; // Color Clash draws its own floor
+  for (const p of grid.values()) if (p.obj.visible === clashing) p.obj.visible = !clashing;
+  kerbGroup.visible = !clashing;
   if (lm && lm.transparent !== seeThrough) { lm.transparent = seeThrough; lm.opacity = seeThrough ? 0.3 : 1; lm.needsUpdate = true; }
   if (s.ln) setLine(tmpA.set(s.ln[0], s.ln[1], s.ln[2]), tmpB.set(s.ln[3], s.ln[4], s.ln[5])); else fishLine.visible = false;
 }
@@ -4594,6 +4622,259 @@ function randomRinkLayout() {
   }
   return out;
 }
+// ===========================================================================
+// COLOR CLASH: every tile of the arena turns a random color. Then a color is called: get onto a tile of that
+// color before the countdown runs out, because every other tile drops into the abyss. Fall in and you're out.
+// Each round is quicker and has more colors. Score = rounds survived, +3 for being the last one standing.
+// ===========================================================================
+let CLASH_CALL = 4, clash = null;
+const CLASH_COLORS = [["PINK", "#ff2bd6"], ["GREEN", "#39ff14"], ["BLUE", "#00d5ff"], ["YELLOW", "#fff200"], ["ORANGE", "#ff7a00"], ["PURPLE", "#a43bff"]]; // neon, and easy to tell apart
+const CLASH_PAD_Y = TOP - 0.15, CLASH_MAX_ROUNDS = 25, CLASH_HALF = TILE * 0.38; // small squares with gaps between them
+const clashPadGeo = new THREE.BoxGeometry(CLASH_HALF * 2, 0.3, CLASH_HALF * 2), clashEdgeGeo = new THREE.EdgesGeometry(clashPadGeo);
+const clashGlowGeo = new THREE.PlaneGeometry(CLASH_HALF * 2 + 0.55, CLASH_HALF * 2 + 0.55), clashMats = new Map();
+function makeClashPad(color) { // a glowing neon square: bright body, white-hot rim and a soft halo underneath
+  if (!clashMats.has(color)) {
+    const c = new THREE.Color(color);
+    clashMats.set(color, { body: new THREE.MeshBasicMaterial({ color: c }), rim: new THREE.LineBasicMaterial({ color: c.clone().lerp(new THREE.Color("#ffffff"), 0.6) }),
+      glow: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }) });
+  }
+  const mt = clashMats.get(color), m = new THREE.Mesh(clashPadGeo, mt.body);
+  m.add(new THREE.LineSegments(clashEdgeGeo, mt.rim));
+  const glow = new THREE.Mesh(clashGlowGeo, mt.glow); glow.rotation.x = -Math.PI / 2; glow.position.y = -0.16; m.add(glow);
+  return netTrack(m, "cpad", color);
+}
+function makeClashAbyss() { // a dark hole far below the floor
+  const m = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: "#1b1033", fog: false }));
+  m.rotation.x = -Math.PI / 2;
+  return netTrack(m, "cabyss", "#1b1033");
+}
+function stopClash() {
+  if (!clash) return;
+  for (const c of clash.cells) scene.remove(c.pad);
+  for (const a of clash.people) removeAvatar(a);
+  scene.remove(clash.abyss);
+  for (const p of grid.values()) p.obj.visible = true;
+  clash = null; kerbsDirty = true;
+}
+function startClash() {
+  const v = validity("clash");
+  if (!v.ok) { toast(validityMessage(v, "clash")); return; }
+  stopAvatarGames();
+  for (const pl of players) scene.remove(pl.mesh);
+  players = [];
+  for (let i = 0; i < playerCount; i++) players.push({ i, score: 0, rounds: 0, last: false, done: false, mesh: new THREE.Group() });
+  turn = 0;
+  // The arena's footprint becomes one flat floor of colored tiles (walls, ramps and bumpers step aside).
+  const cells = [...grid.values()].map(p => { const [cx, cy] = cellCenter(p.x, p.y); return { x: p.x, y: p.y, cx, cy, col: null, pad: null, down: false, vy: 0 }; });
+  const mx = cells.reduce((a, c) => a + c.cx, 0) / cells.length, my = cells.reduce((a, c) => a + c.cy, 0) / cells.length;
+  const r = Math.max(...cells.map(c => Math.hypot(c.cx - mx, c.cy - my))) + 1;
+  for (const p of grid.values()) p.obj.visible = false;
+  clash = { cells, map: new Map(cells.map(c => [key(c.x, c.y), c])), center: { x: mx, y: my, r }, people: [], you: null, bots: [],
+    phase: "wait", t: 0, round: 0, target: null, palette: [], shown: "", abyss: makeClashAbyss() };
+  clash.abyss.position.set(mx, -10, -my); clash.abyss.scale.setScalar(r + 22); scene.add(clash.abyss); // wide enough to fill the view below the floor
+  kerbsDirty = true; // no rails
+  setMode("play");
+  readyClashTurn();
+}
+function clashSpot(avoid) { // a tile away from everyone else
+  let best = null;
+  for (const c of clash.cells) {
+    const near = Math.min(99, ...avoid.map(a => Math.hypot(a.x - c.cx, a.y - c.cy)));
+    const sc = Math.min(near, 5) + Math.random() * 0.5;
+    if (!best || sc > best.sc) best = { c, sc };
+  }
+  return best.c;
+}
+function readyClashTurn() {
+  const pl = players[turn];
+  for (const a of clash.people) removeAvatar(a);
+  clash.people = []; clash.bots = []; clash.round = 0; clash.target = null; clash.phase = "wait";
+  for (const c of clash.cells) c.down = false;
+  clashPaint();
+  const s = clashSpot([]);
+  clash.you = newAvatar(PLAYER_COLORS[pl.i], s.cx, s.cy, TOP, { out: false, falling: false });
+  clash.people.push(clash.you);
+  for (let k = 0; k < BOT_COUNT; k++) {
+    const b = clashSpot(clash.people);
+    const bot = newAvatar(ROBOT_COLORS[k % ROBOT_COLORS.length], b.cx, b.cy, TOP, { robot: true, r: 0.32, out: false, falling: false, react: 0, goal: null });
+    clash.bots.push(bot); clash.people.push(bot);
+  }
+  pl.score = 0; pl.rounds = 0; pl.last = false;
+  clashCam(1, true);
+  sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Color Clash!"}</h2>
+    <p>${ctl("Use your thumb to run.", "WASD or arrow keys: run.")} The floor is made of colored tiles. When a color is called, get onto a tile of that color before the countdown ends. Every other tile drops into the abyss! Each round gets faster.</p>
+    <button class="btn primary" id="goClash">Go!</button>`, (h, close) => { h.querySelector("#goClash").onclick = () => { beepInit(); close(); clash.phase = "shuffle"; clash.t = 1.2; renderHud(); }; });
+  renderHud();
+}
+function clashPaint() { // fresh colors for every tile; tiles that dropped rise back up
+  // 5 colors (6 later on) is always enough for no square to touch its own color, even corner to corner
+  const n = Math.min(CLASH_COLORS.length, 5 + Math.floor(clash.round / 4));
+  clash.palette = CLASH_COLORS.slice().sort(() => Math.random() - 0.5).slice(0, n);
+  for (const c of clash.cells) c.col = null;
+  const order = clash.cells.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  for (const c of order) {
+    const ok = clash.palette.filter(p => clashFits(c, p));
+    c.col = ok.length ? ok[rint(0, ok.length - 1)] : clash.palette[rint(0, n - 1)];
+  }
+  for (const c of clash.cells) {
+    const old = c.pad;
+    c.px = c.cx; c.py = c.cy;
+    c.pad = makeClashPad(c.col[1]);
+    c.pad.position.set(c.px, old && c.down ? Math.min(old.position.y, CLASH_PAD_Y) : CLASH_PAD_Y, -c.py);
+    scene.add(c.pad);
+    if (old) scene.remove(old);
+    c.down = false; c.vy = 0;
+  }
+}
+function clashFits(c, col) { // no neighbour (sideways or diagonal) already has this color
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    if (!dx && !dy) continue;
+    const o = clash.map.get(key(c.x + dx, c.y + dy));
+    if (o && o.col === col) return false;
+  }
+  return true;
+}
+function clashRecolor(c, col) {
+  const y = c.pad.position.y; scene.remove(c.pad);
+  const ry = c.pad.rotation.y; c.col = col; c.pad = makeClashPad(col[1]); c.pad.position.set(c.px, y, -c.py); c.pad.rotation.y = ry; scene.add(c.pad);
+}
+function clashCall() {
+  const present = clash.palette.filter(p => clash.cells.some(c => c.col === p));
+  const tgt = present[rint(0, present.length - 1)];
+  // always enough tiles of the called color to go round
+  const need = Math.max(2, Math.ceil(clash.cells.length / 10));
+  let have = clash.cells.filter(c => c.col === tgt).length;
+  const others = clash.cells.filter(c => c.col !== tgt).sort(() => Math.random() - 0.5);
+  while (have < need && others.length) { const c = others.pop(); if (clashFits(c, tgt)) { clashRecolor(c, tgt); have++; } }
+  clash.target = tgt; clash.phase = "call";
+  clash.t = clash.callTime = Math.max(1.5, CLASH_CALL - clash.round * 0.2);
+  for (const b of clash.bots) { b.react = Math.random() < 0.1 + clash.round * 0.04 ? clash.callTime + 1 : 0.3 + Math.random() * 0.6; b.goal = null; } // sometimes a robot freezes up and starts too late, more often as rounds go on
+  [880, 660].forEach((f, k) => setTimeout(() => beep(f, 0.1, 0.06, "triangle"), k * 110));
+  renderHud();
+}
+function clashDrop() {
+  clash.phase = "drop"; clash.t = 1.6;
+  for (const c of clash.cells) if (c.col !== clash.target) { c.down = true; c.vy = 0; }
+  beep(110, 0.45, 0.08, "sawtooth");
+  renderHud();
+}
+function clashBotGoal(b) {
+  const here = clash.map.get(key(...toCell(b.x, b.y)));
+  if (here && here.col === clash.target && Math.hypot(here.px - b.x, here.py - b.y) < 0.35) return here; // already safe
+  let best = null;
+  for (const c of clash.cells) {
+    if (c.col !== clash.target) continue;
+    const crowd = clash.bots.filter(o => o !== b && o.goal === c).length;
+    const sc = Math.hypot(c.px - b.x, c.py - b.y) + crowd * 2.5 + Math.random() * 0.6;
+    if (!best || sc < best.sc) best = { c, sc };
+  }
+  return best && best.c;
+}
+function clashOnPad(a) { // standing on a square that hasn't dropped (a little slack for your feet)
+  const [x, y] = toCell(a.x, a.y), m = CLASH_HALF + 0.15;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    const c = clash.map.get(key(x + dx, y + dy));
+    if (c && !(c.down && c.pad.position.y < CLASH_PAD_Y - 0.25) && Math.abs(a.x - c.px) < m && Math.abs(a.y - c.py) < m) return true;
+  }
+  return false;
+}
+function clashMove(a, dt) { // flat floor: run, and you can't step off the arena's edge (only into holes)
+  const accel = 14 * FRICTION_AV;
+  a.vx += (a.wantX - a.vx) * Math.min(1, accel * dt); a.vy += (a.wantY - a.vy) * Math.min(1, accel * dt);
+  const decay = Math.exp(-3 * dt); a.kx *= decay; a.ky *= decay;
+  const nx = a.x + (a.vx + a.kx) * dt, ny = a.y + (a.vy + a.ky) * dt, ok = (x, y) => clash.map.has(key(...toCell(x, y)));
+  if (ok(nx, a.y)) a.x = nx; else { a.vx = 0; a.kx = 0; }
+  if (ok(a.x, ny)) a.y = ny; else { a.vy = 0; a.ky = 0; }
+}
+function clashCam(dt, snap) {
+  const c = clash.center, you = clash.you, portrait = innerWidth < innerHeight, k = Math.max(1, c.r / 5.2);
+  const lean = you && !you.out ? 0.3 : 0, tx = c.x + (you ? (you.x - c.x) * lean : 0), ty = c.y + (you ? (you.y - c.y) * lean : 0);
+  const tgt = new THREE.Vector3(tx, 0.3, -ty), pos = tgt.clone().add(new THREE.Vector3(0, (portrait ? 15 : 11) * k, (portrait ? 9 : 8.5) * k));
+  const a = snap ? 1 : Math.min(1, dt * 3);
+  controls.target.lerp(tgt, a); camera.position.lerp(pos, a); camera.lookAt(controls.target);
+}
+function clashEndTurn(msg) {
+  const pl = players[turn];
+  clash.phase = "over"; clearSticks(); pl.done = true;
+  for (const a of clash.people) a.wantX = a.wantY = 0;
+  toast(msg);
+  const next = players.findIndex(p => !p.done);
+  setTimeout(() => { if (!clash || game !== "clash" || mode !== "play") return; if (next < 0) showResults(); else { turn = next; readyClashTurn(); } }, 1800);
+  renderHud();
+}
+function updateClash(dt) {
+  if (!clash || !clash.you) return;
+  const you = clash.you, pl = players[turn], ph = clash.phase, moving = ph === "shuffle" || ph === "call" || ph === "drop";
+  // you
+  if (moving && !you.out && !you.falling) { const [mx, my] = activeStick(); you.wantX = mx * AV_SPEED * AVATAR_SPEED; you.wantY = my * AV_SPEED * AVATAR_SPEED; }
+  else { you.wantX = you.wantY = 0; }
+  // robots
+  for (const b of clash.bots) {
+    if (b.out || b.falling) continue;
+    let tx = b.x, ty = b.y;
+    if (ph === "call" || ph === "drop") {
+      b.react -= dt;
+      if (b.react <= 0 && (!b.goal || b.goal.col !== clash.target)) b.goal = clashBotGoal(b);
+      if (b.react <= 0 && b.goal) { tx = b.goal.px; ty = b.goal.py; }
+    } else if (ph === "shuffle") { // drift about a little
+      if (!b.goal || Math.random() < dt * 0.6) b.goal = clash.cells[rint(0, clash.cells.length - 1)];
+      tx = b.x + (b.goal.cx - b.x) * 0.5; ty = b.y + (b.goal.cy - b.y) * 0.5;
+    }
+    const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy), sp = moving ? AV_SPEED * (ph === "shuffle" ? 0.35 : 0.72) * AVATAR_SPEED : 0;
+    b.wantX = d > 0.12 ? dx / d * Math.min(sp, d * 6) : 0; b.wantY = d > 0.12 ? dy / d * Math.min(sp, d * 6) : 0;
+  }
+  // move, and fall through holes
+  for (const a of clash.people) {
+    if (a.out) continue;
+    if (a.falling) {
+      a.vz -= G * dt; a.z += a.vz * dt; a.x += a.vx * dt * 0.5; a.y += a.vy * dt * 0.5;
+      if (a.z < -7) {
+        a.out = true; a.mesh.visible = false;
+        if (a === you) { beep(150, 0.5, 0.07, "sine"); clashEndTurn(pl.rounds ? `You fell into the abyss! ${pl.rounds} round${pl.rounds === 1 ? "" : "s"} survived` : "You fell into the abyss!"); }
+        else renderHud();
+      }
+      continue;
+    }
+    clashMove(a, dt);
+    if (ph === "drop" && !clashOnPad(a)) { a.falling = true; a.vz = 0; a.grounded = false; if (a === you) beep(300, 0.25, 0.06, "sine"); }
+  }
+  pushApart(clash.people.filter(a => !a.out && !a.falling));
+  // tiles: dropped ones fall away, the ones about to drop shake
+  for (const c of clash.cells) {
+    if (c.down) { c.vy -= G * 0.6 * dt; c.pad.position.y = Math.max(-12, c.pad.position.y + c.vy * dt); c.pad.visible = c.pad.position.y > -11; c.pad.rotation.z += dt * 1.5; }
+    else {
+      c.pad.position.y += (CLASH_PAD_Y - c.pad.position.y) * Math.min(1, dt * 6); c.pad.visible = true; // rising back up
+      const shake = ph === "call" && c.col !== clash.target && clash.t < 1;
+      c.pad.rotation.z = shake ? Math.sin(time * 45 + c.x * 2 + c.y) * 0.035 : 0;
+    }
+  }
+  for (const a of clash.people) { if (!a.out) { a.grounded = !a.falling; drawAvatar(a, dt); } }
+  clashCam(dt, false);
+  if (!moving) return;
+  clash.t -= dt;
+  if (ph === "call") {
+    const tag = `call|${Math.ceil(clash.t)}`;
+    if (tag !== clash.shown) { clash.shown = tag; renderHud(); if (clash.t > 0 && clash.t < 3) beep(520, 0.06, 0.04, "square"); }
+  }
+  if (clash.t > 0) return;
+  if (ph === "shuffle") clashCall();
+  else if (ph === "call") clashDrop();
+  else if (ph === "drop") {
+    if (you.out || you.falling) { if (you.falling) clash.t = 0.2; return; } // wait until you've finished falling
+    clash.round++; pl.rounds++; pl.score++;
+    const botsLeft = clash.bots.filter(b => !b.out).length;
+    if (!botsLeft && clash.bots.length) { pl.score += 3; pl.last = true; [660, 880, 1100].forEach((f, k) => setTimeout(() => beep(f, 0.1, 0.06, "triangle"), k * 100)); clashEndTurn("Last one standing! +3"); return; }
+    if (clash.round >= CLASH_MAX_ROUNDS) { clashEndTurn(`You survived all ${CLASH_MAX_ROUNDS} rounds!`); return; }
+    toast(`Round ${clash.round} survived!`);
+    clashPaint(); clash.phase = "shuffle"; clash.t = 1.1; renderHud();
+  }
+}
+// Random Color Clash floor: one flat rectangle of tiles.
+function randomClashLayout() {
+  const w = rint(6, 8), h = rint(6, 8), x0 = Math.floor((W - w) / 2), y0 = Math.floor((H - h) / 2), out = [];
+  for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + h; y++) out.push(["floor", x, y, 0, 0]);
+  return out;
+}
 // Random hill: a stepped pyramid with a flat apron around it. Ramps are always entered from a tile at their
 // low end: the apron feeds the ramps up to level 1, and each ramp to the top has a level-1 landing behind it.
 function randomHillLayout() {
@@ -4972,6 +5253,7 @@ const GAME_CARDS = [
   { id: "skee", title: "Skee Blast", desc: "Lob balls into rings at different heights. Higher and smaller rings score more.", tag: "Arcade · New", tint: "#ff4fa0" },
   { id: "dig", title: "Treasure Hunt", desc: "Sweep the beach with a metal detector. Follow the beeps and dig up coins, rings and a treasure chest.", tag: "Beach · New", tint: "#e8c07a" },
   { id: "bump", title: "Bumper Cars", desc: "Drive a little bumper car around a rink with no rails. Boost into the robot cars and bonk them off the edge!", tag: "Action · New", tint: "#2fa8ff" },
+  { id: "clash", title: "Color Clash", desc: "The floor turns into colored tiles. When a color is called, run to it fast, because every other tile drops into the abyss!", tag: "Party · New", tint: "#8a5cff" },
   { id: "sand", title: "Sandcastle Smash", desc: "Stack buckets of sand into walls, then hold off the tide. Every wave is bigger than the last.", tag: "Beach · New", tint: "#f2d58c" },
   { id: "street", title: "Street Hop", desc: "Hop across busy roads. Search bushes and the fridges inside houses for hidden power-ups, but keep moving!", tag: "Arcade · New", tint: "#ff6b5b" },
   { id: "together", title: "Play Together", desc: "Play any game with a friend on their own screen: in the same room, or far away online with a code.", tag: "Online · New", tint: "#2fa8ff" },
@@ -4981,7 +5263,6 @@ const GAME_CARDS = [
 ];
 const SOON_CARDS = [
   { title: "Domino Topple", desc: "Line up dominoes all over the arena, then tap the first one. Most dominoes knocked down wins.", tint: "#ff6b5b" },
-  { title: "Color Clash", desc: "Run around painting tiles your color. When time's up, whoever covered the most floor wins.", tint: "#8a5cff" },
   { title: "Snowball Fort", desc: "Build a snow fort, then hide behind it in a snowball fight with the robots.", tint: "#bfe6ff" },
   { title: "Marble Run", desc: "Build a twisty track out of ramps and drops, then race marbles down it.", tint: "#3fbf55" },
 ];
@@ -5036,6 +5317,7 @@ function randomArenaFor(kind, play) {
   else if (kind === "bowl") { loadList(randomBowlLayout()); rebuildKerbs(); par = null; }
   else if (kind === "koth") { loadList(randomHillLayout()); kerbsDirty = true; par = null; }
   else if (kind === "bump") { loadList(randomRinkLayout()); kerbsDirty = true; par = null; }
+  else if (kind === "clash") { loadList(randomClashLayout()); kerbsDirty = true; par = null; }
   else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand") { clearArena(); par = null; }
   else if (kind === "skee") { loadList(randomSkeeLayout()); rebuildKerbs(); par = null; }
   else if (kind === "coins") { loadList(randomLayout().list); rebuildKerbs(); par = null; }
@@ -5109,7 +5391,7 @@ function rollTwists(kind) {
   }
   return out;
 }
-const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars" };
+const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash" };
 function rollRandomGame() {
   transition(() => {
     stopEverything(); showHome(false);
@@ -5308,6 +5590,22 @@ function makeThumbnails() {
       });
       return out;
     });
+    thumbs.clash = snapshot(randomClashLayout(), () => { // colored tiles, half of them dropped into the abyss
+      kerbs.clear(); kerbGroup.clear();
+      const out = [], cols = CLASH_COLORS.slice(0, 5), safe = cols[2];
+      for (const p of grid.values()) {
+        const [x, y] = cellCenter(p.x, p.y), col = cols[(p.x + 2 * p.y) % 5], drop = col !== safe && (p.x + p.y) % 3 === 0;
+        p.obj.visible = false;
+        const m = makeClashPad(col[1]); m.position.set(x, drop ? -2.5 - ((p.x * 5 + p.y) % 4) : CLASH_PAD_Y, -y); scene.add(m); out.push(m);
+      }
+      const ab = makeClashAbyss(); ab.position.set(0, -9, 0); ab.scale.setScalar(20); scene.add(ab); out.push(ab);
+      const safes = [...grid.values()].filter(p => (p.x + 2 * p.y) % 5 === 2);
+      [PLAYER_COLORS[2], ROBOT_COLORS[0], ROBOT_COLORS[3]].forEach((col, k) => {
+        const p = safes[Math.floor(safes.length * k / 3 + 1) % safes.length], [x, y] = cellCenter(p.x, p.y), f = k ? makeRobot(col) : makeFigure(col);
+        f.position.set(x, TOP, -y); f.rotation.y = k * 2.1; scene.add(f); out.push(f);
+      });
+      return out;
+    });
     // Beach: no tiles, so frame the pier by hand
     clearArena(); rebuildKerbs(); showBeach(true); animateBeach(1.2);
     const fisher = makeFigure(PLAYER_COLORS[3]); fisher.position.copy(PIER_END); scene.add(fisher);
@@ -5414,6 +5712,7 @@ function frame(now) {
   if (mode === "play" && game === "dig") updateDig(dt);
   if (mode === "play" && game === "sand") updateSand(dt);
   if (mode === "play" && game === "bump") updateBump(dt);
+  if (mode === "play" && game === "clash") updateClash(dt);
   if (mode === "play" && game === "street") updateStreet(dt);
   if (mode === "play" && game === "skee") { updateSkee(dt); if (aiming) drawAim(); }
   animateBeach(time);
