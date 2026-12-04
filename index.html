@@ -3169,6 +3169,7 @@ canvas.addEventListener("pointerdown", ev => {
   if (mode === "play" && game === "dom") { domPointer("down", ev); return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("down", ev); return; }
   down = { x: ev.clientX, y: ev.clientY, t: performance.now(), id: ev.pointerId };
+  if (ev.pointerType === "mouse" && ev.button !== 0) return; // right-click or middle-click: camera only
   if (mode === "play" && (putting() || (game === "bowl" && bowl && bowl.phase === "aim") || (game === "skee" && skee && !skee.ball && !skee.over)) && !shotLive && players[turn] && !players[turn].done && !players[turn].bot) {
     const b = players[turn].ball, g = groundHit(ev, b.z);
     if (g && Math.hypot(g[0] - b.x, g[1] - b.y) < 1.8) {
@@ -3186,6 +3187,7 @@ canvas.addEventListener("pointermove", ev => {
   if (mode === "play" && game === "sand") return;
   if (mode === "play" && game === "dom") { domPointer("move", ev); return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("move", ev); return; }
+  if (aiming && ev.pointerType === "mouse" && ev.buttons === 0) { releaseAim(); return; } // the button came up but the browser never said so (trackpad, let go outside the window…): let go now
   if (aiming) { const b = players[turn].ball, g = groundHit(ev, b.z); if (g) aiming.cur = g; return; }
   if (mode === "build" && ev.pointerType === "mouse") {
     const c = cellUnder(ev);
@@ -3201,13 +3203,7 @@ canvas.addEventListener("pointerup", ev => {
   if (mode === "play" && game === "sand") return;
   if (mode === "play" && game === "dom") { domPointer("up", ev); return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("up", ev); return; }
-  if (aiming) {
-    const [dx, dy] = [aiming.start[0] - aiming.cur[0], aiming.start[1] - aiming.cur[1]];
-    const len = Math.hypot(dx, dy), power = Math.min(MAX_SHOT * SHOT_MULT, len * 3.2 * SHOT_MULT);
-    aiming = null; controls.enabled = true; aimGroup.visible = false;
-    if (power > 0.4) { if (game === "bowl") bowlRoll(dx / len, dy / len, power); else if (game === "skee") skeeThrow(dx / len, dy / len, power); else shoot(dx / len, dy / len, power); }
-    return;
-  }
+  if (aiming) { const b = players[turn].ball, g = groundHit(ev, b.z); if (g) aiming.cur = g; releaseAim(); return; }
   if (!down) return;
   const moved = Math.hypot(ev.clientX - down.x, ev.clientY - down.y), quick = performance.now() - down.t < 450;
   down = null;
@@ -3218,6 +3214,16 @@ canvas.addEventListener("pointerup", ev => {
     const t = blastAimPoint(ev); if (t) fireAt(t);
   }
 });
+function releaseAim() { // let go of a drag-back: putt, bowl or lob (a tiny drag does nothing)
+  if (!aiming) return;
+  const [dx, dy] = [aiming.start[0] - aiming.cur[0], aiming.start[1] - aiming.cur[1]];
+  const len = Math.hypot(dx, dy), power = Math.min(MAX_SHOT * SHOT_MULT, len * 3.2 * SHOT_MULT);
+  aiming = null; down = null; controls.enabled = true; aimGroup.visible = false;
+  if (power > 0.4) { if (game === "bowl") bowlRoll(dx / len, dy / len, power); else if (game === "skee") skeeThrow(dx / len, dy / len, power); else shoot(dx / len, dy / len, power); }
+}
+// Switching windows or a right-click menu in the middle of a drag: drop the aim instead of leaving it stuck to the cursor.
+addEventListener("blur", () => { if (aiming) { aiming = null; down = null; controls.enabled = true; aimGroup.visible = false; } });
+canvas.addEventListener("contextmenu", (ev) => { if (mode === "play") ev.preventDefault(); });
 canvas.addEventListener("pointercancel", (ev) => { if (Net.mirror) { guestPointer("up", ev); return; } if (isAvatarGame()) avatarPointer("up", ev); if (mode === "play" && game === "dom") domPointer("up", ev); aiming = null; down = null; if (!(mode === "play" && (isAvatarGame() || game === "sand" || game === "dom"))) controls.enabled = true; aimGroup.visible = false; });
 
 const controls = new THREE.OrbitControls(camera, canvas);
@@ -5069,6 +5075,7 @@ function domPointer(type, ev) {
     renderHud();
   } else if (type === "move") {
     const st = dom.stroke; if (!st) return;
+    if (ev.pointerType === "mouse" && ev.buttons === 0 && !ev.remote) { domPointer("up", ev); return; } // the button is already up
     const g = groundHit(ev, st.h); if (!g) return;
     let placed = false;
     for (let n = 0; n < 20; n++) {
