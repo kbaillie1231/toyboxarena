@@ -286,6 +286,7 @@ const TWISTS = [
   { id: "traffic", word: "Rush-Hour", name: "Rush hour", desc: "Way more cars on every road.", color: "#ff3b3b", games: ["street"], apply: () => { TRAFFIC = 1.8; } },
   { id: "lucky", word: "Lucky", name: "Lucky street", desc: "Every bush, fridge and cupboard hides something.", color: "#3fbf55", games: ["street"], apply: () => { LUCKY = 1; } },
   { id: "kaboom", word: "Kaboom", name: "Kaboom", desc: "10 exploding dominoes instead of 3.", color: "#8b0d0d", games: ["dom"], apply: () => { DOM_BOOMS = 10; } },
+  { id: "giants", word: "Giants", name: "Land of giants", desc: "10 giant dominoes instead of 3.", color: "#0a78e0", games: ["dom"], apply: () => { DOM_GIANTS = 10; } },
   { id: "box", word: "Big-Box", name: "Big box of dominoes", desc: "80 dominoes instead of 50.", color: "#ff6b5b", games: ["dom"], apply: () => { DOM_COUNT = 80; } },
   { id: "hop", word: "Super-Jump", name: "Super jump", desc: "Jumps go way higher and further.", color: "#3fbf55", games: ["race"], apply: () => { JUMP_MULT = 1.5; } },
 ];
@@ -294,7 +295,7 @@ function resetRules() {
   BLAST_TIME = 30; FIRE_COOLDOWN = 0.22; TARGET_SPEED = 1; TARGET_SIZE = 1; ROBOT_SPEED = 1; ROBOT_COUNT = 1; LIVES = 3;
   AVATAR_SPEED = 1; FRICTION_AV = 1; BOT_COUNT = 3; SPLAT_TIME = 60; RACE_LIMIT = 90; GOALS_TO_WIN = 3; PITCH_BALL_R = 0.45; JUMP_MULT = 1;
   BOWL_FRAMES = 5; KOTH_TIME = 45; COIN_SHOTS = 5; POTATO_POPS = 3; SKEE_BALLS = 9; DIG_TIME = 90; DET_RANGE = 1; HURRY_TIME = 15; TRAFFIC = 1; LUCKY = 0; FISH_BITE = [10, 45]; FISH_BIG = 1; FISH_TIME = fishMinutes * 60;
-  SAND_BUILD = 20; SAND_TIDE = 1; SAND_REFILL = 1; BUMP_TIME = 60; BUMP_POWER = 1; BUMP_LIVES = 3; CLASH_CALL = 4; DOM_COUNT = 50; DOM_BUILD = 40; DOM_BOOMS = 3;
+  SAND_BUILD = 20; SAND_TIDE = 1; SAND_REFILL = 1; BUMP_TIME = 60; BUMP_POWER = 1; BUMP_LIVES = 3; CLASH_CALL = 4; DOM_COUNT = 50; DOM_BUILD = 40; DOM_BOOMS = 3; DOM_GIANTS = 3;
   activeTwists = [];
 }
 function applyTwists(list) { resetRules(); activeTwists = list; for (const t of list) t.apply(); }
@@ -3333,7 +3334,7 @@ function renderHud() {
     if (!d || !cur) { bottom.innerHTML = ""; return; }
     const who = players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : "", left = DOM_COUNT - d.list.length, secs = Math.max(0, Math.ceil(d.t));
     if (d.phase === "build") {
-      bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}<span style="color:${secs <= 5 ? "var(--warn)" : "var(--ink)"}">⏱ ${secs}</span> · ${left} dominoes left <button class="btn${d.arm ? " primary" : ""}" data-dom="boom" ${d.booms > 0 || d.arm ? "" : "disabled"} style="${d.arm ? "background:#8b0d0d;color:#fff" : ""}">🧨 ${d.booms}</button><button class="btn" data-dom="undo" ${d.strokes.length ? "" : "disabled"}>↩ Undo</button><button class="btn primary" data-dom="go" ${d.list.length ? "" : "disabled"}>Topple!</button></div>${hint(ctl("Drag your finger to draw a line of dominoes. Start a new line on your last domino to keep the chain going.", "Drag with the mouse to draw a line of dominoes. Start a new line on your last domino to keep the chain going."))}</div>`;
+      bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}<span style="color:${secs <= 5 ? "var(--warn)" : "var(--ink)"}">⏱ ${secs}</span> · ${left} dominoes left <button class="btn" data-dom="boom" ${d.booms > 0 ? "" : "disabled"} style="${d.arm === "boom" ? "background:#8b0d0d;color:#fff" : ""}">🧨 ${d.booms}</button><button class="btn" data-dom="giant" ${d.giants > 0 ? "" : "disabled"} style="${d.arm === "giant" ? "background:#0a78e0;color:#fff" : ""}">🦣 Giant ${d.giants}</button><button class="btn" data-dom="undo" ${d.strokes.length ? "" : "disabled"}>↩ Undo</button><button class="btn primary" data-dom="go" ${d.list.length ? "" : "disabled"}>Topple!</button></div>${hint(ctl("Drag your finger to draw a line of dominoes. Start a new line on your last domino to keep the chain going.", "Drag with the mouse to draw a line of dominoes. Start a new line on your last domino to keep the chain going."))}</div>`;
     } else {
       const fell = d.phase === "fall" || d.phase === "over" ? d.list.filter(x => x.hit).length : 0;
       bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:800;font-variant-numeric:tabular-nums">${who}${d.phase === "wait" ? "Get ready…" : `💥 ${fell} of ${d.list.length} knocked down`}</div></div>`;
@@ -3511,7 +3512,7 @@ const GAME_HOWTO = {
   street: "Hop across the roads without getting bonked. Search bushes and fridges for hidden power-ups. Hop forward every 15 seconds!",
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
   clash: "The floor turns into colored tiles. When a color is called, run onto it before the countdown ends. Every other tile drops into the abyss! Most rounds survived wins.",
-  dom: "Drag to draw lines of dominoes all over the arena, then press Topple! Use 🧨 for exploding dominoes that blow over everything nearby. Most dominoes knocked down wins. If every one falls, +10!",
+  dom: "Drag to draw lines of dominoes all over the arena, then press Topple! Use 🧨 for exploding dominoes that blow over everything nearby, and 🦣 for giant ones that reach twice as far. Most dominoes knocked down wins. If every one falls, +10!",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
   sand: "Stack buckets of sand into walls, then the tide comes in. Protect your flag tower from the waves. Most waves survived wins.",
   skee: "Drag back and let go to lob the ball into the rings. Higher, smaller rings score more. 9 balls each.",
@@ -4910,7 +4911,8 @@ function randomClashLayout() {
 // Then the gold domino tips over and the chain runs. Score = dominoes knocked down (+10 if every one falls).
 // A gap, a sharp corner or a hole in the floor stops the chain, and the rest stay standing.
 // ===========================================================================
-let DOM_COUNT = 50, DOM_BUILD = 40, DOM_BOOMS = 3, dom = null;
+let DOM_COUNT = 50, DOM_BUILD = 40, DOM_BOOMS = 3, DOM_GIANTS = 3, dom = null;
+const DOM_BIG = 2; // giant dominoes are twice as big every way: they reach twice as far and can jump gaps
 const DOM_BOOM_R = TILE * 2, DOM_FIRE = 3; // exploding dominoes blow over everything within 2 tiles; the fire burns 3 seconds
 const DOM_H = 1.05, DOM_W = 0.6, DOM_T = 0.18, DOM_GAP = 0.58, DOM_FLAT = Math.PI / 2 - 0.06, DOM_GOLD = "#ffd23f";
 const DOM_COLORS = ["#e8202a", "#ff6a00", "#16a83a", "#0a78e0", "#6a2be0", "#e0208a"]; // strong colors so they pop on the light floor
@@ -4979,7 +4981,7 @@ function boomSound() { // a low rumble of noise that dies away
 function domPose(d) { // stand the domino on its spot, tipped over by d.t toward d.s (its facing, or backwards)
   domQ1.setFromAxisAngle(domY, Math.atan2(d.fx, -d.fy)); domQ2.setFromAxisAngle(domX, d.s * d.t);
   d.mesh.quaternion.copy(domQ1).multiply(domQ2);
-  d.mesh.position.set(d.x, d.h + Math.sin(d.t) * DOM_T / 2, -d.y);
+  d.mesh.position.set(d.x, d.h + Math.sin(d.t) * DOM_T * (d.sz || 1) / 2, -d.y);
 }
 function domSurface(x, y) { // height a domino would stand at here, or null if it can't stand here
   const [cx, cy] = toCell(x, y), p = grid.get(key(cx, cy));
@@ -5003,7 +5005,7 @@ function startDom() {
   const ps = [...grid.values()].map(p => cellCenter(p.x, p.y));
   const mx = ps.reduce((a, p) => a + p[0], 0) / ps.length, my = ps.reduce((a, p) => a + p[1], 0) / ps.length;
   const r = Math.max(...ps.map(p => Math.hypot(p[0] - mx, p[1] - my))) + 1.5;
-  dom = { list: [], strokes: [], stroke: null, phase: "wait", t: 0, quiet: 0, center: { x: mx, y: my, r }, shown: "", clickT: 0, fires: [], pending: [], booms: 0, arm: false, shake: 0 };
+  dom = { list: [], strokes: [], stroke: null, phase: "wait", t: 0, quiet: 0, center: { x: mx, y: my, r }, shown: "", clickT: 0, fires: [], pending: [], booms: 0, giants: 0, arm: null, shake: 0 };
   setMode("play");
   readyDomTurn();
 }
@@ -5011,12 +5013,12 @@ function readyDomTurn() {
   const pl = players[turn];
   for (const d of dom.list) scene.remove(d.mesh);
   for (const f of dom.fires) scene.remove(f.m);
-  dom.fires = []; dom.pending = []; dom.booms = DOM_BOOMS; dom.arm = false; dom.shake = 0;
+  dom.fires = []; dom.pending = []; dom.booms = DOM_BOOMS; dom.giants = DOM_GIANTS; dom.arm = null; dom.shake = 0;
   dom.list = []; dom.strokes = []; dom.stroke = null; dom.phase = "wait"; dom.t = DOM_BUILD; dom.quiet = 0; dom.shown = "";
   pl.score = 0; pl.fallen = 0; pl.placed = 0; pl.perfect = false;
   domCam(1, true);
   sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Domino Topple!"}</h2>
-    <p>You have ${DOM_COUNT} dominoes and ${DOM_BUILD} seconds. ${ctl("Drag your finger", "Drag with the mouse")} across the floor to draw a line of dominoes. Your first one is gold: it gets pushed over first. Make your line twist and turn all over the arena, but watch out: a gap or a corner that's too sharp stops the chain! To keep a chain going, start your next line on the last domino. You also get ${DOM_BOOMS} 🧨 exploding dominoes: press 🧨, and the next domino you place is one. When it gets hit it blows up, knocking over everything within 2 tiles! Press <b>Topple!</b> when you're done.</p>
+    <p>You have ${DOM_COUNT} dominoes and ${DOM_BUILD} seconds. ${ctl("Drag your finger", "Drag with the mouse")} across the floor to draw a line of dominoes. Your first one is gold: it gets pushed over first. Make your line twist and turn all over the arena, but watch out: a gap or a corner that's too sharp stops the chain! To keep a chain going, start your next line on the last domino. You also get ${DOM_BOOMS} 🧨 exploding dominoes: press 🧨, and the next domino you place is one. When it gets hit it blows up, knocking over everything within 2 tiles! And ${DOM_GIANTS} 🦣 giant dominoes: twice as big, so they reach twice as far, jump gaps and flatten little ones. Press <b>Topple!</b> when you're done.</p>
     <button class="btn primary" id="goDom">Start building!</button>`, (h, close) => { h.querySelector("#goDom").onclick = () => { beepInit(); close(); if (dom) { dom.phase = "build"; dom.t = DOM_BUILD; } renderHud(); }; });
   renderHud();
 }
@@ -5037,16 +5039,20 @@ function domHit(ev) { // where the pointer meets the floor (tries raised tiles f
   return null;
 }
 function domPlace(x, y, h, fx, fy) {
-  const k = dom.list.length, boom = dom.arm && dom.booms > 0;
-  if (boom) { dom.booms--; dom.arm = false; }
-  const d = { x, y, h, fx, fy, s: 1, t: 0, w: 0, hit: false, on: null, aimed: false, boom,
+  const k = dom.list.length, boom = dom.arm === "boom" && dom.booms > 0, big = dom.arm === "giant" && dom.giants > 0;
+  if (boom) dom.booms--;
+  if (big) dom.giants--;
+  if (boom || big) dom.arm = null;
+  const d = { x, y, h, fx, fy, s: 1, t: 0, w: 0, hit: false, on: null, aimed: false, boom, sz: big ? DOM_BIG : 1,
     mesh: boom ? makeTnt() : makeDomino(k === 0 ? DOM_GOLD : DOM_COLORS[(k - 1) % DOM_COLORS.length]) };
+  if (big) d.mesh.scale.setScalar(DOM_BIG);
   dom.list.push(d); domPose(d); scene.add(d.mesh);
   if (performance.now() - dom.clickT > 40) { dom.clickT = performance.now(); beep(700 + (k % 8) * 40, 0.03, 0.035, "triangle"); }
   return d;
 }
 function domNear(x, y, skip) { // a domino standing too close to this spot
-  return dom.list.find(d => d !== skip && Math.hypot(d.x - x, d.y - y) < DOM_GAP * 0.75);
+  const sz = dom.arm === "giant" ? DOM_BIG : 1;
+  return dom.list.find(d => d !== skip && Math.hypot(d.x - x, d.y - y) < DOM_GAP * 0.75 * (sz + d.sz) / 2);
 }
 function domPointer(type, ev) {
   if (!dom || dom.phase !== "build") return;
@@ -5056,7 +5062,7 @@ function domPointer(type, ev) {
     if (!ev.remote) { try { canvas.setPointerCapture(ev.pointerId); } catch (e) {} }
     dom.strokes.push(dom.list.length);
     const old = dom.list.length ? dom.list.reduce((b, d) => Math.hypot(d.x - g[0], d.y - g[1]) < Math.hypot(b.x - g[0], b.y - g[1]) ? d : b) : null;
-    if (old && Math.hypot(old.x - g[0], old.y - g[1]) < DOM_GAP * 1.1) { dom.stroke = { x: old.x, y: old.y, h: old.h, last: old }; return; } // carry on from a domino you already placed
+    if (old && Math.hypot(old.x - g[0], old.y - g[1]) < DOM_GAP * 1.1 * old.sz) { dom.stroke = { x: old.x, y: old.y, h: old.h, last: old }; return; } // carry on from a domino you already placed
     if (dom.list.length >= DOM_COUNT) { toast("Out of dominoes! Press Topple!"); dom.strokes.pop(); return; }
     const d = domPlace(g[0], g[1], g[2], 0, 1);
     dom.stroke = { x: g[0], y: g[1], h: g[2], last: d };
@@ -5067,8 +5073,9 @@ function domPointer(type, ev) {
     let placed = false;
     for (let n = 0; n < 20; n++) {
       const dx = g[0] - st.x, dy = g[1] - st.y, len = Math.hypot(dx, dy);
-      if (len < DOM_GAP) break;
-      const fx = dx / len, fy = dy / len, nx = st.x + fx * DOM_GAP, ny = st.y + fy * DOM_GAP;
+      const gap = DOM_GAP * ((st.last ? st.last.sz : 1) + (dom.arm === "giant" && dom.giants > 0 ? DOM_BIG : 1)) / 2; // more room next to a giant
+      if (len < gap) break;
+      const fx = dx / len, fy = dy / len, nx = st.x + fx * gap, ny = st.y + fy * gap;
       const s = domSurface(nx, ny);
       if (s === null || Math.abs(s - st.h) > 0.01) break; // the edge of the arena or a different height: wait here
       if (dom.list.length >= DOM_COUNT) { if (!st.warned) { st.warned = true; toast("Out of dominoes! Press Topple!"); } break; }
@@ -5078,6 +5085,7 @@ function domPointer(type, ev) {
       }
       st.x = nx; st.y = ny;
       if (domNear(nx, ny, st.last)) { st.last = null; continue; } // crossing another line: skip this spot
+      if (dom.arm === "giant" && dom.giants > 0) { const s2 = domSurface(nx + fx * 0.6, ny + fy * 0.6); if (s2 === null) break; } // a giant needs room
       st.last = domPlace(nx, ny, s, fx, fy); st.last.aimed = true; placed = true;
     }
     if (placed) renderHud();
@@ -5089,7 +5097,7 @@ function domPointer(type, ev) {
 function domUndo() {
   if (!dom || dom.phase !== "build" || !dom.strokes.length) return;
   const from = dom.strokes.pop();
-  for (const d of dom.list.splice(from)) { scene.remove(d.mesh); if (d.boom) dom.booms++; }
+  for (const d of dom.list.splice(from)) { scene.remove(d.mesh); if (d.boom) dom.booms++; if (d.sz > 1) dom.giants++; }
   dom.stroke = null; beep(300, 0.06, 0.04, "triangle"); renderHud();
 }
 function domTopple() {
@@ -5124,8 +5132,9 @@ function domExplode(o) { // BOOM: the domino vanishes, everything standing withi
 }
 function domMaxTilt(d) { // lie flat, or lean on the domino it knocked over
   const o = d.on; if (!o) return DOM_FLAT;
-  const along = Math.abs((o.x - d.x) * d.fx + (o.y - d.y) * d.fy) - DOM_T;
-  return Math.min(DOM_FLAT, Math.asin(Math.max(0, Math.min(1, along / DOM_H))) + o.t * 0.45); // dominoes end up leaning on each other like real ones
+  const along = Math.abs((o.x - d.x) * d.fx + (o.y - d.y) * d.fy) - DOM_T * (d.sz + o.sz) / 2;
+  if (o.sz < d.sz) return DOM_FLAT; // a giant flattens small ones instead of leaning on them
+  return Math.min(DOM_FLAT, Math.asin(Math.max(0, Math.min(1, along / (DOM_H * d.sz)))) + o.t * 0.45); // dominoes end up leaning on each other like real ones
 }
 function updateDom(dt) {
   if (!dom) return;
@@ -5154,21 +5163,28 @@ function updateDom(dt) {
     const max = domMaxTilt(d);
     if (d.t < max - 0.001) {
       moving = true;
-      d.w += 24 * Math.sin(Math.max(0.1, d.t)) * dt; d.t = Math.min(max, d.t + d.w * dt);
-      if (d.t >= max) d.w = 0;
+      d.w += 24 / d.sz * Math.sin(Math.max(0.1, d.t)) * dt; d.t = Math.min(max, d.t + d.w * dt); // big ones tip slower
+      if (d.t >= max) {
+        if (d.sz > 1 && !d.thud) { // a giant slams into the floor
+          d.thud = true; dom.shake = Math.max(dom.shake, 0.25); beep(70, 0.35, 0.12, "sine");
+          const r = DOM_H * d.sz * Math.sin(d.t); burst(d.x + d.fx * d.s * r, d.y + d.fy * d.s * r, d.h + 0.2, "#d8c7a2");
+        }
+        d.w = 0;
+      }
       domPose(d);
       // has its top edge reached a domino that's still standing? (checks 5 points along the edge, so corners work)
-      const reach = DOM_H * Math.sin(d.t), tx = d.x + d.fx * d.s * reach, ty = d.y + d.fy * d.s * reach;
+      const reach = DOM_H * d.sz * Math.sin(d.t), tx = d.x + d.fx * d.s * reach, ty = d.y + d.fy * d.s * reach;
       for (const o of dom.list) {
         if (o.hit || Math.abs(o.h - d.h) > 0.3 || Math.abs(o.x - tx) > 0.9 || Math.abs(o.y - ty) > 0.9) continue;
         let touch = false;
-        for (let k = -2; k <= 2 && !touch; k++) {
-          const ex = tx - d.fy * k * DOM_W / 4, ey = ty + d.fx * k * DOM_W / 4;
+        const n = 2 * d.sz;
+        for (let k = -n; k <= n && !touch; k++) {
+          const ex = tx - d.fy * k * DOM_W * d.sz / (2 * n), ey = ty + d.fx * k * DOM_W * d.sz / (2 * n);
           const vx = ex - o.x, vy = ey - o.y, along = vx * o.fx + vy * o.fy, across = -vx * o.fy + vy * o.fx;
-          touch = Math.abs(along) <= DOM_T / 2 + 0.06 && Math.abs(across) <= DOM_W / 2 + 0.03;
+          touch = Math.abs(along) <= DOM_T * o.sz / 2 + 0.06 && Math.abs(across) <= DOM_W * o.sz / 2 + 0.03;
         }
         if (!touch) continue;
-        o.hit = true; o.s = (d.fx * d.s * o.fx + d.fy * d.s * o.fy) >= 0 ? 1 : -1; o.w = Math.max(2.2, d.w * 0.8);
+        o.hit = true; o.s = (d.fx * d.s * o.fx + d.fy * d.s * o.fy) >= 0 ? 1 : -1; o.w = Math.max(o.sz > 1 ? 1.4 : 2.2, d.w * 0.8 * (d.sz > o.sz ? 1.5 : 1));
         if (!d.on) d.on = o;
         if (o.boom) domExplode(o); // explodes the moment it's hit
         players[turn].fallen++;
@@ -5198,7 +5214,14 @@ function domEndTurn(msg) {
 $("bottom").addEventListener("click", (e) => { // Undo / Topple! buttons (the other iPad's taps arrive as clicks too)
   const b = e.target.closest("[data-dom]"); if (!b || Net.mirror || game !== "dom") return;
   if (b.dataset.dom === "undo") domUndo();
-  else if (b.dataset.dom === "boom") { if (dom && dom.phase === "build" && dom.booms > 0) { dom.arm = !dom.arm; beep(dom.arm ? 880 : 440, 0.06, 0.04, "triangle"); if (dom.arm) toast("The next domino you place will explode!"); renderHud(); } }
+  else if (b.dataset.dom === "boom" || b.dataset.dom === "giant") {
+    const kind = b.dataset.dom, left = kind === "boom" ? dom && dom.booms : dom && dom.giants;
+    if (dom && dom.phase === "build" && left > 0) {
+      dom.arm = dom.arm === kind ? null : kind; beep(dom.arm ? 880 : 440, 0.06, 0.04, "triangle");
+      if (dom.arm) toast(kind === "boom" ? "The next domino you place will explode!" : "The next domino you place will be a giant!");
+      renderHud();
+    }
+  }
   else domTopple();
 });
 // Random Domino Topple floor: a big flat rectangle, sometimes with a hole or two to go around.
