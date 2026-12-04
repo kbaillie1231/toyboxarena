@@ -3175,7 +3175,7 @@ canvas.addEventListener("pointerdown", ev => {
     if (g && Math.hypot(g[0] - b.x, g[1] - b.y) < 1.8) {
       aiming = { start: g, cur: g };
       controls.enabled = false;
-      if (!ev.remote) canvas.setPointerCapture(ev.pointerId);
+      if (!ev.remote) { try { canvas.setPointerCapture(ev.pointerId); } catch (e) {} } // can fail if the pointer is already gone (some trackpads); the buttons check on move lets go then
     }
   }
 });
@@ -3187,7 +3187,7 @@ canvas.addEventListener("pointermove", ev => {
   if (mode === "play" && game === "sand") return;
   if (mode === "play" && game === "dom") { domPointer("move", ev); return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("move", ev); return; }
-  if (aiming && ev.pointerType === "mouse" && ev.buttons === 0) { releaseAim(); return; } // the button came up but the browser never said so (trackpad, let go outside the window…): let go now
+  if (aiming && ev.pointerType === "mouse" && ev.buttons === 0) { const b = players[turn].ball, g = groundHit(ev, b.z); if (g) aiming.cur = g; releaseAim(); return; } // the button came up but the browser never said so (trackpad, let go outside the window…): let go now
   if (aiming) { const b = players[turn].ball, g = groundHit(ev, b.z); if (g) aiming.cur = g; return; }
   if (mode === "build" && ev.pointerType === "mouse") {
     const c = cellUnder(ev);
