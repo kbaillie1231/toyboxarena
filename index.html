@@ -266,16 +266,16 @@ const TWISTS = [
   { id: "windy", word: "Windy", name: "Windy", desc: "A steady wind pushes every shot.", color: "#6b7f92", games: ["golf", "coins", "skee", "blast", "rush", "splat"],
     apply: () => { const a = Math.random() * Math.PI * 2; WIND = [Math.cos(a) * 1.6, Math.sin(a) * 1.6]; } },
   { id: "rocket", word: "Rocket", name: "Rocket putts", desc: "Shots go 60% faster.", color: "#ff3b3b", games: ["golf", "coins", "potato"], apply: () => { SHOT_MULT = 1.6; } },
-  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds.", clash: "Only 2 seconds to find your color.", dom: "Only 15 seconds to set up your dominoes." }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump", "clash", "dom"],
-    apply: () => { DOM_BUILD = 15; CLASH_CALL = 2; BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
+  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds.", clash: "Only 2 seconds to find your color.", dom: "Only 15 seconds to set up your dominoes.", snow: "One hit and you're out." }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump", "clash", "dom", "snow"],
+    apply: () => { SNOW_HITS = 1; DOM_BUILD = 15; CLASH_CALL = 2; BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
   { id: "speedy", word: "Speedy", name: "Speedy targets", desc: "Targets pop up and drop twice as fast.", color: "#ffd23f", games: ["blast"], apply: () => { TARGET_SPEED = 1.9; } },
   { id: "big", word: "Big-Target", name: "Big targets", desc: "Targets are easier to hit.", color: "#5ccf4f", games: ["blast"], apply: () => { TARGET_SIZE = 1.5; } },
   { id: "rapid", word: "Rapid-Fire", name: "Rapid fire", desc: "The blaster fires three times as fast.", color: "#ff8a3d", games: ["blast", "rush", "splat"], apply: () => { FIRE_COOLDOWN = 0.07; } },
   { id: "turbo", word: "Turbo", name: "Turbo robots", desc: "Robots move 60% faster.", color: "#ff3b3b", games: ["rush"], apply: () => { ROBOT_SPEED = 1.6; } },
   { id: "swarm", word: "Swarm", name: "Robot swarm", desc: "Way more robots per wave.", color: "#8a5cff", games: ["rush"], apply: () => { ROBOT_COUNT = 1.7; } },
-  { id: "legs", word: "Turbo-Legs", name: "Turbo legs", desc: "Everyone runs 50% faster.", color: "#ff3b3b", games: ["splat", "race", "pitch", "koth", "dig", "street", "bump", "clash"], apply: () => { AVATAR_SPEED = 1.5; } },
+  { id: "legs", word: "Turbo-Legs", name: "Turbo legs", desc: "Everyone runs 50% faster.", color: "#ff3b3b", games: ["splat", "race", "pitch", "koth", "dig", "street", "bump", "clash", "snow"], apply: () => { AVATAR_SPEED = 1.5; } },
   { id: "slip", word: "Slippery", name: "Slippery floor", desc: "It's hard to stop and turn.", color: "#2fa8ff", games: ["splat", "race", "pitch", "koth", "bump", "clash"], apply: () => { FRICTION_AV = 0.25; } },
-  { id: "army", word: "Bot-Army", name: "Bot army", desc: "Six robots instead of three.", color: "#46566a", games: ["splat", "bump", "clash"], apply: () => { BOT_COUNT = 6; } },
+  { id: "army", word: "Bot-Army", name: "Bot army", desc: "Six robots instead of three.", color: "#46566a", games: ["splat", "bump", "clash", "snow"], apply: () => { BOT_COUNT = 6; } },
   { id: "mega", word: "Mega-Ball", name: "Mega ball", desc: "A giant ball, easier to hit, harder to stop.", color: "#ffd23f", games: ["pitch"], apply: () => { PITCH_BALL_R = 0.8; } },
   { id: "hungry", word: "Hungry-Fish", name: "Hungry fish", desc: "Fish bite every 4–12 seconds.", color: "#3fbf55", games: ["fish"], apply: () => { FISH_BITE = [4, 12]; } },
   { id: "monster", word: "Monster", name: "Monster fish", desc: "Tuna and sharks show up way more.", color: "#1d3557", games: ["fish"], apply: () => { FISH_BIG = 3; } },
@@ -287,6 +287,8 @@ const TWISTS = [
   { id: "lucky", word: "Lucky", name: "Lucky street", desc: "Every bush, fridge and cupboard hides something.", color: "#3fbf55", games: ["street"], apply: () => { LUCKY = 1; } },
   { id: "kaboom", word: "Kaboom", name: "Kaboom", desc: "10 exploding dominoes instead of 3.", color: "#8b0d0d", games: ["dom"], apply: () => { DOM_BOOMS = 10; } },
   { id: "giants", word: "Giants", name: "Land of giants", desc: "10 giant dominoes instead of 3.", color: "#0a78e0", games: ["dom"], apply: () => { DOM_GIANTS = 10; } },
+  { id: "bigsnow", word: "Giant-Snowballs", name: "Giant snowballs", desc: "Huge snowballs that smash forts twice as fast.", color: "#7fc8f8", games: ["snow"], apply: () => { SNOW_BIG = 2; } },
+  { id: "snowday", word: "Snow-Day", name: "Snow day", desc: "40 snow blocks to build with.", color: "#bfe6ff", games: ["snow"], apply: () => { SNOW_BLOCKS = 40; } },
   { id: "box", word: "Big-Box", name: "Big box of dominoes", desc: "80 dominoes instead of 50.", color: "#ff6b5b", games: ["dom"], apply: () => { DOM_COUNT = 80; } },
   { id: "hop", word: "Super-Jump", name: "Super jump", desc: "Jumps go way higher and further.", color: "#3fbf55", games: ["race"], apply: () => { JUMP_MULT = 1.5; } },
 ];
@@ -295,7 +297,7 @@ function resetRules() {
   BLAST_TIME = 30; FIRE_COOLDOWN = 0.22; TARGET_SPEED = 1; TARGET_SIZE = 1; ROBOT_SPEED = 1; ROBOT_COUNT = 1; LIVES = 3;
   AVATAR_SPEED = 1; FRICTION_AV = 1; BOT_COUNT = 3; SPLAT_TIME = 60; RACE_LIMIT = 90; GOALS_TO_WIN = 3; PITCH_BALL_R = 0.45; JUMP_MULT = 1;
   BOWL_FRAMES = 5; KOTH_TIME = 45; COIN_SHOTS = 5; POTATO_POPS = 3; SKEE_BALLS = 9; DIG_TIME = 90; DET_RANGE = 1; HURRY_TIME = 15; TRAFFIC = 1; LUCKY = 0; FISH_BITE = [10, 45]; FISH_BIG = 1; FISH_TIME = fishMinutes * 60;
-  SAND_BUILD = 20; SAND_TIDE = 1; SAND_REFILL = 1; BUMP_TIME = 60; BUMP_POWER = 1; BUMP_LIVES = 3; CLASH_CALL = 4; DOM_COUNT = 50; DOM_BUILD = 40; DOM_BOOMS = 3; DOM_GIANTS = 3;
+  SAND_BUILD = 20; SAND_TIDE = 1; SAND_REFILL = 1; BUMP_TIME = 60; BUMP_POWER = 1; BUMP_LIVES = 3; CLASH_CALL = 4; DOM_COUNT = 50; DOM_BUILD = 40; DOM_BOOMS = 3; DOM_GIANTS = 3; SNOW_BUILD = 20; SNOW_BLOCKS = 24; SNOW_HITS = 3; SNOW_BIG = 1;
   activeTwists = [];
 }
 function applyTwists(list) { resetRules(); activeTwists = list; for (const t of list) t.apply(); }
@@ -832,6 +834,7 @@ const GAMES = {
   sand: { name: "Sandcastle Smash", needs: "", needLabel: "" },
   bump: { name: "Bumper Cars", needs: "start", needLabel: "at least 8 tiles to drive on" },
   clash: { name: "Color Clash", needs: "start", needLabel: "at least 12 tiles to run on" },
+  snow: { name: "Snowball Fort", needs: "", needLabel: "" },
   dom: { name: "Domino Topple", needs: "start", needLabel: "at least 8 flat floor tiles" },
   skee: { name: "Skee Blast", needs: "start", needLabel: "some tiles at least 5 m from the tee" },
 };
@@ -841,7 +844,7 @@ function validity(g = game) {
   let starts = 0, goals = 0, targets = 0, nets = 0;
   for (const p of grid.values()) { if (p.type === "start") starts++; if (p.type === "goal") goals++; if (p.type === "target") targets++; if (p.type === "net") nets++; }
   if (g === "pitch") return { starts, goals, targets, nets, need: nets >= 2 ? 1 : 0, ok: nets >= 2, noTee: true };
-  if (g === "fish" || g === "dig" || g === "street" || g === "sand") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
+  if (g === "fish" || g === "dig" || g === "street" || g === "sand" || g === "snow") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
   if (g === "skee") { const st = findStart(), ok = !!st && skeeRingCells(st).length >= 3; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
   if (g === "dom") { const ok = [...grid.values()].filter(p => DOM_OK.includes(p.type)).length >= 8; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
   if (g === "clash") { const ok = grid.size >= 12; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
@@ -869,6 +872,7 @@ function startPlay() {
   if (game === "bump") return startBump();
   if (game === "clash") return startClash();
   if (game === "dom") return startDom();
+  if (game === "snow") return startSnow();
   if (game === "street") return startStreet();
   if (game === "coins") return startCoins();
   if (game === "potato") return startPotato();
@@ -2430,7 +2434,7 @@ function randomRushThenPlay() {
 // ===========================================================================
 const AV_R = 0.28, AV_SPEED = 5.2, JUMP_V = 5.2;
 let AVATAR_SPEED = 1, FRICTION_AV = 1, BOT_COUNT = 3, SPLAT_TIME = 60, RACE_LIMIT = 90, GOALS_TO_WIN = 3, PITCH_BALL_R = 0.45, JUMP_MULT = 1;
-const AVATAR_GAMES = ["splat", "race", "pitch", "koth", "dig", "street", "bump", "clash"];
+const AVATAR_GAMES = ["splat", "race", "pitch", "koth", "dig", "street", "bump", "clash", "snow"];
 const isAvatarGame = (g = game) => AVATAR_GAMES.includes(g);
 
 const capsuleGeo = new THREE.CapsuleGeometry(0.24, 0.3, 6, 14), visorGeo = new THREE.BoxGeometry(0.36, 0.15, 0.12);
@@ -2598,6 +2602,7 @@ function keyAction() {
   else if (game === "street") { beepInit(); streetTapForward(); }
   else if (game === "splat") splatThrowKey();
   else if (game === "bump") { beepInit(); bumpYouBoost(); }
+  else if (game === "snow") { beepInit(); snowThrowKey(); }
 }
 addEventListener("keydown", (e) => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; // typing a name or an idea
@@ -2993,13 +2998,13 @@ function stopAvatarGames() {
   if (splat) { removeAvatar(splat.you); splat.bots.forEach(removeAvatar); splat.shots.forEach(s => scene.remove(s.mesh)); splat = null; }
   if (race) { removeAvatar(race.you); race = null; }
   if (pitch) { pitch.members.flat().forEach(removeAvatar); scene.remove(pitch.ball.mesh); pitch = null; }
-  stopDig(); stopStreet(); stopSand(); stopBump(); stopClash(); stopDom();
+  stopDig(); stopStreet(); stopSand(); stopBump(); stopClash(); stopDom(); stopSnow();
 }
 
 // Pointer handling for the character games (called from the canvas listeners first).
 function avatarPointer(type, ev) {
   if (ev.remote) { // from the other iPad (its joystick is sent separately)
-    if (type === "down") { if (game === "splat") splatShootAt(ev); else if (game === "race") raceJump(); else if (game === "koth") kothYouDash(); else if (game === "dig") digNow(); else if (game === "street") streetTapForward(); else if (game === "bump") bumpYouBoost(); }
+    if (type === "down") { if (game === "splat") splatShootAt(ev); else if (game === "race") raceJump(); else if (game === "koth") kothYouDash(); else if (game === "dig") digNow(); else if (game === "street") streetTapForward(); else if (game === "bump") bumpYouBoost(); else if (game === "snow") { if (snow && snow.phase === "build") snowPlace(ev); else snowThrowAt(ev); } }
     return;
   }
   if (type === "down") {
@@ -3015,6 +3020,10 @@ function avatarPointer(type, ev) {
     } else if (game === "dig") {
       beepInit();
       if (ev.clientX < innerWidth * 0.5 && ![...sticks.values()].some(s => s.owner === 0)) stickStart(ev, 0); else digNow();
+    } else if (game === "snow") {
+      beepInit();
+      if (snow && snow.phase === "build") snowPlace(ev); // building: every tap places a block
+      else if (ev.clientX < innerWidth * 0.45 && ![...sticks.values()].some(s => s.owner === 0)) stickStart(ev, 0); else snowThrowAt(ev);
     } else if (game === "clash") {
       beepInit();
       if (![...sticks.values()].some(s => s.owner === 0)) stickStart(ev, 0); // run anywhere on the screen
@@ -3268,6 +3277,7 @@ function setMode(m) {
   board.visible = m === "build"; cursor.visible = false;
   controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee" || game === "sand" || game === "dom")); // these games steer the camera themselves
   showBeach((game === "fish" || game === "dig" || game === "sand") && m !== "build");
+  showSnow(game === "snow" && m !== "build");
   kerbsDirty = true;
   const off = camera.position.clone().sub(controls.target);
   const shooter = game === "blast" || game === "rush";
@@ -3293,6 +3303,8 @@ function setMode(m) {
     controls.target.set(0, 0, 6); camera.position.set(0, 9, 17);
   } else if ((m === "preview" || m === "play") && game === "sand") { // look over the castle out to sea
     sandCam();
+  } else if (m === "preview" && game === "snow") { // the snowy field
+    snowCam(1, true);
   } else if (m === "preview" && game === "street") { // a town to hop across
     streetPreview();
   } else if (m === "preview" && grid.size) { // frame this arena behind the lobby card
@@ -3332,6 +3344,20 @@ function renderHud() {
     top.innerHTML = chips(p => p.score);
     const cur = players[turn], secs = dig ? Math.max(0, Math.ceil(dig.timeLeft)) : 0;
     bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="width:min(420px,88vw);padding:10px 12px;display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px"><span>📡 Metal detector</span><span id="detPct">0%</span></div><div style="height:22px;border-radius:11px;background:#e6edf3;overflow:hidden"><div id="detBar" style="height:100%;width:0%;background:var(--go);border-radius:11px"></div></div></div><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums">${cur ? `${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · ${cur.score} pts · ${cur.finds.length} found` : ""}</div>${hint(ctl("Left thumb: walk · tap the right side: dig", "WASD or arrow keys: walk · Space: dig"))}</div>`;
+    return;
+  }
+  if (mode === "play" && game === "snow") {
+    top.innerHTML = chips(p => `${p.score} ❄️`);
+    const s = snow, cur = players[turn];
+    if (!s || !cur || !s.you) { bottom.innerHTML = ""; return; }
+    const who = players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : "";
+    if (s.phase === "build" || s.phase === "wait") {
+      const secs = Math.max(0, Math.ceil(s.t));
+      bottom.innerHTML = `<div class="bar" style="flex-direction:column" data-snowbuild="1"><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums">${who}<span style="color:${secs <= 5 ? "var(--warn)" : "var(--ink)"}">⏱ ${secs}</span> · ❄️ ${s.blocks} snow blocks left</div>${hint(ctl("Tap a square on your side to build. Tap a block to stack it 2 high.", "Click a square on your side to build. Click a block to stack it 2 high."))}</div>`;
+    } else {
+      const left = s.bots.filter(b => !b.out).length, hearts = "❤️".repeat(Math.max(0, SNOW_HITS - s.hits)) || "💀";
+      bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}${hearts} · wave ${s.wave} · 🤖 ${left} left · ❄️ ${cur.splats} splatted</div>${hint(ctl("Left thumb: run · tap anywhere else: throw a snowball", "WASD or arrow keys: run · click to throw · Space: throw at the nearest robot"))}</div>`;
+    }
     return;
   }
   if (mode === "play" && game === "dom") {
@@ -3503,7 +3529,7 @@ function sheet(html, wire) {
   wire(host, close);
 }
 
-const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲" };
+const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲", snow: "❄️" };
 const GAME_HOWTO = {
   golf: "Drag back from your ball to putt. Fewest strokes wins.",
   blast: "Tap targets as they pop up. Most points in 30 seconds wins.",
@@ -3519,6 +3545,7 @@ const GAME_HOWTO = {
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
   clash: "The floor turns into colored tiles. When a color is called, run onto it before the countdown ends. Every other tile drops into the abyss! Most rounds survived wins.",
   dom: "Drag to draw lines of dominoes all over the arena, then press Topple! Use 🧨 for exploding dominoes that blow over everything nearby, and 🦣 for giant ones that reach twice as far. Most dominoes knocked down wins. If every one falls, +10!",
+  snow: "Build a fort out of snow blocks, then have a snowball fight with the robots. Tall walls hide you, but snowballs chip them away! Most robots splatted wins.",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
   sand: "Stack buckets of sand into walls, then the tide comes in. Protect your flag tower from the waves. Most waves survived wins.",
   skee: "Drag back and let go to lob the ball into the rings. Higher, smaller rings score more. 9 balls each.",
@@ -3618,6 +3645,11 @@ function showResults() {
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].score} point${rows[0].score === 1 ? "" : "s"}!`;
     table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.kos} knocked off${p.score > p.kos ? " · last car rolling" : ""}</span></td><td>${p.score} 💥</td></tr>`).join("");
     again = "Bump again";
+  } else if (game === "snow") {
+    const rows = [...players].sort((a, b) => b.score - a.score);
+    head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].splats} robot${rows[0].splats === 1 ? "" : "s"} splatted!`;
+    table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.splats} splatted · ${p.waves} wave${p.waves === 1 ? "" : "s"} cleared</span></td><td>${p.score} ❄️</td></tr>`).join("");
+    again = "Snowball fight again";
   } else if (game === "dom") {
     const rows = [...players].sort((a, b) => b.score - a.score);
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].fallen} domino${rows[0].fallen === 1 ? "" : "es"} knocked down!`;
@@ -4056,6 +4088,7 @@ function mirrorMake(kind, color, r) {
   if (kind === "cabyss") return makeClashAbyss();
   if (kind === "domino") return makeDomino(color);
   if (kind === "tnt") return makeTnt();
+  if (kind === "snowblk") return makeSnowBlock(+String(color).slice(1), String(color)[0] === "r");
   if (kind === "dfire") { const g = makeDomFire(); g.children.forEach(f => { if (f.userData.base) f.scale.y = f.userData.base; }); return g; }
   if (kind === "sandwave") return makeSandWave();
   if (kind === "roof") return makeRoof(color);
@@ -4083,6 +4116,7 @@ function onSnap(s) {
   if (s.aim) { const [x, y, z, ry, L, c] = s.aim; aimGroup.position.set(x, y, z); aimGroup.rotation.y = ry; shaft.scale.z = L; shaft.position.z = -L / 2 - BALL_R; head.position.z = -L - BALL_R - 0.2; aimMat.color.set(c); }
   time = s.tm; board.visible = !!s.bv;
   showBeach((s.g === "fish" || s.g === "dig" || s.g === "sand") && s.m !== "build");
+  showSnow(s.g === "snow" && s.m !== "build");
   const lm = beach && beach.userData.leafMat, seeThrough = s.g === "dig" && s.m === "play";
   if (beach) sandPalm(s.g === "sand" && s.m === "play"); // match the host's see-through palms
   const clashing = s.g === "clash" && s.m === "play"; // Color Clash draws its own floor
@@ -4113,7 +4147,8 @@ function guestPointer(type, ev) {
   if (isAvatarGame(mirror.game) && mirror.mode === "play") { // thumb zone: joystick drawn here, direction streamed
     if (type === "down") {
       const zone = mirror.game === "pitch" ? 1 : mirror.game === "race" ? 0.55 : mirror.game === "dig" || mirror.game === "street" ? 0.5 : 0.45; // koth and splat: left part steers
-      if (ev.clientX < innerWidth * zone && sticks.size === 0) { stickStart(ev, 0); return; }
+      const building = mirror.game === "snow" && $("bottom").querySelector("[data-snowbuild]"); // Snowball Fort: every tap builds
+      if (!building && ev.clientX < innerWidth * zone && sticks.size === 0) { stickStart(ev, 0); return; }
     } else if (type === "move") { if (stickMove(ev)) return; }
     else if (stickEnd(ev)) { Net.send({ t: "stick", d: [0, 0] }, false); return; }
   }
@@ -5238,6 +5273,276 @@ function randomDomLayout() {
   for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + h; y++) if (!holes.has(key(x, y))) out.push(["floor", x, y, 0, 0]);
   return out;
 }
+// ===========================================================================
+// SNOWBALL FORT: build a fort out of snow blocks (tap a square: +1 block, 2 high max), then a snowball fight with
+// robots behind their own fort across the field. Run with your thumb, tap to throw. A wall 2 blocks high hides you,
+// so robots can't aim at you and hit the wall instead, chipping it away. 3 hits and you're out.
+// Clear a wave of robots and a bigger wave comes. Score = robots splatted (+2 for each wave cleared).
+// ===========================================================================
+let SNOW_BUILD = 20, SNOW_BLOCKS = 24, SNOW_HITS = 3, SNOW_BIG = 1, snow = null, snowWorld = null;
+const SNOW_LAYER = 0.62, SNOW_MAX = 2, SNOW_MYROWS = [-6, -1], SNOW_COLS = [-7, 7], SNOW_BOT_Y = 4.6, SNOW_WALL_Y = 3;
+const SNOW_SUIT = ["#e63946", "#ffb703", "#ff4fa0", "#2f7fe0"]; // bright snowsuits: a white figure would vanish in the snow
+const snowMat = new THREE.MeshStandardMaterial({ color: "#9db4cc", roughness: 0.9 }), snowShade = new THREE.MeshStandardMaterial({ color: "#7f98b4", roughness: 0.95 });
+const snowBlockGeo = new THREE.BoxGeometry(0.96, SNOW_LAYER, 0.96), snowEdgeGeo = new THREE.EdgesGeometry(snowBlockGeo);
+const snowEdge = new THREE.LineBasicMaterial({ color: "#6b93bf" }), snowEdgeBot = new THREE.LineBasicMaterial({ color: "#6f8fb3" }); // blue outlines so white blocks show up on white snow
+function buildSnowWorld() { // a snowy field ringed with pine trees, and a dashed line down the middle
+  if (snowWorld) return snowWorld;
+  const g = new THREE.Group();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: "#7d93aa", roughness: 1 })); // looks white: the lights are bright, so lighter colors wash out
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(17, 16), new THREE.MeshStandardMaterial({ color: "#93a9bf", roughness: 1 }));
+  field.rotation.x = -Math.PI / 2; field.position.set(0, 0.01, -0.5); field.receiveShadow = true; g.add(field);
+  const dash = new THREE.MeshBasicMaterial({ color: "#5b8fc7" });
+  for (let x = -8; x <= 8; x += 1.2) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.12), dash); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.02, -0.5); g.add(d); }
+  const trunk = new THREE.MeshStandardMaterial({ color: "#6b4a2b" }), pine = new THREE.MeshStandardMaterial({ color: "#0a3a21", roughness: 0.8 });
+  const tip = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9 });
+  const tree = (x, z, s) => {
+    const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s);
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.8, 8), trunk); tr.position.y = 0.4; t.add(tr);
+    [[1.3, 1.3, 1.1], [1.0, 1.1, 1.9], [0.7, 0.9, 2.6]].forEach(([r, h, y]) => {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), pine); c.position.y = y; c.castShadow = true; t.add(c);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, h * 0.35, 10), tip); cap.position.y = y + h * 0.33; t.add(cap);
+    });
+    g.add(t);
+  };
+  for (let k = 0; k < 26; k++) { const a = k / 26 * Math.PI * 2, r = 12.5 + (k % 3) * 1.6; tree(Math.cos(a) * r * 1.05, -0.5 - Math.sin(a) * r, 0.9 + (k % 4) * 0.2); }
+  // drifting snowflakes (only drawn here, not sent to the other iPad)
+  const n = 400, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 30; pos[i * 3 + 1] = Math.random() * 14; pos[i * 3 + 2] = (Math.random() - 0.5) * 30; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const flakes = new THREE.Points(geo, new THREE.PointsMaterial({ color: "#ffffff", size: 0.12, transparent: true, opacity: 0.9 }));
+  g.add(flakes); g.userData.flakes = flakes;
+  g.visible = false; scene.add(g); snowWorld = g;
+  return g;
+}
+function showSnow(on) { if (on || snowWorld) buildSnowWorld().visible = on; }
+function animateSnow(dt) {
+  if (!snowWorld || !snowWorld.visible) return;
+  const p = snowWorld.userData.flakes.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let y = p.getY(i) - dt * (0.8 + (i % 5) * 0.15);
+    if (y < 0) y += 14;
+    p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(time * 0.7 + i) * dt * 0.2);
+  }
+  p.needsUpdate = true;
+}
+function makeSnowBlock(h, robot) { // a stack of packed-snow bricks (robots' forts are a bit bluer)
+  const g = new THREE.Group();
+  for (let k = 0; k < h; k++) {
+    const b = new THREE.Mesh(snowBlockGeo, robot ? snowShade : snowMat); b.position.y = SNOW_LAYER * (k + 0.5); b.castShadow = true; b.receiveShadow = true; b.rotation.y = (k % 2) * 0.04;
+    b.add(new THREE.LineSegments(snowEdgeGeo, robot ? snowEdgeBot : snowEdge)); g.add(b);
+  }
+  return netTrack(g, "snowblk", (robot ? "r" : "y") + h);
+}
+const snowKey = (x, y) => x + "," + y;
+function snowSet(x, y, h, robot) { // change a stack's height and redraw it
+  const k = snowKey(x, y), old = snow.cells.get(k);
+  if (old && old.mesh) scene.remove(old.mesh);
+  if (h <= 0) { snow.cells.delete(k); return; }
+  const c = { x, y, h, hp: old && old.h === h ? old.hp : 2, robot, mesh: makeSnowBlock(h, robot) };
+  c.mesh.position.set(x, 0, -y); scene.add(c.mesh); snow.cells.set(k, c);
+}
+function snowHeightAt(px, py) { const c = snow.cells.get(snowKey(Math.round(px), Math.round(py))); return c ? c.h * SNOW_LAYER : 0; }
+function stopSnow() {
+  if (!snow) return;
+  for (const c of snow.cells.values()) scene.remove(c.mesh);
+  for (const b of snow.balls) scene.remove(b.mesh);
+  removeAvatar(snow.you); snow.bots.forEach(removeAvatar);
+  snow = null;
+}
+function startSnow() {
+  stopAvatarGames();
+  for (const pl of players) scene.remove(pl.mesh);
+  players = [];
+  for (let i = 0; i < playerCount; i++) players.push({ i, score: 0, splats: 0, waves: 0, done: false, mesh: new THREE.Group() });
+  turn = 0;
+  snow = { cells: new Map(), balls: [], bots: [], you: null, phase: "wait", t: 0, blocks: 0, wave: 0, cool: 0, hits: 0, shown: "" };
+  setMode("play");
+  readySnowTurn();
+}
+function snowRobotFort() { // the robots' wall: chunks of 1 or 2 blocks with gaps to peek through
+  for (let x = SNOW_COLS[0]; x <= SNOW_COLS[1]; x++) if (Math.random() < 0.6) snowSet(x, SNOW_WALL_Y, Math.random() < 0.35 ? 2 : 1, true);
+}
+function readySnowTurn() {
+  const pl = players[turn];
+  for (const c of snow.cells.values()) scene.remove(c.mesh);
+  for (const b of snow.balls) scene.remove(b.mesh);
+  removeAvatar(snow.you); snow.bots.forEach(removeAvatar);
+  Object.assign(snow, { cells: new Map(), balls: [], bots: [], phase: "wait", t: SNOW_BUILD, blocks: SNOW_BLOCKS, wave: 0, cool: 0, hits: 0, shown: "" });
+  pl.score = 0; pl.splats = 0; pl.waves = 0;
+  snowRobotFort();
+  snow.you = newAvatar(SNOW_SUIT[pl.i], 0, -5, 0, { r: 0.32, safe: 0 });
+  snowWave();
+  snowCam(1, true);
+  sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Snowball Fort!"}</h2>
+    <p><b>First, build your fort.</b> You have ${SNOW_BLOCKS} snow blocks and ${SNOW_BUILD} seconds. ${ctl("Tap", "Click")} a square on your side to put a block there, or tap a block to stack it 2 high. A wall 2 blocks high hides you from the robots!</p>
+    <p><b>Then, the snowball fight.</b> ${ctl("Left thumb: run. Tap anywhere else: throw a snowball there.", "WASD or arrow keys: run. Click to throw a snowball there, or Space to throw at the nearest robot.")} Snowballs chip your fort away. ${SNOW_HITS === 1 ? "One hit" : SNOW_HITS + " hits"} and you're out. Splat every robot and a bigger wave comes!</p>
+    <button class="btn primary" id="goSnow">Start building!</button>`, (h, close) => { h.querySelector("#goSnow").onclick = () => { beepInit(); close(); if (snow) { snow.phase = "build"; snow.t = SNOW_BUILD; } renderHud(); }; });
+  renderHud();
+}
+function snowWave() { // a new wave of robots behind their fort (one more each wave), and their fort gets patched up
+  snow.wave++;
+  snow.bots.forEach(removeAvatar); snow.bots = [];
+  if (snow.wave > 1) for (let x = SNOW_COLS[0]; x <= SNOW_COLS[1]; x++) if (!snow.cells.has(snowKey(x, SNOW_WALL_Y)) && Math.random() < 0.4) snowSet(x, SNOW_WALL_Y, 1, true);
+  const n = BOT_COUNT + snow.wave - 1;
+  for (let k = 0; k < n; k++) {
+    const x = -6 + 12 * (k + 0.5) / n;
+    snow.bots.push(newAvatar(ROBOT_COLORS[k % ROBOT_COLORS.length], x, SNOW_BOT_Y + Math.random(), 0, { robot: true, r: 0.32, out: false, goal: x, think: Math.random() * 2, throwT: 1.5 + Math.random() * 2 }));
+  }
+}
+function snowCam(dt, snap) { // from behind your fort, looking across the field at the robots
+  const portrait = innerWidth < innerHeight;
+  const tgt = new THREE.Vector3(0, 0.5, -0.2), pos = new THREE.Vector3(0, portrait ? 21 : 12.5, portrait ? 17 : 13.5);
+  const a = snap ? 1 : Math.min(1, dt * 3);
+  controls.target.lerp(tgt, a); camera.position.lerp(pos, a); camera.lookAt(controls.target);
+}
+function snowCellAt(ev) { // which square on your side was tapped: tops of stacks first
+  for (let h = SNOW_MAX; h >= 0; h--) {
+    const g = groundHit(ev, h * SNOW_LAYER); if (!g) continue;
+    const x = Math.round(g[0]), y = Math.round(g[1]);
+    if (x < SNOW_COLS[0] || x > SNOW_COLS[1] || y < SNOW_MYROWS[0] || y > SNOW_MYROWS[1]) continue;
+    const c = snow.cells.get(snowKey(x, y));
+    if ((c ? c.h : 0) >= h) return [x, y];
+  }
+  return null;
+}
+function snowPlace(ev) {
+  if (!snow || snow.phase !== "build") return;
+  const xy = snowCellAt(ev); if (!xy) return;
+  const [x, y] = xy, c = snow.cells.get(snowKey(x, y)), h = c ? c.h : 0, you = snow.you;
+  if (h >= SNOW_MAX) { toast("That wall is as tall as it gets"); return; }
+  if (snow.blocks < 1) { toast("Out of snow!"); return; }
+  if (!h && Math.abs(you.x - x) < 0.5 + you.r && Math.abs(you.y - y) < 0.5 + you.r) { toast("You're standing there!"); return; }
+  snow.blocks--; snowSet(x, y, h + 1, false);
+  burst(x, y, (h + 1) * SNOW_LAYER, "#ffffff"); beep(330 + h * 160, 0.06, 0.05, "triangle");
+  if (snow.blocks === 0) snow.t = Math.min(snow.t, 1.5);
+  renderHud();
+}
+function snowBlocked(a, x, y) { // can a runner stand here? (inside your half, not inside a snow block)
+  if (x < SNOW_COLS[0] - 0.4 || x > SNOW_COLS[1] + 0.4 || y < SNOW_MYROWS[0] - 1.3 || y > SNOW_MYROWS[1] + 0.9) return true;
+  for (let cx = Math.round(x) - 1; cx <= Math.round(x) + 1; cx++) for (let cy = Math.round(y) - 1; cy <= Math.round(y) + 1; cy++)
+    if (snow.cells.has(snowKey(cx, cy)) && Math.abs(x - cx) < 0.48 + a.r && Math.abs(y - cy) < 0.48 + a.r) return true;
+  return false;
+}
+function snowMove(a, dt, robot) {
+  const accel = 14 * FRICTION_AV;
+  a.vx += (a.wantX - a.vx) * Math.min(1, accel * dt); a.vy += (a.wantY - a.vy) * Math.min(1, accel * dt);
+  const nx = a.x + a.vx * dt, ny = a.y + a.vy * dt;
+  if (robot) { a.x = Math.max(-7.5, Math.min(7.5, nx)); a.y = Math.max(SNOW_WALL_Y + 0.9, Math.min(7.2, ny)); return; }
+  if (!snowBlocked(a, nx, a.y)) a.x = nx; else a.vx = 0;
+  if (!snowBlocked(a, a.x, ny)) a.y = ny; else a.vy = 0;
+}
+function snowThrow(from, tx, ty, tz, owner) { // a lob from `from` that lands on the target
+  const dx = tx - from.x, dy = ty - from.y, dist = Math.hypot(dx, dy); if (dist < 0.6) return;
+  const T = Math.max(0.55, Math.min(1.15, 0.45 + dist / 14)), sz = 1.05, r = 0.13 * SNOW_BIG;
+  const b = { x: from.x + dx / dist * 0.4, y: from.y + dy / dist * 0.4, z: sz, vx: dx / T, vy: dy / T, vz: (tz - sz + 0.5 * G * T * T) / T, owner, r, life: 3 };
+  b.mesh = netTrack(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshStandardMaterial({ color: owner === "you" ? "#ffffff" : "#e3efff", roughness: 0.7 })), "ball", owner === "you" ? "#ffffff" : "#e3efff", r);
+  b.mesh.castShadow = true; scene.add(b.mesh); snow.balls.push(b);
+  if (owner === "you") { snow.you.mesh.rotation.y = Math.atan2(-dx, dy); beep(500, 0.05, 0.04, "triangle"); }
+}
+function snowYouThrow(tx, ty) {
+  if (!snow || snow.phase !== "fight" || snow.cool > 0 || snow.you.out) return;
+  const near = snow.bots.filter(b => !b.out).sort((p, q) => Math.hypot(p.x - tx, p.y - ty) - Math.hypot(q.x - tx, q.y - ty))[0];
+  let tz = 0.1;
+  if (near && Math.hypot(near.x - tx, near.y - ty) < 1.3) { // tapped near a robot: aim at it, leading where it's going
+    const T = Math.max(0.55, Math.min(1.15, 0.45 + Math.hypot(near.x - snow.you.x, near.y - snow.you.y) / 14));
+    tx = near.x + near.vx * T; ty = near.y + near.vy * T; tz = 0.6;
+  }
+  snowThrow(snow.you, tx, ty, tz, "you"); snow.cool = 0.45;
+}
+function snowThrowAt(ev) { const g = groundHit(ev, 0.3); if (g) snowYouThrow(g[0], g[1]); }
+function snowThrowKey() {
+  if (!snow || snow.phase !== "fight") return;
+  const y = snow.you, near = snow.bots.filter(b => !b.out).sort((p, q) => Math.hypot(p.x - y.x, p.y - y.y) - Math.hypot(q.x - y.x, q.y - y.y))[0];
+  if (near) snowYouThrow(near.x, near.y);
+}
+function snowCover(b) { // the 2-high wall hiding you from this robot, if there is one (looks along the line near you)
+  const you = snow.you, dx = b.x - you.x, dy = b.y - you.y, d = Math.hypot(dx, dy);
+  for (let s = 0.4; s < Math.min(3, d); s += 0.25) {
+    const c = snow.cells.get(snowKey(Math.round(you.x + dx / d * s), Math.round(you.y + dy / d * s)));
+    if (c && !c.robot && c.h >= 2) return c;
+  }
+  return null;
+}
+function snowHitBlock(c, dmg) {
+  c.hp -= dmg;
+  burst(c.x, c.y, c.h * SNOW_LAYER, "#ffffff");
+  while (c.hp <= 0 && c.h > 0) { const h = c.h - 1; snowSet(c.x, c.y, h, c.robot); const n = snow.cells.get(snowKey(c.x, c.y)); if (!n) return; c = n; c.hp += 2; }
+}
+function updateSnow(dt) {
+  if (!snow) return;
+  const you = snow.you, pl = players[turn], ph = snow.phase;
+  snowCam(dt, false);
+  if (ph === "build") {
+    snow.t -= dt;
+    const tag = "b" + Math.ceil(snow.t);
+    if (tag !== snow.shown) { snow.shown = tag; renderHud(); }
+    if (snow.t <= 0) { snow.phase = "fight"; snow.t = 0; toast("Snowball fight!"); [523, 659, 784].forEach((f, k) => setTimeout(() => beep(f, 0.09, 0.06, "triangle"), k * 90)); renderHud(); }
+  }
+  const fight = ph === "fight";
+  if ((ph === "build" || fight) && !you.out) { const [mx, my] = activeStick(); you.wantX = mx * AV_SPEED * AVATAR_SPEED; you.wantY = my * AV_SPEED * AVATAR_SPEED; }
+  else you.wantX = you.wantY = 0;
+  snowMove(you, dt, false);
+  snow.cool = Math.max(0, snow.cool - dt); you.safe = Math.max(0, you.safe - dt);
+  // robots: shuffle along behind their wall and lob snowballs at you (or at the wall you're hiding behind)
+  const lvl = snow.wave;
+  for (const b of snow.bots) {
+    if (b.out) continue;
+    if ((b.think -= dt) <= 0) { b.think = 1.2 + Math.random() * 2; b.goal = Math.max(-7, Math.min(7, b.x + (Math.random() - 0.5) * 6)); b.gy = SNOW_BOT_Y + Math.random() * 1.6; }
+    const gx = b.goal - b.x, gy = (b.gy || SNOW_BOT_Y) - b.y, gd = Math.hypot(gx, gy), sp = fight ? AV_SPEED * 0.45 * AVATAR_SPEED : 0;
+    b.wantX = gd > 0.2 ? gx / gd * sp : 0; b.wantY = gd > 0.2 ? gy / gd * sp : 0;
+    snowMove(b, dt, true);
+    if (fight && !you.out && (b.throwT -= dt) <= 0) {
+      b.throwT = Math.max(1.3, 2.8 - lvl * 0.2) + Math.random() * 1.4;
+      const cover = snowCover(b), wob = Math.max(0.5, 1.6 - lvl * 0.15);
+      if (cover) snowThrow(b, cover.x + (Math.random() - 0.5) * 0.6, cover.y, cover.h * SNOW_LAYER * 0.6, "bot");
+      else snowThrow(b, you.x + you.vx * 0.6 + (Math.random() - 0.5) * wob, you.y + you.vy * 0.6 + (Math.random() - 0.5) * wob, 0.6, "bot");
+      b.mesh.rotation.y = Math.atan2(-(you.x - b.x), you.y - b.y);
+    }
+  }
+  pushApart(snow.bots.filter(b => !b.out));
+  // snowballs
+  for (const s of snow.balls) {
+    for (let k = 0; k < 5; k++) {
+      const h = dt / 5;
+      s.vz -= G * h; s.x += s.vx * h; s.y += s.vy * h; s.z += s.vz * h;
+      const c = snow.cells.get(snowKey(Math.round(s.x), Math.round(s.y)));
+      if (c && c.robot === (s.owner === "you") && s.z < c.h * SNOW_LAYER + s.r * 0.5 && Math.abs(s.x - c.x) < 0.5 && Math.abs(s.y - c.y) < 0.5) { s.dead = true; snowHitBlock(c, SNOW_BIG > 1 ? 2 : 1); beep(180, 0.05, 0.04, "triangle"); break; }
+      const targets = s.owner === "you" ? snow.bots : [you];
+      for (const a of targets) {
+        if (a.out || Math.hypot(s.x - a.x, s.y - a.y) > 0.42 + s.r || s.z > 1.25 || s.z < -0.1) continue;
+        s.dead = true; burst(a.x, a.y, 0.8, "#ffffff");
+        if (a === you) {
+          if (you.safe > 0) break;
+          snow.hits++; you.safe = 1.5; you.flash = 1.5; beep(200, 0.2, 0.07, "sawtooth");
+          if (snow.hits >= SNOW_HITS) { you.out = true; snowEndTurn(`You got splatted! ${pl.splats} robot${pl.splats === 1 ? "" : "s"} splatted`); }
+          else toast(`Hit! ${SNOW_HITS - snow.hits} left`);
+        } else {
+          a.out = true; a.mesh.visible = false; pl.splats++; pl.score++; burst(a.x, a.y, 0.6, a.color);
+          [700, 900].forEach((f, k) => setTimeout(() => beep(f, 0.07, 0.05, "triangle"), k * 70));
+          if (snow.bots.every(o => o.out)) { pl.waves++; pl.score += 2; toast(`Wave ${snow.wave} cleared! +2`); snow.phase = "between"; snow.t = 2.2; }
+        }
+        renderHud(); break;
+      }
+      if (s.dead) break;
+      if (s.z <= 0) { s.dead = true; burst(s.x, s.y, 0.05, "#ffffff"); break; }
+    }
+    s.life -= dt; if (s.life <= 0) s.dead = true;
+    s.mesh.position.set(s.x, s.z, -s.y);
+  }
+  for (let i = snow.balls.length - 1; i >= 0; i--) if (snow.balls[i].dead) { scene.remove(snow.balls[i].mesh); snow.balls.splice(i, 1); }
+  if (snow.phase === "between" && (snow.t -= dt) <= 0) { snowWave(); snow.phase = "fight"; toast(`Wave ${snow.wave}: ${snow.bots.length} robots!`); renderHud(); }
+  you.grounded = true; drawAvatar(you, dt);
+  for (const b of snow.bots) if (!b.out) { b.grounded = true; drawAvatar(b, dt); }
+}
+function snowEndTurn(msg) {
+  const pl = players[turn];
+  snow.phase = "over"; clearSticks(); pl.done = true;
+  toast(msg);
+  const next = players.findIndex(p => !p.done);
+  setTimeout(() => { if (!snow || game !== "snow" || mode !== "play") return; if (next < 0) showResults(); else { turn = next; readySnowTurn(); } }, 2000);
+  renderHud();
+}
 // Random hill: a stepped pyramid with a flat apron around it. Ramps are always entered from a tile at their
 // low end: the apron feeds the ramps up to level 1, and each ramp to the top has a level-1 landing behind it.
 function randomHillLayout() {
@@ -5616,6 +5921,7 @@ const GAME_CARDS = [
   { id: "skee", title: "Skee Blast", desc: "Lob balls into rings at different heights. Higher and smaller rings score more.", tag: "Arcade · New", tint: "#ff4fa0" },
   { id: "dig", title: "Treasure Hunt", desc: "Sweep the beach with a metal detector. Follow the beeps and dig up coins, rings and a treasure chest.", tag: "Beach · New", tint: "#e8c07a" },
   { id: "bump", title: "Bumper Cars", desc: "Drive a little bumper car around a rink with no rails. Boost into the robot cars and bonk them off the edge!", tag: "Action · New", tint: "#2fa8ff" },
+  { id: "snow", title: "Snowball Fort", desc: "Build a snow fort, then hide behind it in a snowball fight with the robots. Every wave brings more!", tag: "Action · New", tint: "#7fc8f8" },
   { id: "dom", title: "Domino Topple", desc: "Draw twisty lines of dominoes all over the arena, then push the first one. Most dominoes knocked down wins!", tag: "Party · New", tint: "#ff6b5b" },
   { id: "clash", title: "Color Clash", desc: "The floor turns into colored tiles. When a color is called, run to it fast, because every other tile drops into the abyss!", tag: "Party · New", tint: "#8a5cff" },
   { id: "sand", title: "Sandcastle Smash", desc: "Stack buckets of sand into walls, then hold off the tide. Every wave is bigger than the last.", tag: "Beach · New", tint: "#f2d58c" },
@@ -5626,7 +5932,6 @@ const GAME_CARDS = [
   { id: "workshop", title: "Workshop", desc: "Build your own arena from toy pieces, then play any game in it.", tag: "Build", tint: "#ff8a3d" },
 ];
 const SOON_CARDS = [
-  { title: "Snowball Fort", desc: "Build a snow fort, then hide behind it in a snowball fight with the robots.", tint: "#bfe6ff" },
   { title: "Marble Run", desc: "Build a twisty track out of ramps and drops, then race marbles down it.", tint: "#3fbf55" },
 ];
 const BLAST_SAMPLE = [
@@ -5682,7 +5987,7 @@ function randomArenaFor(kind, play) {
   else if (kind === "bump") { loadList(randomRinkLayout()); kerbsDirty = true; par = null; }
   else if (kind === "clash") { loadList(randomClashLayout()); kerbsDirty = true; par = null; }
   else if (kind === "dom") { loadList(randomDomLayout()); rebuildKerbs(); par = null; }
-  else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand") { clearArena(); par = null; }
+  else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand" || kind === "snow") { clearArena(); par = null; }
   else if (kind === "skee") { loadList(randomSkeeLayout()); rebuildKerbs(); par = null; }
   else if (kind === "coins") { loadList(randomLayout().list); rebuildKerbs(); par = null; }
   else if (kind === "potato") { loadList(randomPlaygroundLayout().filter(t => t[0] !== "spinner")); rebuildKerbs(); par = null; }
@@ -5755,7 +6060,7 @@ function rollTwists(kind) {
   }
   return out;
 }
-const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes" };
+const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes", snow: "Snowball Fort" };
 function rollRandomGame() {
   transition(() => {
     stopEverything(); showHome(false);
@@ -6016,6 +6321,22 @@ function makeThumbnails() {
     }
     for (const o of [fisher, bob, jumper]) scene.remove(o);
     showBeach(false);
+    { // Snowball Fort: a snow wall with a figure behind it, robots across the field, snowballs flying
+      showSnow(true);
+      snow = { cells: new Map() };
+      const bits = [];
+      for (const [x, y, h, r] of [[-3, -2, 2], [-2, -2, 2], [-1, -2, 1], [0, -2, 2], [1, -2, 2], [-4, -3, 1], [2, -3, 1], [-2, 3, 1, 1], [-1, 3, 2, 1], [1, 3, 1, 1], [2, 3, 2, 1], [4, 3, 1, 1]]) {
+        const m = makeSnowBlock(h, !!r); m.position.set(x, 0, -y); scene.add(m); bits.push(m);
+      }
+      const kid = makeFigure(SNOW_SUIT[0]); kid.position.set(-1.5, 0, 3.2); kid.rotation.y = Math.PI; scene.add(kid); bits.push(kid);
+      [[-2.5, 4.5], [0.5, 5], [3, 4.4]].forEach(([x, y], k) => { const r = makeRobot(ROBOT_COLORS[k]); r.position.set(x, 0, -y); scene.add(r); bits.push(r); });
+      [[-0.5, 0.5, 2.2], [1.2, 1.6, 2.6], [0.2, -0.8, 1.7]].forEach(([x, y, z]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.7 })); b.position.set(x, z, -y); scene.add(b); bits.push(b); });
+      camera.position.set(1.5, 6.5, 8.5); camera.lookAt(0, 0.5, -1);
+      renderer.render(scene, camera);
+      thumbs.snow = renderer.domElement.toDataURL("image/jpeg", 0.82);
+      for (const b of bits) scene.remove(b);
+      snow = null; showSnow(false);
+    }
     { // Street Hop: a hopper in front of a road with cars and a house
       newTown(false);
       const hopper = makeFigure(PLAYER_COLORS[2]); hopper.position.set(0, 0, -1); scene.add(hopper);
@@ -6070,7 +6391,7 @@ function frame(now) {
   for (const mt of rainbowMats) mt.color.setHSL((time * 0.25) % 1, 0.85, 0.6);
   for (const p of grid.values()) if (p.obj.userData.arm) p.obj.userData.arm.rotation.y = time * SPIN_W;
   if (Net.mirror) { // Play Together guest: no game logic here, just draw what the host sends
-    updateParticles(dt); mirrorFrame(dt); animateBeach(time);
+    updateParticles(dt); mirrorFrame(dt); animateBeach(time); animateSnow(dt);
     renderer.render(scene, camera); requestAnimationFrame(frame); return;
   }
   if (hostSync && Net.connected && (hostSync.t -= dt) <= 0) { hostSync.t = 0.05; hostSnapshot(); }
@@ -6088,6 +6409,8 @@ function frame(now) {
   if (mode === "play" && game === "bump") updateBump(dt);
   if (mode === "play" && game === "clash") updateClash(dt);
   if (mode === "play" && game === "dom") updateDom(dt);
+  if (mode === "play" && game === "snow") updateSnow(dt);
+  animateSnow(dt);
   if (mode === "play" && game === "street") updateStreet(dt);
   if (mode === "play" && game === "skee") { updateSkee(dt); if (aiming) drawAim(); }
   animateBeach(time);
