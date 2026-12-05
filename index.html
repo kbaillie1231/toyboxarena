@@ -258,16 +258,16 @@ let MAX_STROKES = 10; const SPIN_W = 1.6, MAX_SHOT = 12, PIECE_BUDGET = 120;
 let FRICTION = 1, BOUNCE = 1, WIND = [0, 0], SHOT_MULT = 1, TARGET_SPEED = 1, TARGET_SIZE = 1, ROBOT_SPEED = 1, ROBOT_COUNT = 1, LIVES = 3;
 let activeTwists = [];
 const TWISTS = [
-  { id: "moon", word: "Moon", name: "Moon gravity", desc: "Everything floats and flies further.", color: "#8a5cff", games: ["golf", "coins", "potato", "skee", "blast", "rush", "splat", "race", "pitch", "bowl", "koth"], apply: () => { G = 9.8 * 0.38; } },
+  { id: "moon", word: "Moon", name: "Moon gravity", desc: "Everything floats and flies further.", color: "#8a5cff", games: ["golf", "coins", "potato", "skee", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "marble"], apply: () => { G = 9.8 * 0.38; } },
   { id: "ice", word: "Ice", name: "Ice rink", desc: "The ball barely slows down.", color: "#2fa8ff", games: ["golf", "coins", "potato", "bowl"], apply: () => { FRICTION = 0.3; } },
   { id: "bouncy", word: "Bouncy", name: "Super bouncy", desc: "Walls and bumpers bounce way harder.", color: "#ff4fa0", games: ["golf", "coins", "potato", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "bump"], apply: () => { BOUNCE = 1.35; } },
-  { id: "giant", word: "Giant", name: "Giant ball", desc: "Your ball is twice as big.", color: "#ff8a3d", games: ["golf", "coins", "potato", "bowl"], apply: () => { BALL_R = 0.3; } },
+  { id: "giant", word: "Giant", name: "Giant ball", desc: "Your ball is twice as big.", color: "#ff8a3d", games: ["golf", "coins", "potato", "bowl", "marble"], apply: () => { BALL_R = 0.3; } },
   { id: "tiny", word: "Tiny", name: "Tiny ball", desc: "A pea-sized ball. The cup feels huge.", color: "#3fbf55", games: ["golf"], apply: () => { BALL_R = 0.08; } },
   { id: "windy", word: "Windy", name: "Windy", desc: "A steady wind pushes every shot.", color: "#6b7f92", games: ["golf", "coins", "skee", "blast", "rush", "splat"],
     apply: () => { const a = Math.random() * Math.PI * 2; WIND = [Math.cos(a) * 1.6, Math.sin(a) * 1.6]; } },
   { id: "rocket", word: "Rocket", name: "Rocket putts", desc: "Shots go 60% faster.", color: "#ff3b3b", games: ["golf", "coins", "potato"], apply: () => { SHOT_MULT = 1.6; } },
-  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds.", clash: "Only 2 seconds to find your color.", dom: "Only 15 seconds to set up your dominoes.", snow: "One hit and you're out." }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump", "clash", "dom", "snow"],
-    apply: () => { SNOW_HITS = 1; DOM_BUILD = 15; CLASH_CALL = 2; BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
+  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds.", clash: "Only 2 seconds to find your color.", dom: "Only 15 seconds to set up your dominoes.", snow: "One hit and you're out.", marble: "Just 1 race. Make it count!" }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump", "clash", "dom", "snow", "marble"],
+    apply: () => { MARBLE_RACES = 1; SNOW_HITS = 1; DOM_BUILD = 15; CLASH_CALL = 2; BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
   { id: "speedy", word: "Speedy", name: "Speedy targets", desc: "Targets pop up and drop twice as fast.", color: "#ffd23f", games: ["blast"], apply: () => { TARGET_SPEED = 1.9; } },
   { id: "big", word: "Big-Target", name: "Big targets", desc: "Targets are easier to hit.", color: "#5ccf4f", games: ["blast"], apply: () => { TARGET_SIZE = 1.5; } },
   { id: "rapid", word: "Rapid-Fire", name: "Rapid fire", desc: "The blaster fires three times as fast.", color: "#ff8a3d", games: ["blast", "rush", "splat"], apply: () => { FIRE_COOLDOWN = 0.07; } },
@@ -285,6 +285,7 @@ const TWISTS = [
   { id: "brigade", word: "Bucket-Brigade", name: "Bucket brigade", desc: "New buckets of sand arrive twice as fast.", color: "#ffb02e", games: ["sand"], apply: () => { SAND_REFILL = 2; } },
   { id: "traffic", word: "Rush-Hour", name: "Rush hour", desc: "Way more cars on every road.", color: "#ff3b3b", games: ["street"], apply: () => { TRAFFIC = 1.8; } },
   { id: "lucky", word: "Lucky", name: "Lucky street", desc: "Every bush, fridge and cupboard hides something.", color: "#3fbf55", games: ["street"], apply: () => { LUCKY = 1; } },
+  { id: "nudgy", word: "Super-Nudge", name: "Super nudges", desc: "6 nudges every race instead of 3.", color: "#3fbf55", games: ["marble"], apply: () => { MARBLE_NUDGES = 6; } },
   { id: "kaboom", word: "Kaboom", name: "Kaboom", desc: "10 exploding dominoes instead of 3.", color: "#8b0d0d", games: ["dom"], apply: () => { DOM_BOOMS = 10; } },
   { id: "giants", word: "Giants", name: "Land of giants", desc: "10 giant dominoes instead of 3.", color: "#0a78e0", games: ["dom"], apply: () => { DOM_GIANTS = 10; } },
   { id: "bigsnow", word: "Giant-Snowballs", name: "Giant snowballs", desc: "Huge snowballs that smash forts twice as fast.", color: "#7fc8f8", games: ["snow"], apply: () => { SNOW_BIG = 2; } },
@@ -293,6 +294,7 @@ const TWISTS = [
   { id: "hop", word: "Super-Jump", name: "Super jump", desc: "Jumps go way higher and further.", color: "#3fbf55", games: ["race"], apply: () => { JUMP_MULT = 1.5; } },
 ];
 function resetRules() {
+  MARBLE_RACES = 3; MARBLE_NUDGES = 3;
   BALL_R = 0.15; G = 9.8; FRICTION = 1; BOUNCE = 1; WIND = [0, 0]; SHOT_MULT = 1; MAX_STROKES = 10;
   BLAST_TIME = 30; FIRE_COOLDOWN = 0.22; TARGET_SPEED = 1; TARGET_SIZE = 1; ROBOT_SPEED = 1; ROBOT_COUNT = 1; LIVES = 3;
   AVATAR_SPEED = 1; FRICTION_AV = 1; BOT_COUNT = 3; SPLAT_TIME = 60; RACE_LIMIT = 90; GOALS_TO_WIN = 3; PITCH_BALL_R = 0.45; JUMP_MULT = 1;
@@ -836,6 +838,7 @@ const GAMES = {
   clash: { name: "Color Clash", needs: "start", needLabel: "at least 12 tiles to run on" },
   snow: { name: "Snowball Fort", needs: "", needLabel: "" },
   dom: { name: "Domino Topple", needs: "start", needLabel: "at least 8 flat floor tiles" },
+  marble: { name: "Marble Run", needs: "goal", needLabel: "a hole joined to the tee by a track" },
   skee: { name: "Skee Blast", needs: "start", needLabel: "some tiles at least 5 m from the tee" },
 };
 // Mini-golf, Coin Dash and Hot Potato Golf all putt balls with the same physics and controls.
@@ -852,7 +855,7 @@ function validity(g = game) {
   if (g === "coins" || g === "potato") { const ok = grid.size >= 6; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
   if (g === "koth") { const hill = grid.size >= 6 && [...grid.values()].some(p => p.lvl >= 1); return { starts, goals, targets, nets, need: hill ? 1 : 0, ok: hill, noTee: true }; }
   if (g === "bowl") { const deck = [...grid.values()].some(p => p.type === "pins"); return { starts, goals, targets, nets, need: deck ? 1 : 0, ok: starts === 1 && deck }; }
-  const need = g === "blast" ? targets : g === "rush" ? (goals && starts === 1 && robotPath() ? 1 : 0)
+  const need = g === "blast" ? targets : g === "rush" || g === "marble" ? (goals && starts === 1 && robotPath() ? 1 : 0)
     : g === "splat" ? (grid.size >= 6 ? 1 : 0) : goals;
   return { starts, goals, targets, nets, need, ok: starts === 1 && need >= 1 };
 }
@@ -873,6 +876,7 @@ function startPlay() {
   if (game === "clash") return startClash();
   if (game === "dom") return startDom();
   if (game === "snow") return startSnow();
+  if (game === "marble") return startMarble();
   if (game === "street") return startStreet();
   if (game === "coins") return startCoins();
   if (game === "potato") return startPotato();
@@ -2603,6 +2607,7 @@ function keyAction() {
   else if (game === "splat") splatThrowKey();
   else if (game === "bump") { beepInit(); bumpYouBoost(); }
   else if (game === "snow") { beepInit(); snowThrowKey(); }
+  else if (game === "marble") { beepInit(); marbleYouNudge(); }
 }
 addEventListener("keydown", (e) => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; // typing a name or an idea
@@ -3176,6 +3181,7 @@ canvas.addEventListener("pointerdown", ev => {
   if (mode === "play" && game === "fish") { fishPointer("down", ev); return; }
   if (mode === "play" && game === "sand") { sandTap(ev); return; }
   if (mode === "play" && game === "dom") { domPointer("down", ev); return; }
+  if (mode === "play" && game === "marble") { if (ev.pointerType !== "mouse" || ev.button === 0) { beepInit(); marbleYouNudge(); } return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("down", ev); return; }
   down = { x: ev.clientX, y: ev.clientY, t: performance.now(), id: ev.pointerId };
   if (ev.pointerType === "mouse" && ev.button !== 0) return; // right-click or middle-click: camera only
@@ -3275,14 +3281,14 @@ function toast(msg) {
 function setMode(m) {
   mode = m;
   board.visible = m === "build"; cursor.visible = false;
-  controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee" || game === "sand" || game === "dom")); // these games steer the camera themselves
+  controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee" || game === "sand" || game === "dom" || game === "marble")); // these games steer the camera themselves
   showBeach((game === "fish" || game === "dig" || game === "sand") && m !== "build");
   showSnow(game === "snow" && m !== "build");
   kerbsDirty = true;
   const off = camera.position.clone().sub(controls.target);
   const shooter = game === "blast" || game === "rush";
   blaster.visible = m === "play" && shooter;
-  if (m === "build" || m === "preview") { stopAvatarGames(); stopBowl(); stopFish(); clearCoins(); potato = null; if (potatoMesh) scene.remove(potatoMesh); stopSkee(); }
+  if (m === "build" || m === "preview") { stopAvatarGames(); stopBowl(); stopFish(); clearCoins(); potato = null; if (potatoMesh) scene.remove(potatoMesh); stopSkee(); stopMarble(); }
   if (m === "build") { if (blast) for (const s of blast.shots) scene.remove(s.mesh); blast = null; clearRobots(); rush = null; }
   if (m === "play" && shooter) { // stand behind the blaster, looking out over the range
     // Look at the middle of the targets from behind and above the tee, far enough to see them all.
@@ -3358,6 +3364,16 @@ function renderHud() {
       const left = s.bots.filter(b => !b.out).length, hearts = "❤️".repeat(Math.max(0, SNOW_HITS - s.hits)) || "💀";
       bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}${hearts} · wave ${s.wave} · 🤖 ${left} left · ❄️ ${cur.splats} splatted</div>${hint(ctl("Left thumb: run · tap anywhere else: throw a snowball", "WASD or arrow keys: run · click to throw · Space: throw at the nearest robot"))}</div>`;
     }
+    return;
+  }
+  if (mode === "play" && game === "marble") {
+    top.innerHTML = chips(p => `${p.score} pts`);
+    const mr = marble, cur = players[turn];
+    if (!mr || !cur || !mr.list.length) { bottom.innerHTML = ""; return; }
+    const who = players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : "", you = mr.list[0];
+    const ord = ["1st", "2nd", "3rd", "4th"], place = marblePlaceOf(you);
+    const big = mr.phase === "count" ? (Math.ceil(mr.t - 0.2) > 0 ? Math.ceil(mr.t - 0.2) + "…" : "Go!") : you.done ? `Finished ${ord[place - 1]}!` : `${ord[place - 1]} place`;
+    bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}Race ${mr.race} of ${MARBLE_RACES} · <span style="font-size:18px">${big}</span> · ${"💨".repeat(mr.nudges) || "no nudges left"}</div>${hint(ctl("Tap anywhere to nudge your marble.", "Click or press Space to nudge your marble."))}</div>`;
     return;
   }
   if (mode === "play" && game === "dom") {
@@ -3529,7 +3545,7 @@ function sheet(html, wire) {
   wire(host, close);
 }
 
-const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲", snow: "❄️" };
+const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲", snow: "❄️", marble: "🔮" };
 const GAME_HOWTO = {
   golf: "Drag back from your ball to putt. Fewest strokes wins.",
   blast: "Tap targets as they pop up. Most points in 30 seconds wins.",
@@ -3545,6 +3561,7 @@ const GAME_HOWTO = {
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
   clash: "The floor turns into colored tiles. When a color is called, run onto it before the countdown ends. Every other tile drops into the abyss! Most rounds survived wins.",
   dom: "Drag to draw lines of dominoes all over the arena, then press Topple! Use 🧨 for exploding dominoes that blow over everything nearby, and 🦣 for giant ones that reach twice as far. Most dominoes knocked down wins. If every one falls, +10!",
+  marble: "Your marble races 3 robot marbles down a twisty track, over drops and boosters, to the hole. Tap to give it a nudge, but you only get 3 per race! 3 races: 1st place scores 5 points.",
   snow: "Build a fort out of snow blocks, then have a snowball fight with the robots. Tall walls hide you, but snowballs chip them away! Most robots splatted wins.",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
   sand: "Stack buckets of sand into walls, then the tide comes in. Protect your flag tower from the waves. Most waves survived wins.",
@@ -3650,6 +3667,11 @@ function showResults() {
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].splats} robot${rows[0].splats === 1 ? "" : "s"} splatted!`;
     table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.splats} splatted · ${p.waves} wave${p.waves === 1 ? "" : "s"} cleared</span></td><td>${p.score} ❄️</td></tr>`).join("");
     again = "Snowball fight again";
+  } else if (game === "marble") {
+    const rows = [...players].sort((a, b) => b.score - a.score), ord = ["DNF", "1st", "2nd", "3rd", "4th"];
+    head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : rows[0].wins ? `${rows[0].wins} race${rows[0].wins === 1 ? "" : "s"} won!` : `${rows[0].score} point${rows[0].score === 1 ? "" : "s"}!`;
+    table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.places.map(k => ord[k]).join(" · ")}</span></td><td>${p.score} pts</td></tr>`).join("");
+    again = "Race again";
   } else if (game === "dom") {
     const rows = [...players].sort((a, b) => b.score - a.score);
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].fallen} domino${rows[0].fallen === 1 ? "" : "es"} knocked down!`;
@@ -4065,6 +4087,7 @@ function onRemotePointer(m) {
 const mirror = { ents: new Map(), snap: null, game: null, mode: null, stickT: 0 };
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
 function mirrorMake(kind, color, r) {
+  if (kind === "marble") return makeMarbleMesh(color, r || 0.15);
   if (kind === "ball") { const m = new THREE.Mesh(new THREE.SphereGeometry(r || 0.15, 20, 14), new THREE.MeshStandardMaterial({ color, roughness: 0.35 })); m.castShadow = true; return m; }
   if (kind === "shot") return new THREE.Mesh(shotGeo, new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
   if (kind === "robot") return makeRobot(color);
@@ -5543,6 +5566,245 @@ function snowEndTurn(msg) {
   setTimeout(() => { if (!snow || game !== "snow" || mode !== "play") return; if (next < 0) showResults(); else { turn = next; readySnowTurn(); } }, 2000);
   renderHud();
 }
+// ===========================================================================
+// MARBLE RUN: marbles race down a twisty track from the tee (up high) to the hole. Your marble races 3 robot
+// marbles; tap (or Space) to give it a nudge, 3 nudges per race. 3 races per turn, points by place.
+// Marbles use the golf ball physics (`step`) with little friction, so ramps and boosters keep them rolling.
+// ===========================================================================
+let MARBLE_RACES = 3, MARBLE_NUDGES = 3, marble = null;
+const MARBLE_FR = 0.7, MARBLE_TILT = 0.7, MARBLE_LOOK = 1.5, MARBLE_PTS = [5, 3, 2, 1], MARBLE_RIVALS = ["#ff8a3d", "#3fbf55", "#8a5cff", "#ff3b3b"];
+const marbleSwirlGeo = new THREE.TorusGeometry(1, 0.18, 8, 24);
+function makeMarbleMesh(color, r) { // a shiny glass marble with a white swirl inside
+  const g = new THREE.Group();
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.82 }));
+  glass.castShadow = true; g.add(glass);
+  const sw = new THREE.Mesh(marbleSwirlGeo, new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.3 }));
+  sw.scale.setScalar(r * 0.55); sw.rotation.set(0.7, 0.3, 0); g.add(sw);
+  const shine = new THREE.Mesh(new THREE.SphereGeometry(r * 0.22, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+  shine.position.set(-r * 0.45, r * 0.5, r * 0.45); g.add(shine);
+  return g;
+}
+const makeMarble = (color, r) => netTrack(makeMarbleMesh(color, r), "marble", color, r); // shown on the other iPad in Play Together
+function marblePath() { const p = robotPath(); return p ? p.slice().reverse() : null; } // tee -> hole
+function marbleProgress(path, x, y) { // how far along the track (in metres) a point is, and which way the track goes there
+  let best = null, acc = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    const [ax, ay] = path[i], [bx, by] = path[i + 1], L = Math.hypot(bx - ax, by - ay) || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L * L)));
+    const d = Math.hypot(ax + (bx - ax) * t - x, ay + (by - ay) * t - y);
+    if (!best || d < best.d - 0.01) best = { d, s: acc + t * L, dx: (bx - ax) / L, dy: (by - ay) / L, i };
+    acc += L;
+  }
+  return best || { d: 0, s: 0, dx: 0, dy: 1, i: 0 };
+}
+function marbleSafe(path, s) { // a spot on the track at distance s (for putting a fallen marble back)
+  const [x, y] = pointAlong(path, Math.max(0, s));
+  return [x, y, surfaceAt(x, y) ?? TOP];
+}
+function marbleStep(m, path, dt) { // physics for one marble, plus the helpers that keep a race moving
+  if (m.done) return;
+  if (m.grounded) { // the track is banked and tilted downhill: steer the marble along it (round corners too) and keep it rolling
+    const p0 = marbleProgress(path, m.x, m.y), [tx, ty] = pointAlong(path, p0.s + 1.1);
+    let dx = tx - m.x, dy = ty - m.y; const dl = Math.hypot(dx, dy);
+    if (dl > 0.05) {
+      dx /= dl; dy /= dl;
+      const sp = Math.hypot(m.vx, m.vy), k = Math.min(1, 6 * dt);
+      let vx = m.vx + (dx * sp - m.vx) * k, vy = m.vy + (dy * sp - m.vy) * k; const nl = Math.hypot(vx, vy) || 1;
+      m.vx = vx / nl * sp + dx * MARBLE_TILT * dt; m.vy = vy / nl * sp + dy * MARBLE_TILT * dt;
+    }
+  }
+  for (let k = 0; k < 8; k++) { step(m, dt / 8); if (m.out) break; }
+  const pr = marbleProgress(path, m.x, m.y);
+  if (!m.out && m.grounded) m.best = Math.max(m.best || 0, pr.s);
+  // stuck (stopped, or rolling back and forth): a gentle push down the track
+  const sp = Math.hypot(m.vx, m.vy);
+  m.slow = sp < 0.35 && m.grounded ? (m.slow || 0) + dt : 0;
+  if (m.slow > 1.2) { m.vx += pr.dx * 2.2; m.vy += pr.dy * 2.2; m.slow = 0; }
+  if (m.out || m.z < -3) { // fell off: back on the track a little behind where it got to
+    const [x, y, z] = marbleSafe(path, (m.best || 0) - 1);
+    Object.assign(m, { x, y, z, vx: 0, vy: 0, vz: 0, grounded: true, out: false, sunk: false, slow: 0 });
+    if (m.you) toast("Off the track! Back you go");
+  }
+  const here = grid.get(key(...toCell(m.x, m.y)));
+  if (here && here.type === "goal" && m.grounded) { m.done = true; m.cup = cellCenter(here.x, here.y); m.cupZ = here.lvl + TOP; m.sinkT = 0; }
+}
+function marbleNudge(m, path) {
+  const sp = Math.hypot(m.vx, m.vy), pr = marbleProgress(path, m.x, m.y);
+  let dx = pr.dx, dy = pr.dy;
+  if (sp > 0.8 && (m.vx * dx + m.vy * dy) / sp > 0.3) { dx = m.vx / sp; dy = m.vy / sp; } // rolling the right way: push along its roll
+  m.vx += dx * 3.4; m.vy += dy * 3.4;
+}
+// A random marble track: a winding lane from a high tee down two ramps to the hole, with boosters and banked corners.
+function randomMarbleLayout() {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const path = randomPath(); if (!path) continue;
+    const { cells } = path, n = cells.length, ok = [];
+    for (let i = 2; i < n - 2; i++) if (cells[i].d === cells[i + 1].d && cells[i - 1].d === cells[i].d) ok.push(i);
+    if (ok.length < 1) continue;
+    // ramps down, spread out along the track
+    const ramps = [];
+    for (const want of [n * 0.3, n * 0.65]) {
+      const pick = ok.filter(i => !ramps.some(r => Math.abs(r - i) < 3)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0];
+      if (pick !== undefined) ramps.push(pick);
+    }
+    ramps.sort((a, b) => a - b);
+    const top = ramps.length, out = [];
+    for (let i = 0; i < n; i++) {
+      const c = cells[i], lvl = top - ramps.filter(r => r <= i).length;
+      if (i === 0) { out.push(["start", c.x, c.y, lvl, 0]); continue; }
+      if (i === n - 1) { out.push(["goal", c.x, c.y, lvl, 0]); continue; }
+      if (ramps.includes(i)) { out.push(["ramp", c.x, c.y, lvl, (c.d + 2) % 4]); continue; } // high end faces back up the track
+      const din = c.d, dout = cells[i + 1].d;
+      if (din !== dout) { out.push(["wall", c.x, c.y, lvl, din]); continue; } // a banked wall on the outside of every corner
+      if (!ramps.includes(i + 1) && Math.random() < 0.28) out.push(["booster", c.x, c.y, lvl, dout]);
+      else out.push(["floor", c.x, c.y, lvl, 0]);
+    }
+    return out;
+  }
+  return null;
+}
+function makeMarbleTrack() { // try random tracks until a test marble (no nudges) rolls all the way down
+  const deadline = performance.now() + 3000;
+  let fallback = null;
+  for (let tries = 0; tries < 12 && performance.now() < deadline; tries++) {
+    const list = randomMarbleLayout(); if (!list) continue;
+    loadList(list); rebuildKerbs();
+    const path = marblePath(); if (!path) continue;
+    fallback = fallback || list;
+    const st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(path, sx, sy);
+    const m = { x: sx, y: sy, z: st.lvl + TOP, vx: pr.dx * 1.5, vy: pr.dy * 1.5, vz: 0, grounded: true, fr: MARBLE_FR };
+    const t0 = time;
+    let t = 0; for (; t < 45 && !m.done; t += 1 / 30) { marbleStep(m, path, 1 / 30); time += 1 / 30; }
+    time = t0;
+    if (m.done && t < 30) return list;
+  }
+  if (fallback) { loadList(fallback); rebuildKerbs(); }
+  return fallback;
+}
+function stopMarble() {
+  if (!marble) return;
+  for (const m of marble.list) scene.remove(m.mesh);
+  marble = null;
+}
+function startMarble() {
+  const v = validity("marble");
+  if (!v.ok) { toast(validityMessage(v, "marble")); return; }
+  stopAvatarGames(); stopMarble();
+  for (const pl of players) scene.remove(pl.mesh);
+  players = [];
+  for (let i = 0; i < playerCount; i++) players.push({ i, score: 0, wins: 0, places: [], done: false, mesh: new THREE.Group() });
+  turn = 0;
+  marble = { list: [], path: marblePath(), race: 0, phase: "wait", t: 0, order: [], nudges: 0, shown: "", after: 0 };
+  setMode("play");
+  readyMarbleTurn();
+}
+function readyMarbleTurn() {
+  const pl = players[turn];
+  pl.score = 0; pl.wins = 0; pl.places = [];
+  marble.race = 0;
+  sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Marble Run!"}</h2>
+    <p>Your marble races 3 robot marbles from the tee down to the hole. ${ctl("Tap anywhere", "Click, or press Space,")} to give your marble a nudge: you get ${MARBLE_NUDGES} nudges each race. Save them for when you're slow! ${MARBLE_RACES === 1 ? "1 race" : MARBLE_RACES + " races"}: 1st place scores 5, 2nd 3, 3rd 2, 4th 1.</p>
+    <button class="btn primary" id="goMarble">Ready!</button>`, (h, close) => { h.querySelector("#goMarble").onclick = () => { beepInit(); close(); marbleRace(); }; });
+  renderHud();
+}
+function marbleRace() { // line the marbles up at the top and count down
+  const pl = players[turn], st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(marble.path, sx, sy);
+  for (const m of marble.list) scene.remove(m.mesh);
+  marble.list = []; marble.order = []; marble.race++; marble.nudges = MARBLE_NUDGES; marble.after = 0;
+  const cols = [PLAYER_COLORS[pl.i], ...MARBLE_RIVALS.filter(c => c !== PLAYER_COLORS[pl.i]).slice(0, 3)];
+  const px = -pr.dy, py = pr.dx; // across the track
+  cols.forEach((c, k) => {
+    const lane = (k - 1.5) * 0.36, back = (k % 2) * 0.3;
+    const m = { x: sx + px * lane - pr.dx * back, y: sy + py * lane - pr.dy * back, z: st.lvl + TOP, vx: 0, vy: 0, vz: 0, grounded: true, fr: MARBLE_FR,
+      you: k === 0, robot: k > 0, color: c, nudges: MARBLE_NUDGES, nudgeT: 1 + Math.random() * 3, best: 0 };
+    m.mesh = makeMarble(c, BALL_R * MARBLE_LOOK); scene.add(m.mesh);
+    if (k === 0 && pl.i === 0 && rainbowOn()) rainbowMats.add(m.mesh.children[0].material);
+    marble.list.push(m);
+  });
+  marble.phase = "count"; marble.t = 3.2; marble.shown = "";
+  renderHud();
+}
+function marbleYouNudge() {
+  if (!marble || marble.phase !== "race" || marble.nudges <= 0) return;
+  const m = marble.list[0]; if (!m || m.done) return;
+  marble.nudges--; marbleNudge(m, marble.path);
+  burst(m.x, m.y, m.z + 0.1, "#ffffff"); beep(620, 0.08, 0.05, "triangle"); renderHud();
+}
+function marblePlaceOf(m) { // 1-based place right now: finished marbles first (in finish order), then by distance down the track
+  if (m.done) return marble.order.indexOf(m) + 1;
+  const ahead = marble.list.filter(o => o !== m && (o.done || (o.best || 0) > (m.best || 0))).length;
+  return ahead + 1;
+}
+function updateMarble(dt) {
+  if (!marble) return;
+  const you = marble.list[0], path = marble.path;
+  if (you) followCam(you.x, you.y, you.z, dt, 0.85);
+  if (marble.phase === "count") {
+    marble.t -= dt;
+    const tag = "c" + Math.ceil(marble.t);
+    if (tag !== marble.shown) { marble.shown = tag; renderHud(); if (marble.t > 0.2) beep(440, 0.1, 0.05, "square"); }
+    if (marble.t <= 0.2) {
+      marble.phase = "race"; marble.t = 0; beep(880, 0.25, 0.07, "square");
+      const st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(path, sx, sy);
+      for (const m of marble.list) { m.vx = pr.dx * (1.4 + Math.random() * 0.5); m.vy = pr.dy * (1.4 + Math.random() * 0.5); }
+      renderHud();
+    }
+  }
+  const racing = marble.phase === "race";
+  if (racing) {
+    marble.t += dt;
+    for (const m of marble.list) {
+      if (m.done) continue;
+      marbleStep(m, path, dt);
+      if (m.done) {
+        marble.order.push(m);
+        const place = marble.order.length;
+        if (m.you) { toast(place === 1 ? "1st place! 🏆" : ["", "", "2nd place!", "3rd place", "4th place"][place]); [660, 880, 1100].slice(0, 4 - place).forEach((f, k) => setTimeout(() => beep(f, 0.1, 0.06, "triangle"), k * 100)); }
+        renderHud();
+      }
+      // robots use their nudges when they slow down, or now and then
+      if (m.robot && m.nudges > 0 && !m.done && (m.nudgeT -= dt) <= 0) {
+        const sp = Math.hypot(m.vx, m.vy);
+        if (sp < 1.4 || Math.random() < 0.15) { m.nudges--; marbleNudge(m, path); }
+        m.nudgeT = 1.5 + Math.random() * 2.5;
+      }
+    }
+    for (let i = 0; i < marble.list.length; i++) for (let j = i + 1; j < marble.list.length; j++) if (!marble.list[i].done && !marble.list[j].done) ballsCollide(marble.list[i], marble.list[j]);
+    const tag = "r" + marble.list.map(marblePlaceOf).join("");
+    if (tag !== marble.shown) { marble.shown = tag; renderHud(); }
+    if (you.done) marble.after += dt;
+    if ((you.done && (marble.order.length === marble.list.length || marble.after > 4)) || marble.t > 60) marbleFinish();
+  }
+  for (const m of marble.list) { // draw: rolling marbles spin; finished ones drop into the cup
+    if (m.done) {
+      m.sinkT = (m.sinkT || 0) + dt;
+      const k = Math.min(1, m.sinkT * 4);
+      m.x += (m.cup[0] - m.x) * k; m.y += (m.cup[1] - m.y) * k;
+      m.mesh.position.set(m.x, m.cupZ + BALL_R * MARBLE_LOOK - Math.min(0.6, m.sinkT * 1.5), -m.y);
+      m.mesh.visible = m.sinkT < 0.5;
+      continue;
+    }
+    m.mesh.position.set(m.x, m.z + BALL_R * MARBLE_LOOK, -m.y);
+    const sw = m.mesh.children[1]; if (sw) { sw.rotation.x += m.vy * dt / BALL_R; sw.rotation.z -= m.vx * dt / BALL_R; }
+  }
+}
+function marbleFinish() {
+  const pl = players[turn], you = marble.list[0];
+  const place = you.done ? marble.order.indexOf(you) + 1 : marblePlaceOf(you);
+  const pts = you.done ? MARBLE_PTS[place - 1] : 0;
+  pl.score += pts; pl.places.push(you.done ? place : 0); if (place === 1 && you.done) pl.wins++;
+  marble.phase = "between";
+  toast(you.done ? `Race ${marble.race}: ${["1st", "2nd", "3rd", "4th"][place - 1]} place, +${pts}` : `Race ${marble.race}: didn't finish`);
+  renderHud();
+  setTimeout(() => {
+    if (!marble || game !== "marble" || mode !== "play") return;
+    if (marble.race < MARBLE_RACES) { marbleRace(); return; }
+    pl.done = true; marble.phase = "over";
+    const next = players.findIndex(p => !p.done);
+    if (next < 0) showResults(); else { turn = next; readyMarbleTurn(); }
+  }, 2200);
+}
+
 // Random hill: a stepped pyramid with a flat apron around it. Ramps are always entered from a tile at their
 // low end: the apron feeds the ramps up to level 1, and each ramp to the top has a level-1 landing behind it.
 function randomHillLayout() {
@@ -5922,6 +6184,7 @@ const GAME_CARDS = [
   { id: "dig", title: "Treasure Hunt", desc: "Sweep the beach with a metal detector. Follow the beeps and dig up coins, rings and a treasure chest.", tag: "Beach · New", tint: "#e8c07a" },
   { id: "bump", title: "Bumper Cars", desc: "Drive a little bumper car around a rink with no rails. Boost into the robot cars and bonk them off the edge!", tag: "Action · New", tint: "#2fa8ff" },
   { id: "snow", title: "Snowball Fort", desc: "Build a snow fort, then hide behind it in a snowball fight with the robots. Every wave brings more!", tag: "Action · New", tint: "#7fc8f8" },
+  { id: "marble", title: "Marble Run", desc: "Race glass marbles down a twisty track full of drops and boosters. Tap to nudge yours ahead!", tag: "Race · New", tint: "#3fbf55" },
   { id: "dom", title: "Domino Topple", desc: "Draw twisty lines of dominoes all over the arena, then push the first one. Most dominoes knocked down wins!", tag: "Party · New", tint: "#ff6b5b" },
   { id: "clash", title: "Color Clash", desc: "The floor turns into colored tiles. When a color is called, run to it fast, because every other tile drops into the abyss!", tag: "Party · New", tint: "#8a5cff" },
   { id: "sand", title: "Sandcastle Smash", desc: "Stack buckets of sand into walls, then hold off the tide. Every wave is bigger than the last.", tag: "Beach · New", tint: "#f2d58c" },
@@ -5931,9 +6194,7 @@ const GAME_CARDS = [
   { id: "maker", title: "Game Maker", desc: "Pick a game, mix in rule twists, name it and share it.", tag: "Make · New", tint: "#1d2b3a" },
   { id: "workshop", title: "Workshop", desc: "Build your own arena from toy pieces, then play any game in it.", tag: "Build", tint: "#ff8a3d" },
 ];
-const SOON_CARDS = [
-  { title: "Marble Run", desc: "Build a twisty track out of ramps and drops, then race marbles down it.", tint: "#3fbf55" },
-];
+const SOON_CARDS = [];
 const BLAST_SAMPLE = [
   ["start", 4, 0, 0, 0], ["target", 2, 4, 0, 2], ["target", 5, 5, 1, 2], ["target", 7, 3, 0, 2], ["target", 3, 7, 2, 2],
   ["target", 8, 7, 1, 2], ["target", 6, 8, 0, 2], ["wall", 2, 3, 0, 0], ["wall", 7, 2, 0, 0], ["wall", 6, 7, 0, 0],
@@ -5965,7 +6226,7 @@ function showHome(on) {
 function stopEverything() {
   $("sheetHost").innerHTML = "";
   if (blast) for (const s of blast.shots) scene.remove(s.mesh);
-  blast = null; clearRobots(); rush = null; stopAvatarGames(); stopBowl(); stopFish(); clearCoins(); potato = null; if (potatoMesh) scene.remove(potatoMesh); stopSkee();
+  blast = null; clearRobots(); rush = null; stopAvatarGames(); stopBowl(); stopFish(); clearCoins(); potato = null; if (potatoMesh) scene.remove(potatoMesh); stopSkee(); stopMarble();
   for (const pl of players) scene.remove(pl.mesh);
   players = []; shotLive = false; aiming = null; rainbowMats.clear();
 }
@@ -5987,6 +6248,7 @@ function randomArenaFor(kind, play) {
   else if (kind === "bump") { loadList(randomRinkLayout()); kerbsDirty = true; par = null; }
   else if (kind === "clash") { loadList(randomClashLayout()); kerbsDirty = true; par = null; }
   else if (kind === "dom") { loadList(randomDomLayout()); rebuildKerbs(); par = null; }
+  else if (kind === "marble") { makeMarbleTrack(); par = null; }
   else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand" || kind === "snow") { clearArena(); par = null; }
   else if (kind === "skee") { loadList(randomSkeeLayout()); rebuildKerbs(); par = null; }
   else if (kind === "coins") { loadList(randomLayout().list); rebuildKerbs(); par = null; }
@@ -6060,7 +6322,7 @@ function rollTwists(kind) {
   }
   return out;
 }
-const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes", snow: "Snowball Fort" };
+const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes", snow: "Snowball Fort", marble: "Marble Run" };
 function rollRandomGame() {
   transition(() => {
     stopEverything(); showHome(false);
@@ -6259,6 +6521,16 @@ function makeThumbnails() {
       });
       return out;
     });
+    thumbs.marble = snapshot(randomMarbleLayout() || SAMPLE, () => { // marbles rolling down the track
+      const out = [], path = marblePath();
+      if (!path) return out;
+      let len = 0; for (let i = 0; i < path.length - 1; i++) len += Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]);
+      [PLAYER_COLORS[0], ...MARBLE_RIVALS.slice(0, 3)].forEach((c, k) => {
+        const [x, y] = pointAlong(path, len * (0.2 + k * 0.16)), m = makeMarbleMesh(c, 0.3);
+        m.position.set(x, (surfaceAt(x, y) ?? TOP) + 0.3, -y); scene.add(m); out.push(m);
+      });
+      return out;
+    });
     thumbs.dom = snapshot(randomDomLayout(), () => { // a curvy chain of dominoes, the front half already falling
       const out = [], cells = [...grid.values()].map(p => cellCenter(p.x, p.y));
       const mx = cells.reduce((a, p) => a + p[0], 0) / cells.length, my = cells.reduce((a, p) => a + p[1], 0) / cells.length;
@@ -6410,6 +6682,7 @@ function frame(now) {
   if (mode === "play" && game === "clash") updateClash(dt);
   if (mode === "play" && game === "dom") updateDom(dt);
   if (mode === "play" && game === "snow") updateSnow(dt);
+  if (mode === "play" && game === "marble") updateMarble(dt);
   animateSnow(dt);
   if (mode === "play" && game === "street") updateStreet(dt);
   if (mode === "play" && game === "skee") { updateSkee(dt); if (aiming) drawAim(); }
