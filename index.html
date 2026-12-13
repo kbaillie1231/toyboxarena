@@ -5794,23 +5794,30 @@ function startMarble() {
   players = [];
   for (let i = 0; i < playerCount; i++) players.push({ i, score: 0, wins: 0, places: [], done: false, mesh: new THREE.Group() });
   turn = 0;
-  const routes = marbleRoutes();
-  if (!routes) marbleFork = null; // a Workshop arena (or an old track): no fork
-  marble = { list: [], path: marblePath(), routes, race: 0, phase: "wait", t: 0, order: [], nudges: 0, shown: "", after: 0, pick: null };
-  if (routes) { const [ax, ay] = cellCenter(...marbleFork.a); marble.forkS = marbleProgress(routes[0], ax, ay).s; marble.side = marbleFork.p === (marbleFork.d + 1) % 4 ? "left" : "right"; }
+  marble = { list: [], race: 0, played: 0, phase: "wait", t: 0, order: [], nudges: 0, shown: "", after: 0, pick: null };
+  marbleSetRoutes();
+  marble.fresh = !!marble.routes; // a random track (with a split): every race gets a brand-new one, so you can't just learn the fast way
   setMode("play");
   readyMarbleTurn();
+}
+function marbleSetRoutes() { // paths for the track that's loaded now
+  const routes = marbleRoutes();
+  if (!routes) marbleFork = null; // a Workshop arena (or an old track): no fork
+  marble.path = marblePath(); marble.routes = routes;
+  if (routes) { const [ax, ay] = cellCenter(...marbleFork.a); marble.forkS = marbleProgress(routes[0], ax, ay).s; marble.side = marbleFork.p === (marbleFork.d + 1) % 4 ? "left" : "right"; }
 }
 function readyMarbleTurn() {
   const pl = players[turn];
   pl.score = 0; pl.wins = 0; pl.places = [];
   marble.race = 0;
   sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Marble Run!"}</h2>
-    <p>Your marble races 3 robot marbles from the tee down to the hole. ${ctl("Tap anywhere", "Click, or press Space,")} to give your marble a nudge: you get ${MARBLE_NUDGES} nudges each race. Save them for when you're slow!${marble.routes ? ` The track splits in two: before each race you get ${MARBLE_PICK} seconds to look at the track and pick a way. One way is faster, but which one? Watch and figure it out!` : ""} ${MARBLE_RACES === 1 ? "1 race" : MARBLE_RACES + " races"}: 1st place scores 5, 2nd 3, 3rd 2, 4th 1.</p>
+    <p>Your marble races 3 robot marbles from the tee down to the hole. ${ctl("Tap anywhere", "Click, or press Space,")} to give your marble a nudge: you get ${MARBLE_NUDGES} nudges each race. Save them for when you're slow!${marble.routes ? ` Every race is on a new track that splits in two: before each race you get ${MARBLE_PICK} seconds to look at the track and pick a way. One way is faster, but which one? Watch and figure it out!` : ""} ${MARBLE_RACES === 1 ? "1 race" : MARBLE_RACES + " races"}: 1st place scores 5, 2nd 3, 3rd 2, 4th 1.</p>
     <button class="btn primary" id="goMarble">Ready!</button>`, (h, close) => { h.querySelector("#goMarble").onclick = () => { beepInit(); close(); marbleRace(); }; });
   renderHud();
 }
 function marbleRace() { // line the marbles up at the top and count down
+  if (marble.fresh && marble.played > 0) { marbleHideFast(); makeMarbleTrack(); marbleSetRoutes(); } // a new track every race
+  marble.played++;
   const pl = players[turn], st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(marble.path, sx, sy);
   for (const m of marble.list) scene.remove(m.mesh);
   marbleHideFast();
