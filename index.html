@@ -3373,7 +3373,13 @@ function renderHud() {
     const who = players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : "", you = mr.list[0];
     const ord = ["1st", "2nd", "3rd", "4th"], place = marblePlaceOf(you);
     const big = mr.phase === "count" ? (Math.ceil(mr.t - 0.2) > 0 ? Math.ceil(mr.t - 0.2) + "…" : "Go!") : you.done ? `Finished ${ord[place - 1]}!` : `${ord[place - 1]} place`;
-    bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}Race ${mr.race} of ${MARBLE_RACES} · <span style="font-size:18px">${big}</span> · ${"💨".repeat(mr.nudges) || "no nudges left"}</div>${hint(ctl("Tap anywhere to nudge your marble.", "Click or press Space to nudge your marble."))}</div>`;
+    let fork = "";
+    if (mr.routes && !you.done) {
+      const L = mr.side === "left", way = you.route || mr.pick, on = (w) => way === w ? "background:var(--ink);color:#fff" : "";
+      const sideBtn = `<button class="btn" data-marble="side" ${you.route ? "disabled" : ""} style="${on("side")}">${L ? "⬅ Left way" : "Right way ➡"}</button>`, straightBtn = `<button class="btn" data-marble="straight" ${you.route ? "disabled" : ""} style="${on("straight")}">⬆ Straight on</button>`;
+      fork = `<div class="panel" style="font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">${you.route ? "Your way:" : "🔀 Split ahead! Pick a way:"} ${L ? sideBtn + straightBtn : straightBtn + sideBtn}</div>`;
+    }
+    bottom.innerHTML = `<div class="bar" style="flex-direction:column">${fork}<div class="panel" style="font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}Race ${mr.race} of ${MARBLE_RACES} · <span style="font-size:18px">${big}</span> · ${"💨".repeat(mr.nudges) || "no nudges left"}</div>${hint(mr.routes ? ctl("Tap anywhere to nudge your marble. Pick a way with the buttons.", "Click or press Space to nudge. Arrow keys pick a way at the split.") : ctl("Tap anywhere to nudge your marble.", "Click or press Space to nudge your marble."))}</div>`;
     return;
   }
   if (mode === "play" && game === "dom") {
@@ -5641,10 +5647,12 @@ function randomMarbleLayout() {
     const { cells } = path, n = cells.length, ok = [];
     for (let i = 2; i < n - 2; i++) if (cells[i].d === cells[i + 1].d && cells[i - 1].d === cells[i].d) ok.push(i);
     if (ok.length < 1) continue;
+    const fork = marbleFindFork(cells, path.used, []); // a split in the track (most tracks get one)
+    if (!fork && attempt < 30) continue;
     // ramps down, spread out along the track
     const ramps = [];
     for (const want of [n * 0.3, n * 0.65]) {
-      const pick = ok.filter(i => !ramps.some(r => Math.abs(r - i) < 3)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0];
+      const pick = ok.filter(i => !ramps.some(r => Math.abs(r - i) < 3) && !(fork && i >= fork.i - 1 && i <= fork.j + 1)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0];
       if (pick !== undefined) ramps.push(pick);
     }
     ramps.sort((a, b) => a - b);
@@ -5656,29 +5664,91 @@ function randomMarbleLayout() {
       if (ramps.includes(i)) { out.push(["ramp", c.x, c.y, lvl, (c.d + 2) % 4]); continue; } // high end faces back up the track
       const din = c.d, dout = cells[i + 1].d;
       if (din !== dout) { out.push(["wall", c.x, c.y, lvl, din]); continue; } // a banked wall on the outside of every corner
-      if (!ramps.includes(i + 1) && Math.random() < 0.28) out.push(["booster", c.x, c.y, lvl, dout]);
+      if (!ramps.includes(i + 1) && !(fork && i >= fork.i && i <= fork.j) && Math.random() < 0.28) out.push(["booster", c.x, c.y, lvl, dout]);
       else out.push(["floor", c.x, c.y, lvl, 0]);
+    }
+    if (fork) { // the side loop: out sideways, along, and back in (corner walls like the main track)
+      const lvl = out[fork.i][3], b = fork.branch, last = b.length - 1;
+      b.forEach(([x, y], k) => out.push(k === 1 ? ["wall", x, y, lvl, fork.p] : k === last - 1 ? ["wall", x, y, lvl, fork.d] : ["floor", x, y, lvl, 0]));
+      out.fork = fork;
     }
     return out;
   }
   return null;
+}
+// A fork (Kirin's idea): the track splits into two ways, straight on or a loop out to the side, which joins back up.
+// One way is faster, but it's hard to tell which: each way gets a hidden mix of boosters, then test marbles roll
+// both ways and the track is only kept if one way really wins (but not by a mile).
+function marbleFindFork(cells, used, ramps) {
+  const n = cells.length, tries = [];
+  for (let i = 2; i < n - 6; i++) for (const k of [4, 3, 5]) tries.push([i, k]);
+  tries.sort(() => Math.random() - 0.5);
+  const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  for (const [i, k] of tries) {
+    const j = i + k, d = cells[i].d;
+    if (j + 1 > n - 2) continue;
+    let straight = true; for (let t = i; t <= j + 1; t++) if (cells[t].d !== d) straight = false;
+    if (!straight || ramps.some(r => r >= i - 1 && r <= j + 1)) continue;
+    for (const p of Math.random() < 0.5 ? [(d + 1) % 4, (d + 3) % 4] : [(d + 3) % 4, (d + 1) % 4]) {
+      const [dx, dy] = DIRS[d], [px, py] = DIRS[p], a = cells[i], z = cells[j];
+      const b = [[a.x + px, a.y + py]];
+      for (let m = 0; m <= k; m++) b.push([a.x + 2 * px + m * dx, a.y + 2 * py + m * dy]);
+      b.push([z.x + px, z.y + py]);
+      const ok = b.every(([x, y], t) => inside(x, y) && !used.has(key(x, y)) && DIRS.every(([ex, ey]) => {
+        const q = key(x + ex, y + ey);
+        if (!used.has(q)) return true;
+        return (t === 0 && q === key(a.x, a.y)) || (t === b.length - 1 && q === key(z.x, z.y)); // only touches the track where it splits and joins
+      }));
+      if (ok) return { i, j, d, p, a: [a.x, a.y], z: [z.x, z.y], branch: b, main: cells.slice(i + 1, j).map(c => [c.x, c.y]) };
+    }
+  }
+  return null;
+}
+let marbleFork = null; // the current track's fork: { a, z, branch, main, p, d, fast: "straight" | "side" }
+function marbleRoutes() { // [straight path, side path] (tee -> hole), or null if this track has no fork
+  const f = marbleFork; if (!f) return null;
+  const has = ([x, y]) => grid.has(key(x, y));
+  if (!f.branch.every(has) || !has(f.a) || !has(f.z)) return null;
+  const main = marblePath(); if (!main) return null;
+  const at = ([x, y]) => { const [cx, cy] = cellCenter(x, y); return main.findIndex(q => Math.abs(q[0] - cx) < 0.01 && Math.abs(q[1] - cy) < 0.01); };
+  const ia = at(f.a), iz = at(f.z);
+  if (ia < 0 || iz <= ia) return null;
+  return [main, [...main.slice(0, ia + 1), ...f.branch.map(([x, y]) => cellCenter(x, y)), ...main.slice(iz)]];
+}
+const pathLen = (path) => { let L = 0; for (let i = 0; i < path.length - 1; i++) L += Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]); return L; };
+function marbleTestRun(path) { // seconds for a marble with no nudges to roll down this path (or null)
+  const st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(path, sx, sy);
+  const m = { x: sx, y: sy, z: st.lvl + TOP, vx: pr.dx * 1.5, vy: pr.dy * 1.5, vz: 0, grounded: true, fr: MARBLE_FR };
+  const t0 = time;
+  let t = 0; for (; t < 40 && !m.done; t += 1 / 30) { marbleStep(m, path, 1 / 30); time += 1 / 30; }
+  time = t0;
+  return m.done ? t : null;
 }
 function makeMarbleTrack() { // try random tracks until a test marble (no nudges) rolls all the way down
   const deadline = performance.now() + 3000;
   let fallback = null;
   for (let tries = 0; tries < 12 && performance.now() < deadline; tries++) {
     const list = randomMarbleLayout(); if (!list) continue;
+    marbleFork = null;
     loadList(list); rebuildKerbs();
     const path = marblePath(); if (!path) continue;
-    fallback = fallback || list;
-    const st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(path, sx, sy);
-    const m = { x: sx, y: sy, z: st.lvl + TOP, vx: pr.dx * 1.5, vy: pr.dy * 1.5, vz: 0, grounded: true, fr: MARBLE_FR };
-    const t0 = time;
-    let t = 0; for (; t < 45 && !m.done; t += 1 / 30) { marbleStep(m, path, 1 / 30); time += 1 / 30; }
-    time = t0;
-    if (m.done && t < 30) return list;
+    if (!list.fork) { fallback = fallback || list; continue; } // keep looking for a track with a fork
+    const f = list.fork, byKey = new Map(list.map(e => [key(e[1], e[2]), e]));
+    const sideStraights = f.branch.slice(2, f.branch.length - 2);
+    for (let deco = 0; deco < 10; deco++) { // a hidden mix of boosters on each way
+      for (const [x, y] of [...f.main, ...sideStraights]) { const e = byKey.get(key(x, y)); e[0] = "floor"; e[4] = 0; }
+      const boost = (cellsList, count) => [...cellsList].sort(() => Math.random() - 0.5).slice(0, count).forEach(([x, y]) => { const e = byKey.get(key(x, y)); e[0] = "booster"; e[4] = f.d; });
+      boost(f.main, rint(0, 1)); boost(sideStraights, rint(0, 2));
+      marbleFork = f; loadList(list); rebuildKerbs();
+      const routes = marbleRoutes(); if (!routes) break;
+      const tS = marbleTestRun(routes[0]), tD = marbleTestRun(routes[1]);
+      if (tS === null || tD === null || Math.max(tS, tD) > 16) continue;
+      fallback = list;
+      if (Math.abs(tS - tD) >= 0.5 && Math.abs(tS - tD) <= 4) { f.fast = tS < tD ? "straight" : "side"; return list; }
+    }
   }
-  if (fallback) { loadList(fallback); rebuildKerbs(); }
+  marbleFork = null;
+  if (fallback) { if (fallback.fork && !fallback.fork.fast) delete fallback.fork; marbleFork = fallback.fork || null; loadList(fallback); rebuildKerbs(); }
   return fallback;
 }
 function stopMarble() {
@@ -5694,7 +5764,10 @@ function startMarble() {
   players = [];
   for (let i = 0; i < playerCount; i++) players.push({ i, score: 0, wins: 0, places: [], done: false, mesh: new THREE.Group() });
   turn = 0;
-  marble = { list: [], path: marblePath(), race: 0, phase: "wait", t: 0, order: [], nudges: 0, shown: "", after: 0 };
+  const routes = marbleRoutes();
+  if (!routes) marbleFork = null; // a Workshop arena (or an old track): no fork
+  marble = { list: [], path: marblePath(), routes, race: 0, phase: "wait", t: 0, order: [], nudges: 0, shown: "", after: 0, pick: null };
+  if (routes) { const [ax, ay] = cellCenter(...marbleFork.a); marble.forkS = marbleProgress(routes[0], ax, ay).s; marble.side = marbleFork.p === (marbleFork.d + 1) % 4 ? "left" : "right"; }
   setMode("play");
   readyMarbleTurn();
 }
@@ -5703,20 +5776,20 @@ function readyMarbleTurn() {
   pl.score = 0; pl.wins = 0; pl.places = [];
   marble.race = 0;
   sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Marble Run!"}</h2>
-    <p>Your marble races 3 robot marbles from the tee down to the hole. ${ctl("Tap anywhere", "Click, or press Space,")} to give your marble a nudge: you get ${MARBLE_NUDGES} nudges each race. Save them for when you're slow! ${MARBLE_RACES === 1 ? "1 race" : MARBLE_RACES + " races"}: 1st place scores 5, 2nd 3, 3rd 2, 4th 1.</p>
+    <p>Your marble races 3 robot marbles from the tee down to the hole. ${ctl("Tap anywhere", "Click, or press Space,")} to give your marble a nudge: you get ${MARBLE_NUDGES} nudges each race. Save them for when you're slow!${marble.routes ? ` The track splits in two: pick a way before you get there. One way is faster, but which one? Watch and figure it out!` : ""} ${MARBLE_RACES === 1 ? "1 race" : MARBLE_RACES + " races"}: 1st place scores 5, 2nd 3, 3rd 2, 4th 1.</p>
     <button class="btn primary" id="goMarble">Ready!</button>`, (h, close) => { h.querySelector("#goMarble").onclick = () => { beepInit(); close(); marbleRace(); }; });
   renderHud();
 }
 function marbleRace() { // line the marbles up at the top and count down
   const pl = players[turn], st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(marble.path, sx, sy);
   for (const m of marble.list) scene.remove(m.mesh);
-  marble.list = []; marble.order = []; marble.race++; marble.nudges = MARBLE_NUDGES; marble.after = 0;
+  marble.list = []; marble.order = []; marble.race++; marble.nudges = MARBLE_NUDGES; marble.after = 0; marble.pick = null;
   const cols = [PLAYER_COLORS[pl.i], ...MARBLE_RIVALS.filter(c => c !== PLAYER_COLORS[pl.i]).slice(0, 3)];
   const px = -pr.dy, py = pr.dx; // across the track
   cols.forEach((c, k) => {
     const lane = (k - 1.5) * 0.36, back = (k % 2) * 0.3;
     const m = { x: sx + px * lane - pr.dx * back, y: sy + py * lane - pr.dy * back, z: st.lvl + TOP, vx: 0, vy: 0, vz: 0, grounded: true, fr: MARBLE_FR,
-      you: k === 0, robot: k > 0, color: c, nudges: MARBLE_NUDGES, nudgeT: 1 + Math.random() * 3, best: 0 };
+      you: k === 0, robot: k > 0, color: c, nudges: MARBLE_NUDGES, nudgeT: 1 + Math.random() * 3, best: 0, path: marble.path, len: pathLen(marble.path), route: null };
     m.mesh = makeMarble(c, BALL_R * MARBLE_LOOK); scene.add(m.mesh);
     if (k === 0 && pl.i === 0 && rainbowOn()) rainbowMats.add(m.mesh.children[0].material);
     marble.list.push(m);
@@ -5724,15 +5797,25 @@ function marbleRace() { // line the marbles up at the top and count down
   marble.phase = "count"; marble.t = 3.2; marble.shown = "";
   renderHud();
 }
+function marblePick(way) {
+  if (!marble || !marble.routes || marble.phase === "between" || marble.phase === "over") return;
+  const you = marble.list[0]; if (you && you.route) return; // too late, already past the split
+  marble.pick = way; beep(way === "side" ? 520 : 700, 0.07, 0.05, "triangle"); renderHud();
+}
+$("bottom").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-marble]"); if (!b || Net.mirror || game !== "marble") return;
+  marblePick(b.dataset.marble);
+});
 function marbleYouNudge() {
   if (!marble || marble.phase !== "race" || marble.nudges <= 0) return;
   const m = marble.list[0]; if (!m || m.done) return;
-  marble.nudges--; marbleNudge(m, marble.path);
+  marble.nudges--; marbleNudge(m, m.path);
   burst(m.x, m.y, m.z + 0.1, "#ffffff"); beep(620, 0.08, 0.05, "triangle"); renderHud();
 }
 function marblePlaceOf(m) { // 1-based place right now: finished marbles first (in finish order), then by distance down the track
   if (m.done) return marble.order.indexOf(m) + 1;
-  const ahead = marble.list.filter(o => o !== m && (o.done || (o.best || 0) > (m.best || 0))).length;
+  const prog = (o) => (o.best || 0) / (o.len || 1); // the two ways are different lengths, so compare how far along each marble is
+  const ahead = marble.list.filter(o => o !== m && (o.done || prog(o) > prog(m))).length;
   return ahead + 1;
 }
 function updateMarble(dt) {
@@ -5753,9 +5836,18 @@ function updateMarble(dt) {
   const racing = marble.phase === "race";
   if (racing) {
     marble.t += dt;
+    if (marble.routes && marble.list[0] && !marble.list[0].route && !marble.pick) { // arrow keys pick a way at the fork
+      if (keysDown.has("ArrowUp") || keysDown.has("KeyW")) marblePick("straight");
+      else if (keysDown.has(marble.side === "left" ? "ArrowLeft" : "ArrowRight") || keysDown.has(marble.side === "left" ? "KeyA" : "KeyD")) marblePick("side");
+    }
     for (const m of marble.list) {
       if (m.done) continue;
-      marbleStep(m, path, dt);
+      if (marble.routes && !m.route && (m.best || 0) > marble.forkS - 1.4) { // reaching the fork: lock in a way
+        m.route = m.you ? marble.pick || "straight" : Math.random() < 0.5 ? "straight" : "side";
+        m.path = marble.routes[m.route === "side" ? 1 : 0]; m.len = pathLen(m.path);
+        if (m.you) renderHud();
+      }
+      marbleStep(m, m.path, dt);
       if (m.done) {
         marble.order.push(m);
         const place = marble.order.length;
@@ -5765,7 +5857,7 @@ function updateMarble(dt) {
       // robots use their nudges when they slow down, or now and then
       if (m.robot && m.nudges > 0 && !m.done && (m.nudgeT -= dt) <= 0) {
         const sp = Math.hypot(m.vx, m.vy);
-        if (sp < 1.4 || Math.random() < 0.15) { m.nudges--; marbleNudge(m, path); }
+        if (sp < 1.4 || Math.random() < 0.15) { m.nudges--; marbleNudge(m, m.path); }
         m.nudgeT = 1.5 + Math.random() * 2.5;
       }
     }
@@ -5794,7 +5886,8 @@ function marbleFinish() {
   const pts = you.done ? MARBLE_PTS[place - 1] : 0;
   pl.score += pts; pl.places.push(you.done ? place : 0); if (place === 1 && you.done) pl.wins++;
   marble.phase = "between";
-  toast(you.done ? `Race ${marble.race}: ${["1st", "2nd", "3rd", "4th"][place - 1]} place, +${pts}` : `Race ${marble.race}: didn't finish`);
+  const tip = marble.routes ? ` · ${marbleFork.fast === "straight" ? "Straight on" : "The " + marble.side + " way"} was faster!` : "";
+  toast((you.done ? `Race ${marble.race}: ${["1st", "2nd", "3rd", "4th"][place - 1]} place, +${pts}` : `Race ${marble.race}: didn't finish`) + tip);
   renderHud();
   setTimeout(() => {
     if (!marble || game !== "marble" || mode !== "play") return;
