@@ -3372,12 +3372,12 @@ function renderHud() {
     if (!mr || !cur || !mr.list.length) { bottom.innerHTML = ""; return; }
     const who = players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : "", you = mr.list[0];
     const ord = ["1st", "2nd", "3rd", "4th"], place = marblePlaceOf(you);
-    const big = mr.phase === "count" ? (Math.ceil(mr.t - 0.2) > 0 ? Math.ceil(mr.t - 0.2) + "…" : "Go!") : you.done ? `Finished ${ord[place - 1]}!` : `${ord[place - 1]} place`;
+    const big = mr.phase === "pick" ? `Pick a way! ⏱ ${Math.max(0, Math.ceil(mr.t))}` : mr.phase === "count" ? (Math.ceil(mr.t - 0.2) > 0 ? Math.ceil(mr.t - 0.2) + "…" : "Go!") : you.done ? `Finished ${ord[place - 1]}!` : `${ord[place - 1]} place`;
     let fork = "";
     if (mr.routes && !you.done) {
       const L = mr.side === "left", way = you.route || mr.pick, on = (w) => way === w ? "background:var(--ink);color:#fff" : "";
       const sideBtn = `<button class="btn" data-marble="side" ${you.route ? "disabled" : ""} style="${on("side")}">${L ? "⬅ Left way" : "Right way ➡"}</button>`, straightBtn = `<button class="btn" data-marble="straight" ${you.route ? "disabled" : ""} style="${on("straight")}">⬆ Straight on</button>`;
-      fork = `<div class="panel" style="font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">${you.route ? "Your way:" : "🔀 Split ahead! Pick a way:"} ${L ? sideBtn + straightBtn : straightBtn + sideBtn}</div>`;
+      fork = `<div class="panel" style="font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">${you.route ? "Your way:" : "🔀 Pick a way:"} ${L ? sideBtn + straightBtn : straightBtn + sideBtn}</div>`;
     }
     bottom.innerHTML = `<div class="bar" style="flex-direction:column">${fork}<div class="panel" style="font-weight:800;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${who}Race ${mr.race} of ${MARBLE_RACES} · <span style="font-size:18px">${big}</span> · ${"💨".repeat(mr.nudges) || "no nudges left"}</div>${hint(mr.routes ? ctl("Tap anywhere to nudge your marble. Pick a way with the buttons.", "Click or press Space to nudge. Arrow keys pick a way at the split.") : ctl("Tap anywhere to nudge your marble.", "Click or press Space to nudge your marble."))}</div>`;
     return;
@@ -5577,7 +5577,7 @@ function snowEndTurn(msg) {
 // marbles; tap (or Space) to give it a nudge, 3 nudges per race. 3 races per turn, points by place.
 // Marbles use the golf ball physics (`step`) with little friction, so ramps and boosters keep them rolling.
 // ===========================================================================
-let MARBLE_RACES = 3, MARBLE_NUDGES = 3, marble = null;
+let MARBLE_RACES = 3, MARBLE_NUDGES = 3, MARBLE_PICK = 5, marble = null;
 const MARBLE_FR = 0.7, MARBLE_TILT = 0.7, MARBLE_LOOK = 1.5, MARBLE_PTS = [5, 3, 2, 1], MARBLE_RIVALS = ["#ff8a3d", "#3fbf55", "#8a5cff", "#ff3b3b"];
 const marbleSwirlGeo = new THREE.TorusGeometry(1, 0.18, 8, 24);
 function makeMarbleMesh(color, r) { // a shiny glass marble with a white swirl inside
@@ -5776,7 +5776,7 @@ function marbleOverviewCam(dt) { // the whole track in view
   for (const p of grid.values()) { const [cx, cy] = cellCenter(p.x, p.y); x0 = Math.min(x0, cx); x1 = Math.max(x1, cx); y0 = Math.min(y0, cy); y1 = Math.max(y1, cy); }
   if (x0 === Infinity) return;
   const portrait = innerWidth < innerHeight, span = Math.max(x1 - x0, y1 - y0) + TILE * 2;
-  const tgt = new THREE.Vector3((x0 + x1) / 2, 0.8, -(y0 + y1) / 2), off = new THREE.Vector3(0, span * (portrait ? 1.45 : 0.95), span * (portrait ? 0.75 : 0.6));
+  const tgt = new THREE.Vector3((x0 + x1) / 2, 0.8, -(y0 + y1) / 2 + span * (portrait ? 0.28 : 0.12)), off = new THREE.Vector3(0, span * (portrait ? 1.45 : 0.95), span * (portrait ? 0.75 : 0.6));
   const k = Math.min(1, dt * 2.5);
   controls.target.lerp(tgt, k); camera.position.lerp(tgt.clone().add(off), k); camera.lookAt(controls.target);
 }
@@ -5806,7 +5806,7 @@ function readyMarbleTurn() {
   pl.score = 0; pl.wins = 0; pl.places = [];
   marble.race = 0;
   sheet(`<h2>${players.length > 1 ? esc(PLAYER_NAMES[pl.i]) + "'s turn" : "Marble Run!"}</h2>
-    <p>Your marble races 3 robot marbles from the tee down to the hole. ${ctl("Tap anywhere", "Click, or press Space,")} to give your marble a nudge: you get ${MARBLE_NUDGES} nudges each race. Save them for when you're slow!${marble.routes ? ` The track splits in two: pick a way before you get there. One way is faster, but which one? Watch and figure it out!` : ""} ${MARBLE_RACES === 1 ? "1 race" : MARBLE_RACES + " races"}: 1st place scores 5, 2nd 3, 3rd 2, 4th 1.</p>
+    <p>Your marble races 3 robot marbles from the tee down to the hole. ${ctl("Tap anywhere", "Click, or press Space,")} to give your marble a nudge: you get ${MARBLE_NUDGES} nudges each race. Save them for when you're slow!${marble.routes ? ` The track splits in two: before each race you get ${MARBLE_PICK} seconds to look at the track and pick a way. One way is faster, but which one? Watch and figure it out!` : ""} ${MARBLE_RACES === 1 ? "1 race" : MARBLE_RACES + " races"}: 1st place scores 5, 2nd 3, 3rd 2, 4th 1.</p>
     <button class="btn primary" id="goMarble">Ready!</button>`, (h, close) => { h.querySelector("#goMarble").onclick = () => { beepInit(); close(); marbleRace(); }; });
   renderHud();
 }
@@ -5825,12 +5825,15 @@ function marbleRace() { // line the marbles up at the top and count down
     if (k === 0 && pl.i === 0 && rainbowOn()) rainbowMats.add(m.mesh.children[0].material);
     marble.list.push(m);
   });
-  marble.phase = "count"; marble.t = 3.2; marble.shown = "";
+  if (marble.routes) { marble.phase = "pick"; marble.t = MARBLE_PICK; } // first, 5 seconds to look at the track and pick a way
+  else { marble.phase = "count"; marble.t = 3.2; }
+  marble.shown = "";
   renderHud();
 }
 function marblePick(way) {
   if (!marble || !marble.routes || marble.phase === "between" || marble.phase === "over") return;
   const you = marble.list[0]; if (you && you.route) return; // too late, already past the split
+  if (marble.pick === way) return;
   marble.pick = way; beep(way === "side" ? 520 : 700, 0.07, 0.05, "triangle"); renderHud();
 }
 $("bottom").addEventListener("click", (e) => {
@@ -5852,8 +5855,19 @@ function marblePlaceOf(m) { // 1-based place right now: finished marbles first (
 function updateMarble(dt) {
   if (!marble) return;
   const you = marble.list[0], path = marble.path;
-  if (marble.glow) { marbleOverviewCam(dt); marbleGlowMat.opacity = 0.88 + 0.12 * Math.sin(time * 6); }
+  if (marble.phase === "pick") marbleOverviewCam(dt); // see the whole track while you choose
+  else if (marble.glow) { marbleOverviewCam(dt); marbleGlowMat.opacity = 0.88 + 0.12 * Math.sin(time * 6); }
   else if (you) followCam(you.x, you.y, you.z, dt, 0.85);
+  if (marble.routes && you && !you.route && (marble.phase === "pick" || marble.phase === "count" || marble.phase === "race")) { // arrow keys pick a way at the fork
+    if (keysDown.has("ArrowUp") || keysDown.has("KeyW")) marblePick("straight");
+    else if (keysDown.has(marble.side === "left" ? "ArrowLeft" : "ArrowRight") || keysDown.has(marble.side === "left" ? "KeyA" : "KeyD")) marblePick("side");
+  }
+  if (marble.phase === "pick") {
+    marble.t -= dt;
+    const tag = "p" + Math.ceil(marble.t);
+    if (tag !== marble.shown) { marble.shown = tag; renderHud(); }
+    if (marble.t <= 0) { marble.phase = "count"; marble.t = 3.2; marble.shown = ""; renderHud(); }
+  }
   if (marble.phase === "count") {
     marble.t -= dt;
     const tag = "c" + Math.ceil(marble.t);
@@ -5868,10 +5882,6 @@ function updateMarble(dt) {
   const racing = marble.phase === "race";
   if (racing) {
     marble.t += dt;
-    if (marble.routes && marble.list[0] && !marble.list[0].route && !marble.pick) { // arrow keys pick a way at the fork
-      if (keysDown.has("ArrowUp") || keysDown.has("KeyW")) marblePick("straight");
-      else if (keysDown.has(marble.side === "left" ? "ArrowLeft" : "ArrowRight") || keysDown.has(marble.side === "left" ? "KeyA" : "KeyD")) marblePick("side");
-    }
     for (const m of marble.list) {
       if (m.done) continue;
       if (marble.routes && !m.route && (m.best || 0) > marble.forkS - 1.4) { // reaching the fork: lock in a way
