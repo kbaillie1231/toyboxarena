@@ -5751,8 +5751,38 @@ function makeMarbleTrack() { // try random tracks until a test marble (no nudges
   if (fallback) { if (fallback.fork && !fallback.fork.fast) delete fallback.fork; marbleFork = fallback.fork || null; loadList(fallback); rebuildKerbs(); }
   return fallback;
 }
+// After each race (Kirin's idea): zoom out to show the whole track and light up the faster way in light blue.
+const marbleGlowMat = new THREE.MeshBasicMaterial({ color: "#147aff", transparent: true, opacity: 0.95, depthWrite: false, fog: false });
+const marbleGlowGeo = new THREE.PlaneGeometry(TILE * 0.96, TILE * 0.96).rotateX(-Math.PI / 2);
+function marbleShowFast() {
+  marbleHideFast();
+  const f = marbleFork; if (!f || !marble || !marble.routes) return;
+  const g = new THREE.Group();
+  for (const [x, y] of [f.a, ...(f.fast === "side" ? f.branch : f.main), f.z]) {
+    const p = grid.get(key(x, y)); if (!p) continue;
+    const [cx, cy] = cellCenter(x, y), m = new THREE.Mesh(marbleGlowGeo, marbleGlowMat);
+    m.position.set(cx, p.lvl + TOP + 0.03, -cy); m.renderOrder = 2; g.add(m);
+  }
+  scene.add(g); marble.glow = g;
+  if (scene.fog && !marble.fog) { marble.fog = [scene.fog.near, scene.fog.far]; scene.fog.near *= 3; scene.fog.far *= 3; } // no haze while zoomed out
+}
+function marbleHideFast() {
+  if (!marble) return;
+  if (marble.glow) { scene.remove(marble.glow); marble.glow = null; }
+  if (marble.fog && scene.fog) { [scene.fog.near, scene.fog.far] = marble.fog; marble.fog = null; }
+}
+function marbleOverviewCam(dt) { // the whole track in view
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of grid.values()) { const [cx, cy] = cellCenter(p.x, p.y); x0 = Math.min(x0, cx); x1 = Math.max(x1, cx); y0 = Math.min(y0, cy); y1 = Math.max(y1, cy); }
+  if (x0 === Infinity) return;
+  const portrait = innerWidth < innerHeight, span = Math.max(x1 - x0, y1 - y0) + TILE * 2;
+  const tgt = new THREE.Vector3((x0 + x1) / 2, 0.8, -(y0 + y1) / 2), off = new THREE.Vector3(0, span * (portrait ? 1.45 : 0.95), span * (portrait ? 0.75 : 0.6));
+  const k = Math.min(1, dt * 2.5);
+  controls.target.lerp(tgt, k); camera.position.lerp(tgt.clone().add(off), k); camera.lookAt(controls.target);
+}
 function stopMarble() {
   if (!marble) return;
+  marbleHideFast();
   for (const m of marble.list) scene.remove(m.mesh);
   marble = null;
 }
@@ -5783,6 +5813,7 @@ function readyMarbleTurn() {
 function marbleRace() { // line the marbles up at the top and count down
   const pl = players[turn], st = findStart(), [sx, sy] = cellCenter(st.x, st.y), pr = marbleProgress(marble.path, sx, sy);
   for (const m of marble.list) scene.remove(m.mesh);
+  marbleHideFast();
   marble.list = []; marble.order = []; marble.race++; marble.nudges = MARBLE_NUDGES; marble.after = 0; marble.pick = null;
   const cols = [PLAYER_COLORS[pl.i], ...MARBLE_RIVALS.filter(c => c !== PLAYER_COLORS[pl.i]).slice(0, 3)];
   const px = -pr.dy, py = pr.dx; // across the track
@@ -5821,7 +5852,8 @@ function marblePlaceOf(m) { // 1-based place right now: finished marbles first (
 function updateMarble(dt) {
   if (!marble) return;
   const you = marble.list[0], path = marble.path;
-  if (you) followCam(you.x, you.y, you.z, dt, 0.85);
+  if (marble.glow) { marbleOverviewCam(dt); marbleGlowMat.opacity = 0.88 + 0.12 * Math.sin(time * 6); }
+  else if (you) followCam(you.x, you.y, you.z, dt, 0.85);
   if (marble.phase === "count") {
     marble.t -= dt;
     const tag = "c" + Math.ceil(marble.t);
@@ -5887,6 +5919,7 @@ function marbleFinish() {
   pl.score += pts; pl.places.push(you.done ? place : 0); if (place === 1 && you.done) pl.wins++;
   marble.phase = "between";
   const tip = marble.routes ? ` · ${marbleFork.fast === "straight" ? "Straight on" : "The " + marble.side + " way"} was faster!` : "";
+  marbleShowFast();
   toast((you.done ? `Race ${marble.race}: ${["1st", "2nd", "3rd", "4th"][place - 1]} place, +${pts}` : `Race ${marble.race}: didn't finish`) + tip);
   renderHud();
   setTimeout(() => {
@@ -5895,7 +5928,7 @@ function marbleFinish() {
     pl.done = true; marble.phase = "over";
     const next = players.findIndex(p => !p.done);
     if (next < 0) showResults(); else { turn = next; readyMarbleTurn(); }
-  }, 2200);
+  }, marble.glow ? 4000 : 2200);
 }
 
 // Random hill: a stepped pyramid with a flat apron around it. Ramps are always entered from a tile at their
