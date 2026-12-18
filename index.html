@@ -3367,7 +3367,7 @@ function renderHud() {
     if (!tnt) { bottom.innerHTML = ""; return; }
     const big = "min-width:52px;min-height:48px;padding:5px 8px;display:grid;justify-items:center;line-height:1.15;font-size:12px";
     const toolBtn = (id, icon, name) => `<button class="btn" data-tnt="${id}" aria-pressed="${tnt.tool === id}" style="${big};${tnt.tool === id ? "background:var(--ink);color:#fff" : ""}"><span style="font-size:20px" aria-hidden="true">${icon}</span>${name}</button>`;
-    const tools = TNT_IDS.map(k => toolBtn(k, TNT_KINDS[k].icon, TNT_KINDS[k].name)).join("") + toolBtn("fire", "🔥", "Light one") + toolBtn("erase", "🧽", "Erase");
+    const tools = TNT_SHOP.map(k => toolBtn(k, TNT_KINDS[k].icon, TNT_KINDS[k].name)).join("") + toolBtn("fire", "🔥", "Light one") + toolBtn("erase", "🧽", "Erase");
     const row = "display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto";
     bottom.innerHTML = `<div class="bar" style="flex-direction:column;gap:8px"><div style="${row}">
       <button class="btn primary" data-tnt="boom" style="font-size:20px;padding:8px 22px">BOOM!</button>
@@ -3593,7 +3593,7 @@ const GAME_HOWTO = {
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
   clash: "The floor turns into colored tiles. When a color is called, run onto it before the countdown ends. Every other tile drops into the abyss! Most rounds survived wins.",
   dom: "Drag to draw lines of dominoes all over the arena, then press Topple! Use 🧨 for exploding dominoes that blow over everything nearby, and 🦣 for giant ones that reach twice as far. Most dominoes knocked down wins. If every one falls, +10!",
-  tnt: "Stack up wood, bricks and glass, hide TNT inside, then press BOOM! No timer and no score. Rebuild puts it all back so you can blow it up again.",
+  tnt: "Stack up wood, bricks and glass, hide TNT inside, then press BOOM! Steel only breaks if enough TNT goes off right next to it. No timer and no score. Rebuild puts it all back so you can blow it up again.",
   marble: "Your marble races 3 robot marbles down a twisty track, over drops and boosters, to the hole. Tap to give it a nudge, but you only get 3 per race! 3 races: 1st place scores 5 points.",
   snow: "Build a fort out of snow blocks, then have a snowball fight with the robots. Tall walls hide you, but snowballs chip them away! Most robots splatted wins.",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
@@ -6058,7 +6058,11 @@ const TNT_KINDS = { // tough = how hard a hit (m/s) it takes to knock it loose, 
   glass: { name: "Glass", icon: "🪟", tough: 1.5, mass: 0.7, reach: 1.15 },
   tnt: { name: "TNT", icon: "🧨", tough: 3.5, mass: 1, reach: 0.8, boom: 3.1, power: 13 },
   mega: { name: "Mega TNT", icon: "💣", tough: 3.5, mass: 1.5, reach: 0.8, boom: 5.2, power: 20 },
+  steel: { name: "Steel", icon: "🛡️", tough: 1e9, mass: 3, reach: 1.3 }, // keep new kinds at the END: saved builds store the position in this list
 };
+// Steel (Kirin's idea: a limit TNT has to beat). Each blast adds strain, which fades fast. Past TNT_STEEL it breaks free:
+// about 3 TNT right beside it at once, or 2 mega. One alone never does it. Standing steel also shields what's behind it.
+const TNT_STEEL = 1.7, TNT_SHOP = ["wood", "brick", "glass", "steel", "tnt", "mega"];
 const TNT_IDS = Object.keys(TNT_KINDS), TNT_TOOLS = [...TNT_IDS, "fire", "erase"];
 const tntFx = []; // fireballs, smoke and scorch marks (both devices)
 const tntKey = (x, y, z) => x + "," + y + "," + z;
@@ -6083,6 +6087,7 @@ function buildTntWorld() { // a dusty test field with a build pad, plus the bloc
     brick: tntTexture(c => { c.fillStyle = "#b9a794"; c.fillRect(0, 0, 128, 128); for (let r = 0; r < 4; r++) for (let i = -1; i < 3; i++) { c.fillStyle = (r + i) % 2 ? "#a63d26" : "#b94a30"; c.fillRect(i * 64 + (r % 2 ? 32 : 0) + 2, r * 32 + 2, 60, 28); } }),
     glass: tntTexture(c => { c.fillStyle = "#4fb3e6"; c.fillRect(0, 0, 128, 128); c.strokeStyle = "#ffffff"; c.lineWidth = 10; c.strokeRect(5, 5, 118, 118); c.lineWidth = 8; c.beginPath(); c.moveTo(30, 70); c.lineTo(70, 30); c.moveTo(50, 85); c.lineTo(85, 50); c.stroke(); }),
   };
+  paint.steel = tntTexture(c => { c.fillStyle = "#4d5a68"; c.fillRect(0, 0, 128, 128); c.strokeStyle = "#2c3640"; c.lineWidth = 8; c.strokeRect(4, 4, 120, 120); c.lineWidth = 5; c.beginPath(); c.moveTo(16, 16); c.lineTo(112, 112); c.moveTo(112, 16); c.lineTo(16, 112); c.stroke(); c.fillStyle = "#8fa0b0"; for (const x of [18, 110]) for (const y of [18, 110]) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); } });
   const barrel = (body, band, star) => tntTexture(c => { // a barrel with a band and "boom" stars around it
     c.fillStyle = body; c.fillRect(0, 0, 128, 128); c.fillStyle = band; c.fillRect(0, 34, 128, 60); c.fillStyle = "#1d1d1d"; c.fillRect(0, 10, 128, 5); c.fillRect(0, 113, 128, 5);
     for (const cx of [32, 96]) { c.fillStyle = star; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 11 : 26; c.lineTo(cx + Math.cos(a) * r, 64 + Math.sin(a) * r); } c.fill(); }
@@ -6091,7 +6096,7 @@ function buildTntWorld() { // a dusty test field with a build pad, plus the bloc
   const box = new THREE.BoxGeometry(0.97, 0.97, 0.97), can = new THREE.CylinderGeometry(0.46, 0.46, 0.96, 18);
   const meshes = {};
   for (const k of TNT_IDS) {
-    const mat = new THREE.MeshStandardMaterial({ map: paint[k], roughness: k === "glass" ? 0.15 : 0.75, transparent: k === "glass", opacity: k === "glass" ? 0.6 : 1 });
+    const mat = new THREE.MeshStandardMaterial({ map: paint[k], roughness: k === "glass" ? 0.15 : k === "steel" ? 0.4 : 0.75, metalness: k === "steel" ? 0.35 : 0, transparent: k === "glass", opacity: k === "glass" ? 0.6 : 1 });
     const top = new THREE.MeshStandardMaterial({ color: k === "mega" ? "#3b3050" : "#8f1a12", roughness: 0.7 });
     const boom = !!TNT_KINDS[k].boom, m = new THREE.InstancedMesh(boom ? can : box, boom ? [mat, top, top] : mat, TNT_MAX);
     m.castShadow = k !== "glass"; m.receiveShadow = true; m.frustumCulled = false; m.count = 0;
@@ -6114,6 +6119,7 @@ function tntDraw(list) { // list of { k, x, y, z, q, fuse }
     n[b.k]++;
     m.setMatrixAt(i, tntMat4.compose(tntPos.set(b.x, b.z, -b.y), b.q, tntOne));
     if (b.fuse >= 0) { const f = 0.5 + 0.5 * Math.sin(time * 22 + i); tntCol.setRGB(1 + f * 1.6, 1 + f * 1.1, 1 + f * 0.3); } // a lit fuse glows
+    else if (b.strain > 0.05) { const s = Math.min(1, b.strain / TNT_STEEL); tntCol.setRGB(1 + s * 3, 1 + s * 0.7, 1 - s * 0.6); } // strained steel glows hot
     else tntCol.setScalar(TNT_KINDS[b.k].boom ? 1 : 0.86 + ((i * 37) % 10) * 0.02);
     m.setColorAt(i, tntCol);
   }
@@ -6121,7 +6127,7 @@ function tntDraw(list) { // list of { k, x, y, z, q, fuse }
 }
 
 // ---- Building ----
-function tntNew(k, cx, cy, cz) { return { k, cx, cy, cz, x: cx, y: cy, z: cz + 0.5, q: new THREE.Quaternion(), vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, loose: false, sleep: false, still: 0, touch: false, fuse: -1 }; }
+function tntNew(k, cx, cy, cz) { return { k, cx, cy, cz, x: cx, y: cy, z: cz + 0.5, q: new THREE.Quaternion(), vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, loose: false, sleep: false, still: 0, touch: false, fuse: -1, strain: 0 }; }
 function tntAdd(k, x, y, z) {
   const id = tntKey(x, y, z);
   if (tnt.cells.has(id) || tnt.list.length >= TNT_MAX || Math.abs(x) > TNT_HALF || Math.abs(y) > TNT_HALF || z < 0 || z >= TNT_TOP) return null;
@@ -6156,7 +6162,7 @@ const TNT_BUILDINGS = [
       add(z === 1 && (x === 0 || y === 0 || (y === -2 && Math.abs(x) === 1)) ? "glass" : "brick", x, y, z);
     }
     for (let r = 2; r >= 0; r--) for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) add("wood", x, y, 5 - r);
-    add("tnt", -1, 1, 0); add("tnt", 1, 1, 0); add("tnt", 0, 0, 0);
+    add("tnt", -1, 1, 0); add("tnt", 1, 1, 0); add("mega", 0, 0, 0);
   }],
   ["Tower", (add) => {
     for (let z = 0; z < 9; z++) for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) if (x || y) add(z % 3 === 2 ? "wood" : (z % 3 === 1 && (!x || !y)) ? "glass" : "brick", x, y, z);
@@ -6178,6 +6184,12 @@ const TNT_BUILDINGS = [
     for (let x = -7; x <= 7; x++) for (let y = -1; y <= 1; y++) add("wood", x, y, 4);
     for (let x = -7; x <= 7; x++) for (const y of [-1, 1]) add(x % 2 ? "glass" : "wood", x, y, 5);
     for (const px of [-6, -2, 2, 6]) add("tnt", px, 0, 0);
+  }],
+  ["Steel vault", (add) => { // a glass treasure inside steel, and too little TNT to crack it: add more!
+    for (let z = 0; z < 3; z++) for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) if (x || y || z === 2) add("steel", x, y, z);
+    add("glass", 0, 0, 0); add("glass", 0, 0, 1);
+    for (let z = 0; z < 2; z++) for (let k = -4; k <= 4; k++) { add("brick", k, 4, z); add("brick", -4, k, z); add("brick", 4, k, z); if (Math.abs(k) > 1) add("wood", k, -4, z); }
+    add("tnt", 0, -2, 0); add("tnt", -3, 3, 0); add("tnt", 3, 3, 0);
   }],
 ];
 function tntBuildingCode(n) {
@@ -6266,7 +6278,7 @@ function tntPointer(type, ev) {
 // ---- Boom ----
 function tntLight(b, fuse) {
   if (b.fuse >= 0 && b.fuse <= fuse) return;
-  if (!tnt.active) { tntSave(); tnt.active = true; tnt.blasted = 0; tnt.quiet = 0; } // remember the build for Rebuild
+  if (!tnt.active) { tntSave(); tnt.active = true; tnt.blasted = 0; tnt.quiet = 0; tnt.held = false; } // remember the build for Rebuild
   if (b.fuse < 0) beep(1400, 0.15, 0.03, "sawtooth");
   b.fuse = fuse; tnt.dirty = true;
 }
@@ -6294,15 +6306,29 @@ function tntExplode(b) {
   tntRemove(b); tnt.check = true;
   tntBlastFx(b.x, b.y, b.z, R); if (hostSync) Net.send({ t: "tntfx", a: [r2(b.x), r2(b.y), r2(b.z), r2(R)] });
   tnt.shake = Math.min(0.6, tnt.shake + R * 0.07);
-  for (const o of tnt.list.slice()) {
+  const steel = [...tnt.cells.values()].some(o => o.k === "steel"), hit = tnt.list.filter(o => !steel || !tntShielded(b, o)); // worked out before anything moves
+  for (const o of hit) {
     const dx = o.x - b.x, dy = o.y - b.y, dz = o.z - b.z, d = Math.hypot(dx, dy, dz) || 0.01, k = TNT_KINDS[o.k];
-    if (d > R * 1.3) continue;
+    if (d > R * 1.3 || o.dead) continue;
+    if (k.boom && d < 1.6) { tntLight(o, 0.03 + Math.random() * 0.04); continue; } // barrels side by side go off together, before they're thrown apart
+    if (o.k === "steel" && !o.loose) {
+      o.strain += P / 13 * (1 - d / (R * 1.3));
+      if (o.strain < TNT_STEEL) { tnt.held = true; if (tnt.thuds++ < 2) beep(900 + Math.random() * 300, 0.3, 0.04, "triangle"); continue; } // clang! it holds
+    }
     if (k.boom && d < R) tntLight(o, 0.1 + d * 0.07 + Math.random() * 0.08); // chain reaction!
     if (!o.loose && d > R * k.reach) continue;
     const s = P * Math.max(0.12, 1 - d / (R * 1.3)) / Math.sqrt(k.mass) * (0.8 + Math.random() * 0.4);
     const vx = dx / d * s, vy = dy / d * s, vz = dz / d * s * 0.7 + s * 0.45;
     if (o.loose) { o.vx += vx; o.vy += vy; o.vz += vz; o.sleep = false; o.still = 0; } else tntLoosen(o, vx, vy, vz);
   }
+}
+function tntShielded(b, o) { // is there standing steel between the blast and this block?
+  const dx = o.x - b.x, dy = o.y - b.y, dz = o.z - b.z, n = Math.ceil(Math.hypot(dx, dy, dz) * 4);
+  for (let i = 1; i < n; i++) {
+    const s = tnt.cells.get(tntKey(Math.round(b.x + dx * i / n), Math.round(b.y + dy * i / n), Math.floor(b.z + dz * i / n)));
+    if (s && s !== o && s.k === "steel") return true;
+  }
+  return false;
 }
 function tntFxMesh(geo, color, opacity, x, y, z) {
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.position.set(x, z, -y); scene.add(m); return m;
@@ -6426,6 +6452,7 @@ function updateTnt(dt) {
     b.fuse -= sdt; tnt.dirty = true;
     if (b.fuse <= 0) tntExplode(b);
   }
+  for (const b of tnt.list) if (b.strain > 0) { b.strain = b.strain < 0.05 ? 0 : b.strain * Math.exp(-0.9 * sdt); tnt.dirty = true; } // steel cools down
   const awake = tnt.list.some(b => b.loose && !b.sleep);
   if (awake) { for (let i = 0; i < 3; i++) tntStep(sdt / 3); tnt.dirty = true; }
   if (tnt.check) { // did anything lose its support?
@@ -6437,7 +6464,7 @@ function updateTnt(dt) {
   }
   if (tnt.active) { // all quiet again? say how big that was
     tnt.quiet = awake || tnt.list.some(b => b.fuse >= 0) ? 0 : tnt.quiet + dt;
-    if (tnt.quiet > 0.6) { tnt.active = false; toast(tnt.blasted ? `${tnt.blasted} block${tnt.blasted === 1 ? "" : "s"} blasted!` : "Boom!"); renderHud(); }
+    if (tnt.quiet > 0.6) { tnt.active = false; const broke = tnt.list.some(b => b.k === "steel" && b.loose); toast(tnt.held && !broke ? "The steel held! Try more TNT" : tnt.blasted ? `${tnt.blasted} block${tnt.blasted === 1 ? "" : "s"} blasted!` : "Boom!"); renderHud(); }
   }
   if (tnt.dirty) { tntDraw(tnt.list); tnt.dirty = false; tnt.unsent = true; }
   tntSend(dt);
@@ -6447,14 +6474,14 @@ function tntSend(dt) { // Play Together: the whole pile as whole numbers, ~8 tim
   tnt.sendT += dt; if (!(tnt.unsent && tnt.sendT > 0.12) && tnt.sendT < 2) return; // every 2 s anyway, so a friend who just joined sees it
   tnt.sendT = 0; tnt.unsent = false;
   const a = [], i2 = (v) => Math.round(v * 100);
-  for (const b of tnt.list) { const s = b.q.w < 0 ? -1 : 1; a.push(TNT_IDS.indexOf(b.k) + (b.fuse >= 0 ? 8 : 0), i2(b.x), i2(b.y), i2(b.z), i2(b.q.x * s), i2(b.q.y * s), i2(b.q.z * s)); }
+  for (const b of tnt.list) { const s = b.q.w < 0 ? -1 : 1; a.push(TNT_IDS.indexOf(b.k) + (b.fuse >= 0 ? 8 : 0) + (b.strain > 0.3 ? 16 : 0), i2(b.x), i2(b.y), i2(b.z), i2(b.q.x * s), i2(b.q.y * s), i2(b.q.z * s)); }
   Net.send({ t: "tnt", a });
 }
 function tntMirror(a) { // guest: draw what the host sent
   const list = [];
   for (let i = 0; i + 6 < a.length; i += 7) {
     const x = a[i + 4] / 100, y = a[i + 5] / 100, z = a[i + 6] / 100;
-    list.push({ k: TNT_IDS[a[i] & 7] || "wood", fuse: a[i] & 8 ? 1 : -1, x: a[i + 1] / 100, y: a[i + 2] / 100, z: a[i + 3] / 100, q: new THREE.Quaternion(x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z))).normalize() });
+    list.push({ k: TNT_IDS[a[i] & 7] || "wood", fuse: a[i] & 8 ? 1 : -1, strain: a[i] & 16 ? 1 : 0, x: a[i + 1] / 100, y: a[i + 2] / 100, z: a[i + 3] / 100, q: new THREE.Quaternion(x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z))).normalize() });
   }
   tntDraw(list);
 }
