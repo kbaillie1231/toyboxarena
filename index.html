@@ -258,7 +258,7 @@ let MAX_STROKES = 10; const SPIN_W = 1.6, MAX_SHOT = 12, PIECE_BUDGET = 120;
 let FRICTION = 1, BOUNCE = 1, WIND = [0, 0], SHOT_MULT = 1, TARGET_SPEED = 1, TARGET_SIZE = 1, ROBOT_SPEED = 1, ROBOT_COUNT = 1, LIVES = 3;
 let activeTwists = [];
 const TWISTS = [
-  { id: "moon", word: "Moon", name: "Moon gravity", desc: "Everything floats and flies further.", color: "#8a5cff", games: ["golf", "coins", "potato", "skee", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "marble"], apply: () => { G = 9.8 * 0.38; } },
+  { id: "moon", word: "Moon", name: "Moon gravity", desc: "Everything floats and flies further.", color: "#8a5cff", games: ["golf", "coins", "potato", "skee", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "marble", "tnt"], apply: () => { G = 9.8 * 0.38; } },
   { id: "ice", word: "Ice", name: "Ice rink", desc: "The ball barely slows down.", color: "#2fa8ff", games: ["golf", "coins", "potato", "bowl"], apply: () => { FRICTION = 0.3; } },
   { id: "bouncy", word: "Bouncy", name: "Super bouncy", desc: "Walls and bumpers bounce way harder.", color: "#ff4fa0", games: ["golf", "coins", "potato", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "bump"], apply: () => { BOUNCE = 1.35; } },
   { id: "giant", word: "Giant", name: "Giant ball", desc: "Your ball is twice as big.", color: "#ff8a3d", games: ["golf", "coins", "potato", "bowl", "marble"], apply: () => { BALL_R = 0.3; } },
@@ -290,11 +290,12 @@ const TWISTS = [
   { id: "giants", word: "Giants", name: "Land of giants", desc: "10 giant dominoes instead of 3.", color: "#0a78e0", games: ["dom"], apply: () => { DOM_GIANTS = 10; } },
   { id: "bigsnow", word: "Giant-Snowballs", name: "Giant snowballs", desc: "Huge snowballs that smash forts twice as fast.", color: "#7fc8f8", games: ["snow"], apply: () => { SNOW_BIG = 2; } },
   { id: "snowday", word: "Snow-Day", name: "Snow day", desc: "40 snow blocks to build with.", color: "#bfe6ff", games: ["snow"], apply: () => { SNOW_BLOCKS = 40; } },
+  { id: "bigboom", word: "Big-Boom", name: "Big booms", desc: "All TNT is way stronger.", color: "#d4281c", games: ["tnt"], apply: () => { TNT_BOOM = 1.6; } },
   { id: "box", word: "Big-Box", name: "Big box of dominoes", desc: "80 dominoes instead of 50.", color: "#ff6b5b", games: ["dom"], apply: () => { DOM_COUNT = 80; } },
   { id: "hop", word: "Super-Jump", name: "Super jump", desc: "Jumps go way higher and further.", color: "#3fbf55", games: ["race"], apply: () => { JUMP_MULT = 1.5; } },
 ];
 function resetRules() {
-  MARBLE_RACES = 3; MARBLE_NUDGES = 3;
+  MARBLE_RACES = 3; MARBLE_NUDGES = 3; TNT_BOOM = 1;
   BALL_R = 0.15; G = 9.8; FRICTION = 1; BOUNCE = 1; WIND = [0, 0]; SHOT_MULT = 1; MAX_STROKES = 10;
   BLAST_TIME = 30; FIRE_COOLDOWN = 0.22; TARGET_SPEED = 1; TARGET_SIZE = 1; ROBOT_SPEED = 1; ROBOT_COUNT = 1; LIVES = 3;
   AVATAR_SPEED = 1; FRICTION_AV = 1; BOT_COUNT = 3; SPLAT_TIME = 60; RACE_LIMIT = 90; GOALS_TO_WIN = 3; PITCH_BALL_R = 0.45; JUMP_MULT = 1;
@@ -839,6 +840,7 @@ const GAMES = {
   snow: { name: "Snowball Fort", needs: "", needLabel: "" },
   dom: { name: "Domino Topple", needs: "start", needLabel: "at least 8 flat floor tiles" },
   marble: { name: "Marble Run", needs: "goal", needLabel: "a hole joined to the tee by a track" },
+  tnt: { name: "TNT Sandbox", needs: "", needLabel: "" },
   skee: { name: "Skee Blast", needs: "start", needLabel: "some tiles at least 5 m from the tee" },
 };
 // Mini-golf, Coin Dash and Hot Potato Golf all putt balls with the same physics and controls.
@@ -847,7 +849,7 @@ function validity(g = game) {
   let starts = 0, goals = 0, targets = 0, nets = 0;
   for (const p of grid.values()) { if (p.type === "start") starts++; if (p.type === "goal") goals++; if (p.type === "target") targets++; if (p.type === "net") nets++; }
   if (g === "pitch") return { starts, goals, targets, nets, need: nets >= 2 ? 1 : 0, ok: nets >= 2, noTee: true };
-  if (g === "fish" || g === "dig" || g === "street" || g === "sand" || g === "snow") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
+  if (g === "fish" || g === "dig" || g === "street" || g === "sand" || g === "snow" || g === "tnt") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
   if (g === "skee") { const st = findStart(), ok = !!st && skeeRingCells(st).length >= 3; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
   if (g === "dom") { const ok = [...grid.values()].filter(p => DOM_OK.includes(p.type)).length >= 8; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
   if (g === "clash") { const ok = grid.size >= 12; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
@@ -876,6 +878,7 @@ function startPlay() {
   if (game === "clash") return startClash();
   if (game === "dom") return startDom();
   if (game === "snow") return startSnow();
+  if (game === "tnt") return startTnt();
   if (game === "marble") return startMarble();
   if (game === "street") return startStreet();
   if (game === "coins") return startCoins();
@@ -2608,6 +2611,7 @@ function keyAction() {
   else if (game === "bump") { beepInit(); bumpYouBoost(); }
   else if (game === "snow") { beepInit(); snowThrowKey(); }
   else if (game === "marble") { beepInit(); marbleYouNudge(); }
+  else if (game === "tnt" && tnt) { beepInit(); tntBoom(); }
 }
 addEventListener("keydown", (e) => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; // typing a name or an idea
@@ -3003,7 +3007,7 @@ function stopAvatarGames() {
   if (splat) { removeAvatar(splat.you); splat.bots.forEach(removeAvatar); splat.shots.forEach(s => scene.remove(s.mesh)); splat = null; }
   if (race) { removeAvatar(race.you); race = null; }
   if (pitch) { pitch.members.flat().forEach(removeAvatar); scene.remove(pitch.ball.mesh); pitch = null; }
-  stopDig(); stopStreet(); stopSand(); stopBump(); stopClash(); stopDom(); stopSnow();
+  stopDig(); stopStreet(); stopSand(); stopBump(); stopClash(); stopDom(); stopSnow(); stopTnt();
 }
 
 // Pointer handling for the character games (called from the canvas listeners first).
@@ -3179,6 +3183,7 @@ canvas.addEventListener("pointerdown", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("down", ev); return; }
+  if (mode === "play" && game === "tnt") { tntPointer("down", ev); return; }
   if (mode === "play" && game === "sand") { sandTap(ev); return; }
   if (mode === "play" && game === "dom") { domPointer("down", ev); return; }
   if (mode === "play" && game === "marble") { if (ev.pointerType !== "mouse" || ev.button === 0) { beepInit(); marbleYouNudge(); } return; }
@@ -3199,6 +3204,7 @@ canvas.addEventListener("pointermove", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("move", ev); return; }
+  if (mode === "play" && game === "tnt") { tntPointer("move", ev); return; }
   if (mode === "play" && game === "sand") return;
   if (mode === "play" && game === "dom") { domPointer("move", ev); return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("move", ev); return; }
@@ -3215,6 +3221,7 @@ canvas.addEventListener("pointerup", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("up", ev); return; }
+  if (mode === "play" && game === "tnt") { tntPointer("up", ev); return; }
   if (mode === "play" && game === "sand") return;
   if (mode === "play" && game === "dom") { domPointer("up", ev); return; }
   if (mode === "play" && isAvatarGame()) { avatarPointer("up", ev); return; }
@@ -3239,7 +3246,7 @@ function releaseAim() { // let go of a drag-back: putt, bowl or lob (a tiny drag
 // Switching windows or a right-click menu in the middle of a drag: drop the aim instead of leaving it stuck to the cursor.
 addEventListener("blur", () => { if (aiming) { aiming = null; down = null; controls.enabled = true; aimGroup.visible = false; } });
 canvas.addEventListener("contextmenu", (ev) => { if (mode === "play") ev.preventDefault(); });
-canvas.addEventListener("pointercancel", (ev) => { if (Net.mirror) { guestPointer("up", ev); return; } if (isAvatarGame()) avatarPointer("up", ev); if (mode === "play" && game === "dom") domPointer("up", ev); aiming = null; down = null; if (!(mode === "play" && (isAvatarGame() || game === "sand" || game === "dom"))) controls.enabled = true; aimGroup.visible = false; });
+canvas.addEventListener("pointercancel", (ev) => { if (Net.mirror) { guestPointer("up", ev); return; } if (mode === "play" && game === "tnt") tntPointer("cancel", ev); if (isAvatarGame()) avatarPointer("up", ev); if (mode === "play" && game === "dom") domPointer("up", ev); aiming = null; down = null; if (!(mode === "play" && (isAvatarGame() || game === "sand" || game === "dom"))) controls.enabled = true; aimGroup.visible = false; });
 
 const controls = new THREE.OrbitControls(camera, canvas);
 controls.target.set(0, 0, 0);
@@ -3284,6 +3291,7 @@ function setMode(m) {
   controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee" || game === "sand" || game === "dom" || game === "marble")); // these games steer the camera themselves
   showBeach((game === "fish" || game === "dig" || game === "sand") && m !== "build");
   showSnow(game === "snow" && m !== "build");
+  showTnt(game === "tnt" && m !== "build");
   kerbsDirty = true;
   const off = camera.position.clone().sub(controls.target);
   const shooter = game === "blast" || game === "rush";
@@ -3309,6 +3317,8 @@ function setMode(m) {
     controls.target.set(0, 0, 6); camera.position.set(0, 9, 17);
   } else if ((m === "preview" || m === "play") && game === "sand") { // look over the castle out to sea
     sandCam();
+  } else if (m === "preview" && game === "tnt") { // your last build, ready to blow
+    tntPreview();
   } else if (m === "preview" && game === "snow") { // the snowy field
     snowCam(1, true);
   } else if (m === "preview" && game === "street") { // a town to hop across
@@ -3350,6 +3360,22 @@ function renderHud() {
     top.innerHTML = chips(p => p.score);
     const cur = players[turn], secs = dig ? Math.max(0, Math.ceil(dig.timeLeft)) : 0;
     bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="width:min(420px,88vw);padding:10px 12px;display:grid;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px"><span>📡 Metal detector</span><span id="detPct">0%</span></div><div style="height:22px;border-radius:11px;background:#e6edf3;overflow:hidden"><div id="detBar" style="height:100%;width:0%;background:var(--go);border-radius:11px"></div></div></div><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums">${cur ? `${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · ${cur.score} pts · ${cur.finds.length} found` : ""}</div>${hint(ctl("Left thumb: walk · tap the right side: dig", "WASD or arrow keys: walk · Space: dig"))}</div>`;
+    return;
+  }
+  if (mode === "play" && game === "tnt") {
+    top.innerHTML = "";
+    if (!tnt) { bottom.innerHTML = ""; return; }
+    const big = "min-width:52px;min-height:48px;padding:5px 8px;display:grid;justify-items:center;line-height:1.15;font-size:12px";
+    const toolBtn = (id, icon, name) => `<button class="btn" data-tnt="${id}" aria-pressed="${tnt.tool === id}" style="${big};${tnt.tool === id ? "background:var(--ink);color:#fff" : ""}"><span style="font-size:20px" aria-hidden="true">${icon}</span>${name}</button>`;
+    const tools = TNT_IDS.map(k => toolBtn(k, TNT_KINDS[k].icon, TNT_KINDS[k].name)).join("") + toolBtn("fire", "🔥", "Light one") + toolBtn("erase", "🧽", "Erase");
+    const row = "display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto";
+    bottom.innerHTML = `<div class="bar" style="flex-direction:column;gap:8px"><div style="${row}">
+      <button class="btn primary" data-tnt="boom" style="font-size:20px;padding:8px 22px">BOOM!</button>
+      <button class="btn" data-tnt="again">🔁 Rebuild</button>
+      <button class="btn" data-tnt="slow" aria-pressed="${tnt.slow}" style="${tnt.slow ? "background:var(--ink);color:#fff" : ""}">🐌 Slow-mo</button>
+      <button class="btn" data-tnt="new">🏠 New building</button>
+      <button class="btn" data-tnt="clear">🗑️ Clear</button></div>
+      <div style="${row}">${tools}</div></div>`;
     return;
   }
   if (mode === "play" && game === "snow") {
@@ -3551,7 +3577,7 @@ function sheet(html, wire) {
   wire(host, close);
 }
 
-const GAME_ICON = { golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲", snow: "❄️", marble: "🔮" };
+const GAME_ICON = { tnt: "🧨", golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲", snow: "❄️", marble: "🔮" };
 const GAME_HOWTO = {
   golf: "Drag back from your ball to putt. Fewest strokes wins.",
   blast: "Tap targets as they pop up. Most points in 30 seconds wins.",
@@ -3567,6 +3593,7 @@ const GAME_HOWTO = {
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
   clash: "The floor turns into colored tiles. When a color is called, run onto it before the countdown ends. Every other tile drops into the abyss! Most rounds survived wins.",
   dom: "Drag to draw lines of dominoes all over the arena, then press Topple! Use 🧨 for exploding dominoes that blow over everything nearby, and 🦣 for giant ones that reach twice as far. Most dominoes knocked down wins. If every one falls, +10!",
+  tnt: "Stack up wood, bricks and glass, hide TNT inside, then press BOOM! No timer and no score. Rebuild puts it all back so you can blow it up again.",
   marble: "Your marble races 3 robot marbles down a twisty track, over drops and boosters, to the hole. Tap to give it a nudge, but you only get 3 per race! 3 races: 1st place scores 5 points.",
   snow: "Build a fort out of snow blocks, then have a snowball fight with the robots. Tall walls hide you, but snowballs chip them away! Most robots splatted wins.",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
@@ -3988,6 +4015,7 @@ Object.defineProperty(Net, "online", { get() { return this.connected && !!this.r
 
 function deviceOf(i) { return i % 2 === 0 ? "host" : "guest"; }
 function turnDevice() {
+  if (game === "tnt" && mode === "play") return "both"; // the sandbox: build together
   if (!Net.online || mode !== "play") return "host";
   if (game === "pitch") return "both";
   const p = players[turn]; return p ? deviceOf(p.i) : "host";
@@ -4146,6 +4174,7 @@ function onSnap(s) {
   time = s.tm; board.visible = !!s.bv;
   showBeach((s.g === "fish" || s.g === "dig" || s.g === "sand") && s.m !== "build");
   showSnow(s.g === "snow" && s.m !== "build");
+  showTnt(s.g === "tnt" && s.m !== "build");
   const lm = beach && beach.userData.leafMat, seeThrough = s.g === "dig" && s.m === "play";
   if (beach) sandPalm(s.g === "sand" && s.m === "play"); // match the host's see-through palms
   const clashing = s.g === "clash" && s.m === "play"; // Color Clash draws its own floor
@@ -4215,6 +4244,8 @@ function onNetMsg(m) {
     else if (m.t === "arena") { loadList(decode(m.code)); rebuildKerbs(); }
     else if (m.t === "ui") onUI(m);
     else if (m.t === "toast") toast(m.msg);
+    else if (m.t === "tnt") tntMirror(m.a);
+    else if (m.t === "tntfx") tntBlastFx(...m.a);
     else if (m.t === "burst") burst(...m.a);
   }
 }
@@ -6013,6 +6044,452 @@ function hillClimbable(list) {
 }
 
 // ===========================================================================
+// TNT SANDBOX (Kirin's idea): no timer, no score. Stack wood, brick and glass, hide TNT inside, light it and watch.
+// Standing blocks live on a 1 m grid (`tnt.cells`). A blast, a hard hit or losing its support turns a block "loose":
+// then it flies, tumbles and piles up as rubble. Rebuild puts everything back so you can blow it up again.
+// Blocks are drawn with one InstancedMesh per kind, so hundreds of them stay fast on an iPad. They are NOT netTracked:
+// the host sends its own compact "tnt" message (see tntSend) and the guest draws that list.
+// ===========================================================================
+let TNT_BOOM = 1, tnt = null, tntWorld = null;
+const TNT_MAX = 350, TNT_HALF = 7, TNT_TOP = 10, TNT_OVERHANG = 3, TNT_R = 0.47;
+const TNT_KINDS = { // tough = how hard a hit (m/s) it takes to knock it loose, reach = how much of a blast's radius breaks it
+  wood: { name: "Wood", icon: "🪵", tough: 3.5, mass: 1, reach: 0.95 },
+  brick: { name: "Brick", icon: "🧱", tough: 6.5, mass: 1.8, reach: 0.7 },
+  glass: { name: "Glass", icon: "🪟", tough: 1.5, mass: 0.7, reach: 1.15 },
+  tnt: { name: "TNT", icon: "🧨", tough: 3.5, mass: 1, reach: 0.8, boom: 3.1, power: 13 },
+  mega: { name: "Mega TNT", icon: "💣", tough: 3.5, mass: 1.5, reach: 0.8, boom: 5.2, power: 20 },
+};
+const TNT_IDS = Object.keys(TNT_KINDS), TNT_TOOLS = [...TNT_IDS, "fire", "erase"];
+const tntFx = []; // fireballs, smoke and scorch marks (both devices)
+const tntKey = (x, y, z) => x + "," + y + "," + z;
+
+function tntTexture(draw) {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  draw(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function buildTntWorld() { // a dusty test field with a build pad, plus the block meshes
+  if (tntWorld) return tntWorld;
+  const g = new THREE.Group(), flat = (w, h, color, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; g.add(m); return m; };
+  flat(160, 160, "#9a6a3c", -0.02);
+  const n = TNT_HALF * 2 + 1; flat(n, n, "#ad7d4b", 0);
+  const gridLines = new THREE.GridHelper(n, n, "#8a5c33", "#8a5c33"); gridLines.position.y = 0.012; g.add(gridLines);
+  const rock = new THREE.MeshStandardMaterial({ color: "#7c4a2a", roughness: 1, flatShading: true });
+  for (let k = 0; k < 22; k++) { // big rocks around the edge
+    const a = k / 22 * Math.PI * 2, r = 25 + (k * 7 % 5) * 1.5, s = 1.6 + (k * 5 % 4) * 0.7;
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s), rock); m.position.set(Math.cos(a) * r, s * 0.3, Math.sin(a) * r); m.rotation.set(k, k * 2, 0); g.add(m);
+  }
+  const paint = {
+    wood: tntTexture(c => { c.fillStyle = "#a8692f"; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? "#b87638" : "#9c5f29"; c.fillRect(0, i * 32 + 2, 128, 28); c.fillStyle = "#5f3715"; c.fillRect(0, i * 32, 128, 2); c.fillRect(i % 2 ? 40 : 88, i * 32, 2, 32); } }),
+    brick: tntTexture(c => { c.fillStyle = "#b9a794"; c.fillRect(0, 0, 128, 128); for (let r = 0; r < 4; r++) for (let i = -1; i < 3; i++) { c.fillStyle = (r + i) % 2 ? "#a63d26" : "#b94a30"; c.fillRect(i * 64 + (r % 2 ? 32 : 0) + 2, r * 32 + 2, 60, 28); } }),
+    glass: tntTexture(c => { c.fillStyle = "#4fb3e6"; c.fillRect(0, 0, 128, 128); c.strokeStyle = "#ffffff"; c.lineWidth = 10; c.strokeRect(5, 5, 118, 118); c.lineWidth = 8; c.beginPath(); c.moveTo(30, 70); c.lineTo(70, 30); c.moveTo(50, 85); c.lineTo(85, 50); c.stroke(); }),
+  };
+  const barrel = (body, band, star) => tntTexture(c => { // a barrel with a band and "boom" stars around it
+    c.fillStyle = body; c.fillRect(0, 0, 128, 128); c.fillStyle = band; c.fillRect(0, 34, 128, 60); c.fillStyle = "#1d1d1d"; c.fillRect(0, 10, 128, 5); c.fillRect(0, 113, 128, 5);
+    for (const cx of [32, 96]) { c.fillStyle = star; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 11 : 26; c.lineTo(cx + Math.cos(a) * r, 64 + Math.sin(a) * r); } c.fill(); }
+  });
+  paint.tnt = barrel("#d4281c", "#ffd23f", "#d4281c"); paint.mega = barrel("#2b2438", "#8a3dff", "#ffd23f");
+  const box = new THREE.BoxGeometry(0.97, 0.97, 0.97), can = new THREE.CylinderGeometry(0.46, 0.46, 0.96, 18);
+  const meshes = {};
+  for (const k of TNT_IDS) {
+    const mat = new THREE.MeshStandardMaterial({ map: paint[k], roughness: k === "glass" ? 0.15 : 0.75, transparent: k === "glass", opacity: k === "glass" ? 0.6 : 1 });
+    const top = new THREE.MeshStandardMaterial({ color: k === "mega" ? "#3b3050" : "#8f1a12", roughness: 0.7 });
+    const boom = !!TNT_KINDS[k].boom, m = new THREE.InstancedMesh(boom ? can : box, boom ? [mat, top, top] : mat, TNT_MAX);
+    m.castShadow = k !== "glass"; m.receiveShadow = true; m.frustumCulled = false; m.count = 0;
+    for (let i = 0; i < TNT_MAX; i++) m.setColorAt(i, tntCol.set("#ffffff")); // makes the per-block color buffer
+    g.add(m); meshes[k] = m;
+  }
+  g.userData.meshes = meshes;
+  const ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)), new THREE.LineBasicMaterial({ color: "#ffffff" }));
+  ghost.visible = false; g.add(ghost); g.userData.ghost = ghost; // shows where a click will build (mouse only)
+  g.visible = false; scene.add(g); tntWorld = g;
+  return g;
+}
+const tntCol = new THREE.Color(), tntMat4 = new THREE.Matrix4(), tntPos = new THREE.Vector3(), tntOne = new THREE.Vector3(1, 1, 1), tntQ = new THREE.Quaternion(), tntV = new THREE.Vector3(), tntUp = new THREE.Vector3(0, 1, 0);
+function showTnt(on) { if (on || tntWorld) buildTntWorld().visible = on; if (!on) tntClearFx(); }
+function tntDraw(list) { // list of { k, x, y, z, q, fuse }
+  const meshes = buildTntWorld().userData.meshes, n = {};
+  for (const k of TNT_IDS) n[k] = 0;
+  for (const b of list) {
+    const m = meshes[b.k], i = n[b.k]; if (i >= TNT_MAX) continue;
+    n[b.k]++;
+    m.setMatrixAt(i, tntMat4.compose(tntPos.set(b.x, b.z, -b.y), b.q, tntOne));
+    if (b.fuse >= 0) { const f = 0.5 + 0.5 * Math.sin(time * 22 + i); tntCol.setRGB(1 + f * 1.6, 1 + f * 1.1, 1 + f * 0.3); } // a lit fuse glows
+    else tntCol.setScalar(TNT_KINDS[b.k].boom ? 1 : 0.86 + ((i * 37) % 10) * 0.02);
+    m.setColorAt(i, tntCol);
+  }
+  for (const k of TNT_IDS) { meshes[k].count = n[k]; meshes[k].instanceMatrix.needsUpdate = true; meshes[k].instanceColor.needsUpdate = true; }
+}
+
+// ---- Building ----
+function tntNew(k, cx, cy, cz) { return { k, cx, cy, cz, x: cx, y: cy, z: cz + 0.5, q: new THREE.Quaternion(), vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, loose: false, sleep: false, still: 0, touch: false, fuse: -1 }; }
+function tntAdd(k, x, y, z) {
+  const id = tntKey(x, y, z);
+  if (tnt.cells.has(id) || tnt.list.length >= TNT_MAX || Math.abs(x) > TNT_HALF || Math.abs(y) > TNT_HALF || z < 0 || z >= TNT_TOP) return null;
+  const b = tntNew(k, x, y, z); tnt.cells.set(id, b); tnt.list.push(b); tnt.dirty = true; return b;
+}
+function tntRemove(b) {
+  b.dead = true; tnt.dirty = true;
+  if (!b.loose) tnt.cells.delete(tntKey(b.cx, b.cy, b.cz));
+  const i = tnt.list.indexOf(b); if (i >= 0) tnt.list.splice(i, 1);
+}
+const tntClean = () => !tnt.list.some(b => b.loose || b.fuse >= 0); // nothing blown up yet
+const tntCode = () => tnt.list.filter(b => !b.loose).map(b => [TNT_IDS.indexOf(b.k), b.cx, b.cy, b.cz].join(",")).join(";");
+function tntDecode(code) { // "kind,x,y,z;…" -> blocks, skipping anything broken
+  return String(code || "").split(";").map(s => s.split(",").map(Number)).filter(a => a.length === 4 && a.every(Number.isInteger) && TNT_IDS[a[0]]).slice(0, TNT_MAX);
+}
+function tntLoad(code) {
+  tnt.cells.clear(); tnt.list = []; tnt.blasted = 0; tnt.active = false; tntClearFx();
+  for (const [k, x, y, z] of tntDecode(code)) tntAdd(TNT_IDS[k], x, y, z);
+  tnt.dirty = true;
+}
+function tntSave() { // keep the build (only while it's in one piece), for Rebuild and for next time
+  if (!tntClean()) return;
+  tnt.saved = tntCode();
+  try { localStorage.setItem("tba-tnt", tnt.saved); } catch (e) {}
+}
+// Ready-made buildings, each already packed with TNT
+const TNT_BUILDINGS = [
+  ["House", (add) => {
+    for (let z = 0; z < 3; z++) for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) {
+      if (Math.abs(x) < 2 && Math.abs(y) < 2) continue;
+      if (x === 0 && y === -2 && z < 2) continue; // the door
+      add(z === 1 && (x === 0 || y === 0 || (y === -2 && Math.abs(x) === 1)) ? "glass" : "brick", x, y, z);
+    }
+    for (let r = 2; r >= 0; r--) for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) add("wood", x, y, 5 - r);
+    add("tnt", -1, 1, 0); add("tnt", 1, 1, 0); add("tnt", 0, 0, 0);
+  }],
+  ["Tower", (add) => {
+    for (let z = 0; z < 9; z++) for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) if (x || y) add(z % 3 === 2 ? "wood" : (z % 3 === 1 && (!x || !y)) ? "glass" : "brick", x, y, z);
+    for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add("wood", x, y, 9);
+    add("mega", 0, 0, 0); add("tnt", 0, 0, 1);
+  }],
+  ["Castle", (add) => {
+    for (const [x, y] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) for (let z = 0; z < 5; z++) add(z === 4 ? "wood" : "brick", x, y, z);
+    for (let k = -3; k <= 3; k++) for (let z = 0; z < 3; z++) {
+      if (z === 2 && k % 2 === 0) continue; // notches along the top
+      if (!(Math.abs(k) < 1 && z < 2)) add("brick", k, -4, z);
+      add("brick", k, 4, z); add("brick", -4, k, z); add("brick", 4, k, z);
+    }
+    for (let z = 0; z < 5; z++) for (let x = -1; x <= 1; x++) for (let y = 0; y <= 2; y++) if (x || y !== 1) add(z === 2 ? "glass" : "wood", x, y, z);
+    add("mega", 0, 1, 0); for (const [x, y] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) add("tnt", x, y, 0);
+  }],
+  ["Bridge", (add) => {
+    for (const px of [-6, -2, 2, 6]) for (let z = 0; z < 4; z++) for (const y of [-1, 1]) add("brick", px, y, z);
+    for (let x = -7; x <= 7; x++) for (let y = -1; y <= 1; y++) add("wood", x, y, 4);
+    for (let x = -7; x <= 7; x++) for (const y of [-1, 1]) add(x % 2 ? "glass" : "wood", x, y, 5);
+    for (const px of [-6, -2, 2, 6]) add("tnt", px, 0, 0);
+  }],
+];
+function tntBuildingCode(n) {
+  const out = []; TNT_BUILDINGS[n][1]((k, x, y, z) => out.push([TNT_IDS.indexOf(k), x, y, z].join(","))); return out.join(";");
+}
+function tntStored() { let s = ""; try { s = localStorage.getItem("tba-tnt") || ""; } catch (e) {} return tntDecode(s).length ? s : tntBuildingCode(0); }
+
+// How far sideways each standing block is from something holding it up. Further than TNT_OVERHANG, or not joined to
+// the ground at all = it falls. Returns the set of blocks that are held up.
+function tntHeld() {
+  const cost = new Map(), layers = [[...tnt.cells.values()].filter(b => b.cz === 0)];
+  for (const b of layers[0]) cost.set(b, 0);
+  for (let c = 0; c <= TNT_OVERHANG; c++) {
+    const q = layers[c] || [], next = layers[c + 1] = layers[c + 1] || [];
+    for (let i = 0; i < q.length; i++) {
+      const b = q[i]; if (cost.get(b) !== c) continue;
+      const up = tnt.cells.get(tntKey(b.cx, b.cy, b.cz + 1)); // resting on top costs nothing
+      if (up && !(cost.get(up) <= c)) { cost.set(up, c); q.push(up); }
+      if (c < TNT_OVERHANG) for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1]]) {
+        const o = tnt.cells.get(tntKey(b.cx + dx, b.cy + dy, b.cz + dz));
+        if (o && !(cost.get(o) <= c + 1)) { cost.set(o, c + 1); next.push(o); }
+      }
+    }
+  }
+  return cost;
+}
+function tntPick(ev) { // what's under the finger: { b } and the empty cell next to the side that was touched
+  rayFromEvent(ev);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  let loose = null, ld = 1e9;
+  for (const b of tnt.list) if (b.loose) { // rubble: nearest ball-shaped hit
+    const t = (b.x - o.x) * d.x + (b.z - o.y) * d.y + (-b.y - o.z) * d.z;
+    if (t > 0 && t < ld && Math.hypot(o.x + d.x * t - b.x, o.y + d.y * t - b.z, o.z + d.z * t + b.y) < 0.55) { ld = t; loose = b; }
+  }
+  for (let t = 0; t < 90; t += 0.04) {
+    if (loose && t > ld) return { b: loose };
+    const x = o.x + d.x * t, z = o.y + d.y * t, y = -(o.z + d.z * t);
+    if (z > TNT_TOP) continue;
+    if (z <= 0) { const cx = Math.round(x), cy = Math.round(y); return { b: null, at: Math.abs(cx) <= TNT_HALF && Math.abs(cy) <= TNT_HALF ? [cx, cy, 0] : null }; }
+    const cx = Math.round(x), cy = Math.round(y), cz = Math.floor(z), b = tnt.cells.get(tntKey(cx, cy, cz));
+    if (!b) continue;
+    const fx = x - cx, fy = y - cy, fz = z - cz - 0.5, ax = Math.abs(fx), ay = Math.abs(fy), az = Math.abs(fz);
+    return { b, at: az >= ax && az >= ay ? [cx, cy, cz + Math.sign(fz)] : ax >= ay ? [cx + Math.sign(fx), cy, cz] : [cx, cy + Math.sign(fy), cz] };
+  }
+  return { b: null, at: null };
+}
+function tntTap(ev) {
+  if (!tnt) return;
+  beepInit(); tnt.sure = "";
+  const hit = tntPick(ev), clean = tntClean(), tool = tnt.tool;
+  if (tool === "fire") {
+    if (hit.b && TNT_KINDS[hit.b.k].boom) tntLight(hit.b, 1); else toast("Tap some TNT to light it");
+    return;
+  }
+  if (tool === "erase") { if (hit.b) { tntRemove(hit.b); beep(220, 0.06, 0.05, "triangle"); tnt.check = !clean; } }
+  else if (hit.at) {
+    const [x, y, z] = hit.at;
+    if (z >= TNT_TOP) { toast("That's as tall as it gets"); return; }
+    if (tnt.list.length >= TNT_MAX) { toast("Out of blocks! Erase some first"); return; }
+    const b = tntAdd(tool, x, y, z); if (!b) return;
+    if (!tntHeld().has(b)) { tntRemove(b); toast("It needs something under it"); return; }
+    beep(260 + z * 45, 0.06, 0.05, "triangle");
+  }
+  tnt.mine = true;
+  if (clean) tntSave();
+  renderHud();
+}
+const tntDown = new Map(); // fingers on the screen: a quick tap builds, a drag or pinch moves the camera
+function tntPointer(type, ev) {
+  if (!tnt) return;
+  const id = ev.pointerId, ghost = tntWorld.userData.ghost;
+  if (type === "down") {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    tntDown.set(id, { x: ev.clientX, y: ev.clientY, t: performance.now(), remote: !!ev.remote, no: false });
+    const mine = [...tntDown.values()].filter(p => p.remote === !!ev.remote); if (mine.length > 1) mine.forEach(p => p.no = true);
+    ghost.visible = false;
+  } else if (type === "move") {
+    if (ev.pointerType !== "mouse" || ev.buttons || tnt.tool === "fire" || tnt.tool === "erase") { ghost.visible = false; return; }
+    const at = tntPick(ev).at; ghost.visible = !!at && at[2] < TNT_TOP; if (at) ghost.position.set(at[0], at[2] + 0.5, -at[1]);
+  } else {
+    const p = tntDown.get(id); tntDown.delete(id);
+    if (type === "up" && p && !p.no && Math.hypot(ev.clientX - p.x, ev.clientY - p.y) < 10 && performance.now() - p.t < 500) tntTap(ev);
+  }
+}
+
+// ---- Boom ----
+function tntLight(b, fuse) {
+  if (b.fuse >= 0 && b.fuse <= fuse) return;
+  if (!tnt.active) { tntSave(); tnt.active = true; tnt.blasted = 0; tnt.quiet = 0; } // remember the build for Rebuild
+  if (b.fuse < 0) beep(1400, 0.15, 0.03, "sawtooth");
+  b.fuse = fuse; tnt.dirty = true;
+}
+function tntBoom() { // light everything, one after another
+  const all = tnt.list.filter(b => TNT_KINDS[b.k].boom && b.fuse < 0);
+  if (!all.length) { if (!tnt.list.some(b => b.fuse >= 0)) toast("Put some TNT in it first!"); return; }
+  all.forEach((b, i) => tntLight(b, 0.9 + Math.min(1.6, i * 0.12)));
+  renderHud();
+}
+function tntLoosen(b, vx, vy, vz) { // a standing block comes free (glass just shatters)
+  if (b.loose || b.dead) return;
+  if (!TNT_KINDS[b.k].boom) tnt.blasted++;
+  if (b.k === "glass") { tntShatter(b); return; }
+  tnt.cells.delete(tntKey(b.cx, b.cy, b.cz)); b.loose = true; b.sleep = false; b.still = 0;
+  b.vx = vx; b.vy = vy; b.vz = vz;
+  const s = Math.min(9, 1 + Math.hypot(vx, vy, vz) * 0.7), r = () => (Math.random() - 0.5) * s;
+  b.wx = r(); b.wy = r(); b.wz = r(); tnt.check = true;
+}
+function tntShatter(b) {
+  tntRemove(b); tnt.check = true;
+  if (tnt.bursts++ < 4) { burst(b.x, b.y, b.z, "#8fd8ff"); beep(1700 + Math.random() * 900, 0.12, 0.03, "triangle"); }
+}
+function tntExplode(b) {
+  const K = TNT_KINDS[b.k], R = K.boom * (0.6 + 0.4 * TNT_BOOM), P = K.power * TNT_BOOM;
+  tntRemove(b); tnt.check = true;
+  tntBlastFx(b.x, b.y, b.z, R); if (hostSync) Net.send({ t: "tntfx", a: [r2(b.x), r2(b.y), r2(b.z), r2(R)] });
+  tnt.shake = Math.min(0.6, tnt.shake + R * 0.07);
+  for (const o of tnt.list.slice()) {
+    const dx = o.x - b.x, dy = o.y - b.y, dz = o.z - b.z, d = Math.hypot(dx, dy, dz) || 0.01, k = TNT_KINDS[o.k];
+    if (d > R * 1.3) continue;
+    if (k.boom && d < R) tntLight(o, 0.1 + d * 0.07 + Math.random() * 0.08); // chain reaction!
+    if (!o.loose && d > R * k.reach) continue;
+    const s = P * Math.max(0.12, 1 - d / (R * 1.3)) / Math.sqrt(k.mass) * (0.8 + Math.random() * 0.4);
+    const vx = dx / d * s, vy = dy / d * s, vz = dz / d * s * 0.7 + s * 0.45;
+    if (o.loose) { o.vx += vx; o.vy += vy; o.vz += vz; o.sleep = false; o.still = 0; } else tntLoosen(o, vx, vy, vz);
+  }
+}
+function tntFxMesh(geo, color, opacity, x, y, z) {
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.position.set(x, z, -y); scene.add(m); return m;
+}
+const tntBallGeo = new THREE.SphereGeometry(1, 16, 12), tntRingGeo = new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), tntDiscGeo = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
+function tntBlastFx(x, y, z, R) { // fireball, shock ring, smoke and a burn mark
+  boomSound();
+  const add = (o) => tntFx.push(Object.assign({ t: 0 }, o));
+  add({ m: tntFxMesh(tntBallGeo, "#e8400a", 0.9, x, y, z), life: 0.45, from: R * 0.15, to: R * 0.62, o: 0.9 });
+  add({ m: tntFxMesh(tntBallGeo, "#ffc21a", 0.95, x, y, z), life: 0.3, from: R * 0.1, to: R * 0.42, o: 0.95 });
+  add({ m: tntFxMesh(tntRingGeo, "#ffe2a8", 0.7, x, y, 0.08), life: 0.5, from: R * 0.3, to: R * 1.6, o: 0.6 });
+  if (tntFx.length < 110) for (let k = 0; k < 6; k++) {
+    const a = k / 6 * Math.PI * 2 + Math.random(), r = R * 0.3;
+    add({ m: tntFxMesh(tntBallGeo, k % 2 ? "#3a3431" : "#57504b", 0.55, x + Math.cos(a) * r, y + Math.sin(a) * r, z + Math.random()), life: 1.3 + Math.random() * 0.8, from: R * 0.16, to: R * 0.38, o: 0.55, rise: 1 + Math.random() * 1.4 });
+  }
+  if (z < 1.6) { const s = tntFxMesh(tntDiscGeo, "#1c120b", 0.45, x, y, 0.02 + (tntFx.length % 9) * 0.001); s.scale.setScalar(R * 0.5); add({ m: s, life: 25, o: 0.45 }); }
+}
+function tntStepFx(dt) {
+  for (let i = tntFx.length - 1; i >= 0; i--) {
+    const f = tntFx[i]; f.t += dt;
+    const k = f.t / f.life;
+    if (k >= 1) { scene.remove(f.m); f.m.material.dispose(); tntFx.splice(i, 1); continue; }
+    if (f.to) f.m.scale.setScalar(f.from + (f.to - f.from) * (1 - (1 - k) * (1 - k)));
+    if (f.rise) f.m.position.y += f.rise * dt;
+    f.m.material.opacity = f.o * (f.to ? 1 - k : Math.min(1, (1 - k) * 4));
+  }
+}
+function tntClearFx() { for (const f of tntFx) { scene.remove(f.m); f.m.material.dispose(); } tntFx.length = 0; }
+
+// ---- Rubble physics: loose blocks act as balls that tumble, hit the building and each other, then lie down flat ----
+function tntStep(h) {
+  const hash = new Map(), hk = (x, y, z) => (x + 64) * 16384 + (y + 64) * 128 + z;
+  const moving = [];
+  for (const b of tnt.list) {
+    if (!b.loose) continue;
+    if (!b.sleep) {
+      b.touch = false; b.vz -= G * h; b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h;
+      if (b.z < TNT_R) {
+        b.z = TNT_R; b.touch = true;
+        if (b.vz < -5 && tnt.thuds++ < 2) beep(70 + Math.random() * 40, 0.09, 0.05, "triangle");
+        b.vz = b.vz < -1.5 ? b.vz * -0.28 : 0;
+      }
+      moving.push(b);
+    }
+    const id = hk(Math.round(b.x), Math.round(b.y), Math.max(0, Math.floor(b.z))), l = hash.get(id); if (l) l.push(b); else hash.set(id, [b]);
+  }
+  for (const b of moving) {
+    if (b.dead) continue;
+    const cx = Math.round(b.x), cy = Math.round(b.y), cz = Math.max(0, Math.floor(b.z));
+    for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iy = cy - 1; iy <= cy + 1; iy++) for (let iz = Math.max(0, cz - 1); iz <= cz + 1; iz++) {
+      const s = tnt.cells.size ? tnt.cells.get(tntKey(ix, iy, iz)) : null;
+      if (s) { // against the building
+        const px = Math.max(ix - 0.5, Math.min(ix + 0.5, b.x)), py = Math.max(iy - 0.5, Math.min(iy + 0.5, b.y)), pz = Math.max(iz, Math.min(iz + 1, b.z));
+        let nx = b.x - px, ny = b.y - py, nz = b.z - pz, d = Math.hypot(nx, ny, nz);
+        if (d < TNT_R) {
+          if (d < 1e-4) { nx = 0; ny = 0; nz = 1; d = 1; b.z = iz + 1 + TNT_R; } else { nx /= d; ny /= d; nz /= d; b.x += nx * (TNT_R - d); b.y += ny * (TNT_R - d); b.z += nz * (TNT_R - d); }
+          const vn = b.vx * nx + b.vy * ny + b.vz * nz;
+          if (vn < 0) {
+            const ms = TNT_KINDS[s.k].mass, mb = TNT_KINDS[b.k].mass;
+            if (-vn > TNT_KINDS[s.k].tough / Math.sqrt(mb)) { // smash! it knocks this one loose too
+              const j = -vn * mb / (mb + ms);
+              tntLoosen(s, -nx * j, -ny * j, -nz * j);
+              b.vx += nx * j * 0.8; b.vy += ny * j * 0.8; b.vz += nz * j * 0.8;
+            } else { b.vx -= 1.2 * vn * nx; b.vy -= 1.2 * vn * ny; b.vz -= 1.2 * vn * nz; }
+          }
+          b.touch = true;
+        }
+      }
+      const l = hash.get(hk(ix, iy, iz));
+      if (l) for (const o of l) { // against other rubble
+        if (o === b || o.dead || (!o.sleep && tntOrder(o, b))) continue;
+        const nx0 = b.x - o.x, ny0 = b.y - o.y, nz0 = b.z - o.z, d = Math.hypot(nx0, ny0, nz0);
+        if (d >= TNT_R * 2 || d < 1e-4) continue;
+        const nx = nx0 / d, ny = ny0 / d, nz = nz0 / d, vn = (b.vx - o.vx) * nx + (b.vy - o.vy) * ny + (b.vz - o.vz) * nz;
+        if (o.sleep && vn < -2) { o.sleep = false; o.still = 0; }
+        const mo = o.sleep ? 0 : 1 / TNT_KINDS[o.k].mass, mb = 1 / TNT_KINDS[b.k].mass, push = (TNT_R * 2 - d) * 0.6 / (mo + mb);
+        b.x += nx * push * mb; b.y += ny * push * mb; b.z += nz * push * mb; o.x -= nx * push * mo; o.y -= ny * push * mo; o.z -= nz * push * mo;
+        if (vn < 0) { const j = -1.15 * vn / (mo + mb); b.vx += nx * j * mb; b.vy += ny * j * mb; b.vz += nz * j * mb; o.vx -= nx * j * mo; o.vy -= ny * j * mo; o.vz -= nz * j * mo; }
+        b.touch = true; if (!o.sleep) o.touch = true;
+      }
+    }
+    if (b.touch) { // rubbing on something: slow down and roll along
+      const f = Math.exp(-3.2 * h), k = Math.min(1, 10 * h); b.vx *= f; b.vy *= f;
+      b.wx += (-b.vy / TNT_R - b.wx) * k; b.wz += (-b.vx / TNT_R - b.wz) * k; b.wy *= f;
+    }
+    const w = Math.hypot(b.wx, b.wy, b.wz);
+    if (w > 0.01) b.q.premultiply(tntQ.setFromAxisAngle(tntV.set(b.wx / w, b.wy / w, b.wz / w), w * h)).normalize();
+    const sp = Math.hypot(b.vx, b.vy, b.vz);
+    if (b.touch && sp < 1.4) tntLieFlat(b, Math.min(1, 9 * h));
+    b.still = b.touch && sp < 0.45 ? b.still + h : 0;
+    if (b.still > 0.5) { b.sleep = true; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; tntLieFlat(b, 1); }
+    if (Math.hypot(b.x, b.y) > 40) tntRemove(b);
+  }
+}
+const tntOrder = (o, b) => (o.n || (o.n = ++tnt.ids)) < (b.n || (b.n = ++tnt.ids)); // handle each moving pair once
+function tntLieFlat(b, k) { // turn so the side that's nearly on top ends up exactly on top
+  let best = null, bd = 0;
+  for (const a of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) { tntV.set(...a).applyQuaternion(b.q); if (Math.abs(tntV.y) > Math.abs(bd)) { bd = tntV.y; best = a; } }
+  tntV.set(...best).applyQuaternion(b.q); if (bd < 0) tntV.negate();
+  tntQ.setFromUnitVectors(tntV, tntUp).multiply(b.q); b.q.slerp(tntQ, k);
+}
+function tntWakeHanging() { // rubble resting on something that's gone starts falling again
+  const all = tnt.list.filter(b => b.loose);
+  for (const b of all) {
+    if (!b.sleep || b.z < TNT_R + 0.1) continue;
+    const cx = Math.round(b.x), cy = Math.round(b.y), cz = Math.floor(b.z - TNT_R - 0.05);
+    let held = false;
+    for (let ix = cx - 1; ix <= cx + 1 && !held; ix++) for (let iy = cy - 1; iy <= cy + 1 && !held; iy++)
+      if (tnt.cells.has(tntKey(ix, iy, cz)) && Math.abs(b.x - ix) < 0.95 && Math.abs(b.y - iy) < 0.95) held = true;
+    if (!held) held = all.some(o => o !== b && o.z < b.z - 0.1 && Math.hypot(o.x - b.x, o.y - b.y, o.z - b.z) < TNT_R * 2 + 0.06);
+    if (!held) { b.sleep = false; b.still = 0; }
+  }
+}
+function updateTnt(dt) {
+  if (!tnt) return;
+  camera.position.sub(tnt.off); tnt.off.set(0, 0, 0);
+  if (tnt.shake > 0.01) { tnt.shake *= Math.exp(-5 * dt); tnt.off.set((Math.random() - 0.5) * tnt.shake, (Math.random() - 0.5) * tnt.shake, 0); camera.position.add(tnt.off); }
+  const sdt = dt * (tnt.slow ? 0.22 : 1);
+  tntStepFx(sdt); tnt.bursts = 0; tnt.thuds = 0;
+  for (const b of tnt.list.slice()) if (b.fuse >= 0 && !b.dead) {
+    b.fuse -= sdt; tnt.dirty = true;
+    if (b.fuse <= 0) tntExplode(b);
+  }
+  const awake = tnt.list.some(b => b.loose && !b.sleep);
+  if (awake) { for (let i = 0; i < 3; i++) tntStep(sdt / 3); tnt.dirty = true; }
+  if (tnt.check) { // did anything lose its support?
+    tnt.check = false;
+    const held = tntHeld();
+    for (const b of [...tnt.cells.values()]) if (!held.has(b)) tntLoosen(b, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6, 0);
+    tnt.check = false;
+    tntWakeHanging();
+  }
+  if (tnt.active) { // all quiet again? say how big that was
+    tnt.quiet = awake || tnt.list.some(b => b.fuse >= 0) ? 0 : tnt.quiet + dt;
+    if (tnt.quiet > 0.6) { tnt.active = false; toast(tnt.blasted ? `${tnt.blasted} block${tnt.blasted === 1 ? "" : "s"} blasted!` : "Boom!"); renderHud(); }
+  }
+  if (tnt.dirty) { tntDraw(tnt.list); tnt.dirty = false; tnt.unsent = true; }
+  tntSend(dt);
+}
+function tntSend(dt) { // Play Together: the whole pile as whole numbers, ~8 times a second while it changes
+  if (!hostSync) return;
+  tnt.sendT += dt; if (!(tnt.unsent && tnt.sendT > 0.12) && tnt.sendT < 2) return; // every 2 s anyway, so a friend who just joined sees it
+  tnt.sendT = 0; tnt.unsent = false;
+  const a = [], i2 = (v) => Math.round(v * 100);
+  for (const b of tnt.list) { const s = b.q.w < 0 ? -1 : 1; a.push(TNT_IDS.indexOf(b.k) + (b.fuse >= 0 ? 8 : 0), i2(b.x), i2(b.y), i2(b.z), i2(b.q.x * s), i2(b.q.y * s), i2(b.q.z * s)); }
+  Net.send({ t: "tnt", a });
+}
+function tntMirror(a) { // guest: draw what the host sent
+  const list = [];
+  for (let i = 0; i + 6 < a.length; i += 7) {
+    const x = a[i + 4] / 100, y = a[i + 5] / 100, z = a[i + 6] / 100;
+    list.push({ k: TNT_IDS[a[i] & 7] || "wood", fuse: a[i] & 8 ? 1 : -1, x: a[i + 1] / 100, y: a[i + 2] / 100, z: a[i + 3] / 100, q: new THREE.Quaternion(x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z))).normalize() });
+  }
+  tntDraw(list);
+}
+function stopTnt() { if (!tnt) return; camera.position.sub(tnt.off); tnt = null; tntDown.clear(); tntClearFx(); tntDraw([]); tntWorld.userData.ghost.visible = false; }
+function tntCam() { const tall = innerWidth < innerHeight; controls.target.set(0, tall ? 0.5 : 1.5, 0); camera.position.set(tall ? 8 : 9, tall ? 15 : 9.5, tall ? 19 : 14); }
+function tntPreview() { tntDraw(tntDecode(tntStored()).map(([k, x, y, z]) => tntNew(TNT_IDS[k], x, y, z))); tntCam(); } // behind the lobby card
+function startTnt() {
+  stopAvatarGames();
+  for (const pl of players) scene.remove(pl.mesh);
+  players = [{ i: 0, score: 0, done: false, mesh: new THREE.Group() }]; turn = 0;
+  buildTntWorld();
+  tnt = { cells: new Map(), list: [], tool: "tnt", slow: false, saved: "", mine: false, sure: "", next: 1, blasted: 0, active: false, quiet: 0, shake: 0, off: new THREE.Vector3(), check: false, dirty: true, unsent: true, sendT: 0, bursts: 0, thuds: 0, ids: 0 };
+  let had = ""; try { had = localStorage.getItem("tba-tnt") || ""; } catch (e) {}
+  tnt.mine = tntDecode(had).length > 0 && !TNT_BUILDINGS.some((_, n) => tntBuildingCode(n) === had);
+  tntLoad(tntStored()); tnt.saved = tntCode();
+  setMode("play"); tntCam(); renderHud();
+  toast("Build it, then BOOM!");
+}
+$("bottom").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-tnt]"); if (!el || Net.mirror || game !== "tnt" || !tnt) return;
+  const a = el.dataset.tnt; beepInit();
+  const sure = (what) => { // don't throw away something you built by accident
+    if (!tnt.mine || tnt.sure === what) { tnt.sure = ""; return true; }
+    tnt.sure = what; toast("This replaces your build. Tap again!"); return false;
+  };
+  if (TNT_TOOLS.includes(a)) { tnt.tool = a; tnt.sure = ""; }
+  else if (a === "boom") { tntBoom(); tnt.sure = ""; }
+  else if (a === "slow") tnt.slow = !tnt.slow;
+  else if (a === "again") { tntLoad(tnt.saved); tnt.sure = ""; beep(520, 0.1, 0.05, "triangle"); }
+  else if (a === "new" && sure("new")) {
+    tntLoad(tntBuildingCode(tnt.next)); toast(TNT_BUILDINGS[tnt.next][0]); tnt.next = (tnt.next + 1) % TNT_BUILDINGS.length; tnt.mine = false; tntSave();
+  } else if (a === "clear" && sure("clear")) { tntLoad(""); tnt.mine = false; tnt.saved = ""; toast("Empty field. Build anything!"); }
+  renderHud();
+});
+// ===========================================================================
 // BEACH FISHING: stand at the end of a pier, drag back and let go to cast. A fish bites 10–45 s after the
 // bobber lands. Tap to hook it, then HOLD to reel and LET GO when the line gets too tight. Each kind of fish
 // fights differently (strength, sudden runs, how fast it swims off). Most fish in the time limit wins.
@@ -6284,7 +6761,7 @@ function openIdeas() {
 // it switches to the website version so new games and fixes arrive without reinstalling. Saved stuff
 // (Workshop, your games, your name, your ideas) moves across once.
 // ===========================================================================
-const SAVE_KEYS = ["tba-workshop", "tba-custom", "tba-name", "tba-ideas", "tba-ball"];
+const SAVE_KEYS = ["tba-workshop", "tba-custom", "tba-name", "tba-ideas", "tba-ball", "tba-tnt"];
 function importSavesFromHash() {
   const m = location.hash.match(/^#import=([A-Za-z0-9+/=_-]+)$/);
   if (!m) return;
@@ -6326,6 +6803,7 @@ const GAME_CARDS = [
   { id: "skee", title: "Skee Blast", desc: "Lob balls into rings at different heights. Higher and smaller rings score more.", tag: "Arcade · New", tint: "#ff4fa0" },
   { id: "dig", title: "Treasure Hunt", desc: "Sweep the beach with a metal detector. Follow the beeps and dig up coins, rings and a treasure chest.", tag: "Beach · New", tint: "#e8c07a" },
   { id: "bump", title: "Bumper Cars", desc: "Drive a little bumper car around a rink with no rails. Boost into the robot cars and bonk them off the edge!", tag: "Action · New", tint: "#2fa8ff" },
+  { id: "tnt", title: "TNT Sandbox", desc: "Build anything out of wood, bricks and glass, pack it with TNT and blow it sky high. Then rebuild it and do it again!", tag: "Sandbox · New", tint: "#d4281c" },
   { id: "snow", title: "Snowball Fort", desc: "Build a snow fort, then hide behind it in a snowball fight with the robots. Every wave brings more!", tag: "Action · New", tint: "#7fc8f8" },
   { id: "marble", title: "Marble Run", desc: "Race glass marbles down a twisty track full of drops and boosters. Tap to nudge yours ahead!", tag: "Race · New", tint: "#3fbf55" },
   { id: "dom", title: "Domino Topple", desc: "Draw twisty lines of dominoes all over the arena, then push the first one. Most dominoes knocked down wins!", tag: "Party · New", tint: "#ff6b5b" },
@@ -6392,7 +6870,7 @@ function randomArenaFor(kind, play) {
   else if (kind === "clash") { loadList(randomClashLayout()); kerbsDirty = true; par = null; }
   else if (kind === "dom") { loadList(randomDomLayout()); rebuildKerbs(); par = null; }
   else if (kind === "marble") { makeMarbleTrack(); par = null; }
-  else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand" || kind === "snow") { clearArena(); par = null; }
+  else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand" || kind === "snow" || kind === "tnt") { clearArena(); par = null; }
   else if (kind === "skee") { loadList(randomSkeeLayout()); rebuildKerbs(); par = null; }
   else if (kind === "coins") { loadList(randomLayout().list); rebuildKerbs(); par = null; }
   else if (kind === "potato") { loadList(randomPlaygroundLayout().filter(t => t[0] !== "spinner")); rebuildKerbs(); par = null; }
@@ -6426,10 +6904,10 @@ function lobby(kind) {
   sheet(`<h2>${GAMES[kind].name}</h2>
     <p>${GAME_HOWTO[kind]}${kind === "golf" && par ? ` This hole is par ${par}.` : ""}</p>
     ${kind === "fish" ? `<p style="font-weight:700;color:var(--ink)">How long?</p><div class="count" id="fishMins">${[3, 5, 10, 15].map(m => `<button data-m="${m}" aria-pressed="${m === fishMinutes}">${m} min</button>`).join("")}</div>` : ""}
-    <p style="font-weight:700;color:var(--ink)">Players</p>
-    ${playersPicker()}
+    ${kind === "tnt" ? "" : `<p style="font-weight:700;color:var(--ink)">Players</p>
+    ${playersPicker()}`}
     <button class="btn primary" id="lobbyPlay" style="font-size:18px;padding:12px">Play</button>
-    <div class="bar">
+    <div class="bar" ${kind === "tnt" ? 'style="display:none"' : ""}>
       <button class="btn" id="lobbyShuffle">New arena</button>
       <button class="btn" id="lobbyEdit">Edit this arena</button>
     </div>`, (h, close) => {
@@ -6465,7 +6943,7 @@ function rollTwists(kind) {
   }
   return out;
 }
-const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes", snow: "Snowball Fort", marble: "Marble Run" };
+const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes", snow: "Snowball Fort", marble: "Marble Run", tnt: "TNT" };
 function rollRandomGame() {
   transition(() => {
     stopEverything(); showHome(false);
@@ -6736,6 +7214,18 @@ function makeThumbnails() {
     }
     for (const o of [fisher, bob, jumper]) scene.remove(o);
     showBeach(false);
+    { // TNT Sandbox: a castle with its first barrel going off
+      showTnt(true);
+      const cells = tntDecode(tntBuildingCode(2)).map(([k, x, y, z]) => tntNew(TNT_IDS[k], x, y, z)), bang = [3, -3.2, 1.2];
+      for (const b of cells) { const dx = b.x - bang[0], dy = b.y - bang[1], d = Math.hypot(dx, dy, b.z - bang[2]); if (d < 2.6) { const s = (2.8 - d) * 1.3 / (d + 0.3); b.x += dx * s; b.y += dy * s; b.z += 1 + s; b.q.setFromEuler(new THREE.Euler(d * 3, b.z, d)); } }
+      tntDraw(cells);
+      const glow = [["#e8400a", 1.7, 0.9], ["#ffc21a", 1.15, 0.95]].map(([c, s, o]) => { const m = tntFxMesh(tntBallGeo, c, o, ...bang); m.scale.setScalar(s); return m; });
+      camera.position.set(6.5, 7.5, 12.5); camera.lookAt(0.3, 1.4, 0.5);
+      renderer.render(scene, camera);
+      thumbs.tnt = renderer.domElement.toDataURL("image/jpeg", 0.82);
+      for (const m of glow) scene.remove(m);
+      tntDraw([]); showTnt(false);
+    }
     { // Snowball Fort: a snow wall with a figure behind it, robots across the field, snowballs flying
       showSnow(true);
       snow = { cells: new Map() };
@@ -6806,7 +7296,7 @@ function frame(now) {
   for (const mt of rainbowMats) mt.color.setHSL((time * 0.25) % 1, 0.85, 0.6);
   for (const p of grid.values()) if (p.obj.userData.arm) p.obj.userData.arm.rotation.y = time * SPIN_W;
   if (Net.mirror) { // Play Together guest: no game logic here, just draw what the host sends
-    updateParticles(dt); mirrorFrame(dt); animateBeach(time); animateSnow(dt);
+    updateParticles(dt); mirrorFrame(dt); animateBeach(time); animateSnow(dt); tntStepFx(dt);
     renderer.render(scene, camera); requestAnimationFrame(frame); return;
   }
   if (hostSync && Net.connected && (hostSync.t -= dt) <= 0) { hostSync.t = 0.05; hostSnapshot(); }
@@ -6826,6 +7316,7 @@ function frame(now) {
   if (mode === "play" && game === "dom") updateDom(dt);
   if (mode === "play" && game === "snow") updateSnow(dt);
   if (mode === "play" && game === "marble") updateMarble(dt);
+  if (mode === "play" && game === "tnt") updateTnt(dt);
   animateSnow(dt);
   if (mode === "play" && game === "street") updateStreet(dt);
   if (mode === "play" && game === "skee") { updateSkee(dt); if (aiming) drawAim(); }
