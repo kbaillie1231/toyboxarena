@@ -1,4 +1,4 @@
-# How Toy Box Arena is built (for the suggestions helper)
+# How Toy Tumble Park (used to be Toy Box Arena) is built (for the suggestions helper)
 
 The whole game is one file, `index.html` (three.js r147, plain JavaScript, no build step). It runs on the website,
 inside the iPad app (which loads this website when online), and offline from the app's built-in copy.
