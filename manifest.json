@@ -1,7 +1,7 @@
 {
-  "name": "Toy Box Arena",
-  "short_name": "Toy Box",
-  "description": "Build it. Play it. Pass the phone.",
+  "name": "Toy Tumble Park",
+  "short_name": "Toy Tumble",
+  "description": "Build big. Tumble bigger.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
