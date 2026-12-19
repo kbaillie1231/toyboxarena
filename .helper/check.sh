@@ -6,7 +6,9 @@ TMP=$(mktemp -d)
 python3 - "$TMP" <<'PY'
 import re, sys, pathlib
 html = pathlib.Path("index.html").read_text()
-blocks = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S)
+blocks = re.findall(r"<script(?![^>]*\b(?:src=|type=.application/ld\+json))[^>]*>(.*?)</script>", html, re.S)
+import json
+for d in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S): json.loads(d)  # search-engine data must be valid JSON
 for i, b in enumerate(blocks):
     pathlib.Path(sys.argv[1], f"s{i}.js").write_text(b)
 print(f"{len(blocks)} inline scripts")
