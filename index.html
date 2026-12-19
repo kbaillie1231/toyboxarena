@@ -1,6 +1,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Toy Box Arena</title>
+<title>Toy Box Arena: free online party games</title>
+<!-- What search engines and link previews show -->
+<meta name="description" content="Toy Box Arena is a free online party game: mini-golf, marble races, bumper cars, snowball fights, a TNT sandbox and more. Build your own arena and play with friends. No download, no ads.">
+<link rel="canonical" href="https://kbaillie1231.github.io/toyboxarena/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Toy Box Arena">
+<meta property="og:title" content="Toy Box Arena">
+<meta property="og:description" content="Toy Box Arena is a free online party game: mini-golf, marble races, bumper cars, snowball fights, a TNT sandbox and more. Build your own arena and play with friends. No download, no ads.">
+<meta property="og:url" content="https://kbaillie1231.github.io/toyboxarena/">
+<meta property="og:image" content="https://kbaillie1231.github.io/toyboxarena/app-icon-512.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Toy Box Arena", "alternateName": ["Toybox Arena", "ToyBoxArena"], "url": "https://kbaillie1231.github.io/toyboxarena/", "image": "https://kbaillie1231.github.io/toyboxarena/app-icon-512.png", "description": "Toy Box Arena is a free online party game: mini-golf, marble races, bumper cars, snowball fights, a TNT sandbox and more. Build your own arena and play with friends. No download, no ads.", "genre": ["Party game", "Sandbox", "Mini-games"], "gamePlatform": ["Web browser", "iPad", "iPhone", "Mac"], "applicationCategory": "Game", "operatingSystem": "Any", "playMode": ["SinglePlayer", "MultiPlayer"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Toy Box Arena">
 <link rel="apple-touch-icon" href="app-icon.png">
@@ -133,6 +143,9 @@ table.card td:last-child { text-align: right; font-weight: 700; }
 .seg button { font: 400 18px var(--display); border: 0; background: transparent; color: var(--muted); width: 44px; height: 36px; border-radius: 999px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .shelfLabel { font: 400 22px var(--display); color: var(--ink); margin: 4px 0 -6px; }
+.about { background: var(--card); border-radius: 18px; padding: 14px 18px; color: var(--ink); }
+.about h2 { font: 400 20px var(--display); margin: 0 0 4px; }
+.about p { margin: 0; font-size: 15px; line-height: 1.45; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .gcard { position: relative; border: 0; padding: 0; text-align: left; cursor: pointer; border-radius: 22px; overflow: hidden;
   background: var(--card); box-shadow: 0 5px 0 rgba(0,0,0,.16); color: var(--card-ink); font-family: var(--body);
@@ -205,6 +218,8 @@ table.card td:last-child { text-align: right; font-weight: 700; }
     <div id="customWrap" hidden><div class="shelfLabel">Your games</div><div class="shelf" id="shelfCustom" style="margin-top:18px"></div></div>
     <div class="shelfLabel">Coming soon</div>
     <div class="shelf" id="shelfSoon"></div>
+    <div class="about"><h2>About Toy Box Arena</h2>
+      <p>Toy Box Arena (or Toybox Arena) is a free set of party games you play right in your browser, on a phone, tablet or computer. Race marbles in Marble Run, blow up buildings in TNT Sandbox, knock down chains in Domino Topple, or play Mini-golf, Bumper Cars, Snowball Fort, Street Hop, Beach Fishing and more. Build your own arena in the Workshop, or play with a friend online using a code. No download, no ads and no sign-up.</p></div>
   </div>
 </div>
 <div id="curtain">Getting the toys out…</div>
@@ -678,7 +693,7 @@ const atRest = (b) => b.sunk || b.out || (b.grounded && Math.hypot(b.vx, b.vy) <
 function onForceTile(b) { const p = grid.get(key(...toCell(b.x, b.y))); return !!p && (p.type === "ramp" || p.type === "booster"); }
 
 // ---------------------------------------------------------------------------
-// Random holes (Kirin + Kevin's idea): a winding path from tee to hole with features along it.
+// Random holes (family idea): a winding path from tee to hole with features along it.
 // Every hole is checked by a solver bot before anyone sees it, and the bot's score becomes par.
 // ---------------------------------------------------------------------------
 let par = null; // known only for random holes (and the sample)
@@ -1111,7 +1126,7 @@ function botPutt() { // a robot ball: chases someone when it holds the potato, r
 }
 
 // ---------------------------------------------------------------------------
-// TREASURE HUNT (Kirin's idea: lots of people on his beach use metal detectors). Walk the sand with a metal
+// TREASURE HUNT (player idea: people hunting the beach with metal detectors). Walk the sand with a metal
 // detector; it beeps faster and the meter fills as the coil gets close to something buried. Tap to dig.
 // Junk (bottle caps) is common, a treasure chest is rare. 90-second turns, pass the phone. Most points wins.
 // ---------------------------------------------------------------------------
@@ -1277,7 +1292,7 @@ function updateDig(dt) {
 }
 
 // ---------------------------------------------------------------------------
-// SANDCASTLE SMASH (Kirin's idea). Stack buckets of sand into walls in front of your flag tower, then the tide
+// SANDCASTLE SMASH (player idea). Stack buckets of sand into walls in front of your flag tower, then the tide
 // comes in. Each wave is 7 columns of water. A column loses strength when it hits sand (and washes some away).
 // Water that reaches the flag tower knocks it down; water that gets past the walls floods it by one level.
 // The flag tower can't be fixed, so walls are the only defence. Pass the phone; most waves survived wins.
@@ -1468,7 +1483,7 @@ function updateSand(dt) {
 }
 
 // ---------------------------------------------------------------------------
-// STREET HOP (Kirin's idea): hop across busy roads, lane by lane. Power-ups are hidden: rummage in bushes, and in the
+// STREET HOP (player idea): hop across busy roads, lane by lane. Power-ups are hidden: rummage in bushes, and in the
 // fridges and cupboards inside the houses along the street (the roof lifts off when you go in). But you can't stay put:
 // if you don't hop forward to a new row for 30 seconds, the street sweeper comes along your row. One run each, pass the
 // phone. Score = rows crossed + coins. The town is made of rows; each row is one mesh built from a short text
@@ -5707,7 +5722,7 @@ function randomMarbleLayout() {
   }
   return null;
 }
-// A fork (Kirin's idea): the track splits into two ways, straight on or a loop out to the side, which joins back up.
+// A fork (player idea): the track splits into two ways, straight on or a loop out to the side, which joins back up.
 // One way is faster, but it's hard to tell which: each way gets a hidden mix of boosters, then test marbles roll
 // both ways and the track is only kept if one way really wins (but not by a mile).
 function marbleFindFork(cells, used, ramps) {
@@ -5782,7 +5797,7 @@ function makeMarbleTrack() { // try random tracks until a test marble (no nudges
   if (fallback) { if (fallback.fork && !fallback.fork.fast) delete fallback.fork; marbleFork = fallback.fork || null; loadList(fallback); rebuildKerbs(); }
   return fallback;
 }
-// After each race (Kirin's idea): zoom out to show the whole track and light up the faster way in light blue.
+// After each race (player idea): zoom out to show the whole track and light up the faster way in light blue.
 const marbleGlowMat = new THREE.MeshBasicMaterial({ color: "#147aff", transparent: true, opacity: 0.95, depthWrite: false, fog: false });
 const marbleGlowGeo = new THREE.PlaneGeometry(TILE * 0.96, TILE * 0.96).rotateX(-Math.PI / 2);
 function marbleShowFast() {
@@ -6044,7 +6059,7 @@ function hillClimbable(list) {
 }
 
 // ===========================================================================
-// TNT SANDBOX (Kirin's idea): no timer, no score. Stack wood, brick and glass, hide TNT inside, light it and watch.
+// TNT SANDBOX (player idea): no timer, no score. Stack wood, brick and glass, hide TNT inside, light it and watch.
 // Standing blocks live on a 1 m grid (`tnt.cells`). A blast, a hard hit or losing its support turns a block "loose":
 // then it flies, tumbles and piles up as rubble. Rebuild puts everything back so you can blow it up again.
 // Blocks are drawn with one InstancedMesh per kind, so hundreds of them stay fast on an iPad. They are NOT netTracked:
@@ -6060,7 +6075,7 @@ const TNT_KINDS = { // tough = how hard a hit (m/s) it takes to knock it loose, 
   mega: { name: "Mega TNT", icon: "💣", tough: 3.5, mass: 1.5, reach: 0.8, boom: 5.2, power: 20 },
   steel: { name: "Steel", icon: "🛡️", tough: 1e9, mass: 3, reach: 1.3 }, // keep new kinds at the END: saved builds store the position in this list
 };
-// Steel (Kirin's idea: a limit TNT has to beat). Each blast adds strain, which fades fast. Past TNT_STEEL it breaks free:
+// Steel (player idea: a limit TNT has to beat). Each blast adds strain, which fades fast. Past TNT_STEEL it breaks free:
 // about 3 TNT right beside it at once, or 2 mega. One alone never does it. Standing steel also shields what's behind it.
 const TNT_STEEL = 1.7, TNT_SHOP = ["wood", "brick", "glass", "steel", "tnt", "mega"];
 const TNT_IDS = Object.keys(TNT_KINDS), TNT_TOOLS = [...TNT_IDS, "fire", "erase"];
