@@ -2629,7 +2629,7 @@ function keyAction() {
   else if (game === "bump") { beepInit(); bumpYouBoost(); }
   else if (game === "snow") { beepInit(); snowThrowKey(); }
   else if (game === "marble") { beepInit(); marbleYouNudge(); }
-  else if (game === "tnt" && tnt) { beepInit(); tntBoom(); }
+  else if (game === "tnt" && tnt) { beepInit(); if (!smileyBlocks()) tntBoom(); }
 }
 addEventListener("keydown", (e) => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; // typing a name or an idea
@@ -3392,7 +3392,8 @@ function renderHud() {
       <button class="btn" data-tnt="again">🔁 Rebuild</button>
       <button class="btn" data-tnt="slow" aria-pressed="${tnt.slow}" style="${tnt.slow ? "background:var(--ink);color:#fff" : ""}">🐌 Slow-mo</button>
       <button class="btn" data-tnt="new">🏠 New building</button>
-      <button class="btn" data-tnt="clear">🗑️ Clear</button></div>
+      <button class="btn" data-tnt="clear">🗑️ Clear</button>
+      <button class="btn" data-tnt="smiley" aria-pressed="${!!smiley}" style="${smiley ? "background:var(--ink);color:#fff" : ""}">🙂 Smiley</button></div>
       <div style="${row}">${tools}</div></div>`;
     return;
   }
@@ -3611,7 +3612,7 @@ const GAME_HOWTO = {
   dig: "Walk the beach with your metal detector. The closer you get to buried treasure, the faster it beeps. Tap to dig!",
   clash: "The floor turns into colored tiles. When a color is called, run onto it before the countdown ends. Every other tile drops into the abyss! Most rounds survived wins.",
   dom: "Drag to draw lines of dominoes all over the arena, then press Topple! Use 🧨 for exploding dominoes that blow over everything nearby, and 🦣 for giant ones that reach twice as far. Most dominoes knocked down wins. If every one falls, +10!",
-  tnt: "Stack up wood, bricks and glass, hide TNT inside, then press BOOM! Steel only breaks if enough TNT goes off right next to it. No timer and no score. Rebuild puts it all back so you can blow it up again.",
+  tnt: "Stack up wood, bricks and glass, hide TNT inside, then press BOOM! Steel only breaks if enough TNT goes off right next to it. No timer and no score. Rebuild puts it all back so you can blow it up again. Smiley is a bit creepy: he only comes if you press his button.",
   marble: "Your marble races 3 robot marbles down a twisty track, over drops and boosters, to the hole. Tap to give it a nudge, but you only get 3 per race! 3 races: 1st place scores 5 points.",
   snow: "Build a fort out of snow blocks, then have a snowball fight with the robots. Tall walls hide you, but snowballs chip them away! Most robots splatted wins.",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
@@ -4264,6 +4265,7 @@ function onNetMsg(m) {
     else if (m.t === "toast") toast(m.msg);
     else if (m.t === "tnt") tntMirror(m.a);
     else if (m.t === "tntfx") tntBlastFx(...m.a);
+    else if (m.t === "smile") smileyMirror(m);
     else if (m.t === "burst") burst(...m.a);
   }
 }
@@ -6128,7 +6130,7 @@ function buildTntWorld() { // a dusty test field with a build pad, plus the bloc
   return g;
 }
 const tntCol = new THREE.Color(), tntMat4 = new THREE.Matrix4(), tntPos = new THREE.Vector3(), tntOne = new THREE.Vector3(1, 1, 1), tntQ = new THREE.Quaternion(), tntV = new THREE.Vector3(), tntUp = new THREE.Vector3(0, 1, 0);
-function showTnt(on) { if (on || tntWorld) buildTntWorld().visible = on; if (!on) tntClearFx(); }
+function showTnt(on) { if (on || tntWorld) buildTntWorld().visible = on; if (!on) { tntClearFx(); smileyOff(); } }
 function tntDraw(list) { // list of { k, x, y, z, q, fuse }
   const meshes = buildTntWorld().userData.meshes, n = {};
   for (const k of TNT_IDS) n[k] = 0;
@@ -6258,6 +6260,7 @@ function tntTap(ev) {
   if (!tnt) return;
   beepInit(); tnt.sure = "";
   const hit = tntPick(ev), clean = tntClean(), tool = tnt.tool;
+  if (smileyPoke(ev, hit)) return;
   if (tool === "fire") {
     if (hit.b && TNT_KINDS[hit.b.k].boom) tntLight(hit.b, 1); else toast("Tap some TNT to light it");
     return;
@@ -6389,6 +6392,7 @@ function tntStep(h) {
         if (b.vz < -5 && tnt.thuds++ < 2) beep(70 + Math.random() * 40, 0.09, 0.05, "triangle");
         b.vz = b.vz < -1.5 ? b.vz * -0.28 : 0;
       }
+      if (smiley) smileyBump(b);
       moving.push(b);
     }
     const id = hk(Math.round(b.x), Math.round(b.y), Math.max(0, Math.floor(b.z))), l = hash.get(id); if (l) l.push(b); else hash.set(id, [b]);
@@ -6482,10 +6486,10 @@ function updateTnt(dt) {
   }
   if (tnt.active) { // all quiet again? say how big that was
     tnt.quiet = awake || tnt.list.some(b => b.fuse >= 0) ? 0 : tnt.quiet + dt;
-    if (tnt.quiet > 0.6) { tnt.active = false; const broke = tnt.list.some(b => b.k === "steel" && b.loose); toast(tnt.held && !broke ? "The steel held! Try more TNT" : tnt.blasted ? `${tnt.blasted} block${tnt.blasted === 1 ? "" : "s"} blasted!` : "Boom!"); renderHud(); }
+    if (tnt.quiet > 0.6) { tnt.active = false; const broke = tnt.list.some(b => b.k === "steel" && b.loose); if (!smiley) toast(tnt.held && !broke ? "The steel held! Try more TNT" : tnt.blasted ? `${tnt.blasted} block${tnt.blasted === 1 ? "" : "s"} blasted!` : "Boom!"); smileyGrin(); renderHud(); }
   }
   if (tnt.dirty) { tntDraw(tnt.list); tnt.dirty = false; tnt.unsent = true; }
-  tntSend(dt);
+  tntSend(dt); smileyUpdate(dt); smileyFrame(dt);
 }
 function tntSend(dt) { // Play Together: the whole pile as whole numbers, ~8 times a second while it changes
   if (!hostSync) return;
@@ -6503,7 +6507,201 @@ function tntMirror(a) { // guest: draw what the host sent
   }
   tntDraw(list);
 }
-function stopTnt() { if (!tnt) return; camera.position.sub(tnt.off); tnt = null; tntDown.clear(); tntClearFx(); tntDraw([]); tntWorld.userData.ghost.visible = false; }
+// ---- SMILEY (player idea): a big yellow face who survives every BOOM, and his smile gets bigger and creepier each time ----
+// He glitches across the screen, fills it for a moment, and at SMILEY_MAX he blocks it for good until you run away.
+// He only comes when you press his button. The glitches move slowly on purpose (no fast flashing), and "reduce motion" turns them off.
+const SMILEY_R = 1.5, SMILEY_MAX = 5;
+let smiley = null;
+const smileyEl = {}, smileyArt = document.createElement("canvas"); smileyArt.width = smileyArt.height = 512;
+const SMILEY_LINES = [ // one list per smile size
+  ["Hi! I'm Smiley!", "I like your building.", "Press the button. I'll be fine.", "I love it here."],
+  ["That tickled.", "Do it again.", "You missed a spot. Me."],
+  ["I counted all your blocks.", "I never blink. Did you notice?", "The blocks are gone. I'm not."],
+  ["Is my smile too big? It's still growing.", "Rebuild it. I'll wait.", "I'm closer than I was before."],
+  ["I can see you from in here.", "You keep pressing it. I keep smiling.", "I don't fit in the sandbox any more."],
+  ["MY PARK NOW."],
+];
+const SMILEY_POKES = ["Hehe. Don't poke.", "I felt that.", "Your finger is very big.", "Again?"];
+const smileyCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const smileyBlocks = () => !!(smiley && smiley.show && smiley.show.kind !== "glitch");
+function smileyFace(c, S, l) { // draws the face in an S x S square. l: 0 = cute, 1 = really creepy
+  const mix = (a, b) => (a + (b - a) * l) * S, dark = "#1c1005";
+  c.save(); c.lineCap = c.lineJoin = "round";
+  c.globalAlpha = 0.75 * (1 - l); c.fillStyle = "#ff8a5c"; // rosy cheeks fade away
+  for (const s of [-1, 1]) { c.beginPath(); c.ellipse((0.5 + s * 0.27) * S, 0.54 * S, 0.055 * S, 0.038 * S, 0, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  for (const s of [-1, 1]) {
+    const x = 0.5 * S + s * mix(0.13, 0.155), y = 0.35 * S, big = 1 + (s > 0 ? 0.16 * l : 0); // one eye grows bigger than the other
+    c.fillStyle = dark; c.beginPath(); c.ellipse(x, y, mix(0.045, 0.082) * big, mix(0.085, 0.115) * big, 0, 0, 7); c.fill();
+    c.fillStyle = "#ffffff"; c.beginPath(); c.arc(x - 0.012 * S * (1 - l), y - 0.035 * S * (1 - l), mix(0.017, 0.012), 0, 7); c.fill(); // the shine turns into a stare
+    if (l > 0.45) { c.strokeStyle = "rgba(90,50,0," + (l - 0.45) + ")"; c.lineWidth = 0.008 * S; for (const k of [0.135, 0.16]) { c.beginPath(); c.arc(x, y + 0.02 * S, k * S, 0.9, 2.2); c.stroke(); } }
+  }
+  const w = mix(0.17, 0.4), my = mix(0.6, 0.47), top = mix(0.76, 0.73), bot = mix(0.775, 1.17); // the mouth: a curved line that opens up
+  const mouth = () => { c.beginPath(); c.moveTo(0.5 * S - w, my); c.quadraticCurveTo(0.5 * S, top, 0.5 * S + w, my); c.quadraticCurveTo(0.5 * S, bot, 0.5 * S - w, my); c.closePath(); };
+  mouth(); c.fillStyle = dark; c.fill();
+  if (l > 0.1) { // far too many teeth
+    c.save(); mouth(); c.clip();
+    const n = Math.round(8 + l * 10);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, x = 0.5 * S - w + u * 2 * w, k = 4 * u * (1 - u), up = my + (top - my) * 0.5 * k, lo = my + (bot - my) * 0.5 * k, tw = 2 * w / n - 0.006 * S, gap = 0.012 * S;
+      c.fillStyle = i % 3 ? "#fff8e0" : "#f1e2b4"; c.fillRect(x - tw / 2, up - 0.03 * S, tw, (lo - up) / 2 + 0.03 * S - gap / 2); c.fillRect(x - tw / 2, (lo + up) / 2 + gap / 2, tw, (lo - up) / 2 + 0.03 * S);
+    }
+    c.restore();
+  }
+  mouth(); c.strokeStyle = dark; c.lineWidth = mix(0.026, 0.014); c.stroke();
+  c.lineWidth = 0.014 * S; for (const s of [-1, 1]) { c.beginPath(); c.arc(0.5 * S + s * w, my, mix(0.02, 0.045), s > 0 ? -1.2 : Math.PI - 0.9, s > 0 ? 0.9 : Math.PI + 1.2); c.stroke(); } // dimples
+  c.restore();
+}
+function makeSmiley() { // a round yellow ball with a fuse on top that never burns down
+  const g = new THREE.Group(), cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(SMILEY_R, 36, 26), new THREE.MeshStandardMaterial({ color: "#d98200", roughness: 0.5 })); body.castShadow = true;
+  const face = new THREE.Mesh(new THREE.SphereGeometry(SMILEY_R * 1.012, 32, 32, Math.PI / 2 - 1.15, 2.3, Math.PI / 2 - 1.15, 2.3), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 8), new THREE.MeshStandardMaterial({ color: "#4a3420", roughness: 1 })); fuse.position.set(0.08, SMILEY_R + 0.2, 0); fuse.rotation.z = -0.35;
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: "#ff5a1f" })); tip.position.set(0.2, SMILEY_R + 0.5, 0);
+  g.add(body, face, fuse, tip); g.userData = { cv, tex, drawn: -1 };
+  return g;
+}
+function smileyDom() {
+  if (smileyEl.wrap) return;
+  const wrap = document.createElement("div"); wrap.id = "smileyScreen"; wrap.hidden = true;
+  wrap.style.cssText = "position:fixed;inset:0;z-index:25;touch-action:none";
+  wrap.innerHTML = `<canvas aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <div id="smileyEnd" role="dialog" aria-label="Smiley is blocking the screen" style="position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:none;justify-items:center;gap:12px">
+    <div style="font-family:inherit;font-weight:800;font-size:clamp(24px,6vw,44px);color:#1c1005;background:rgba(255,210,63,.85);padding:2px 18px;border-radius:14px">MY PARK NOW.</div>
+    <button class="btn primary" id="smileyOut" style="font-size:22px;padding:12px 28px">🏃 Run away!</button></div>`;
+  const say = document.createElement("div"); say.id = "smileySay"; say.hidden = true; say.setAttribute("role", "status");
+  say.style.cssText = "position:fixed;z-index:9;transform:translate(-50%,-100%);max-width:min(280px,70vw);background:#fff;color:#1d2b3a;font-weight:700;font-size:18px;line-height:1.25;padding:8px 14px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;text-align:center";
+  document.body.append(wrap, say);
+  Object.assign(smileyEl, { wrap, say, canvas: wrap.querySelector("canvas"), end: wrap.querySelector("#smileyEnd") });
+  wrap.querySelector("#smileyOut").onclick = smileyRun;
+}
+function smileyRun() { // the way out always works, on both devices
+  const guest = Net.mirror; smileyOff(); if (guest) Net.stop(); goHome();
+  setTimeout(() => toast("See you soon. :)"), 900);
+}
+function smileyOn(x, y, z) {
+  smileyDom(); buildTntWorld();
+  smiley = { x, y, z, lvl: 0, l: 0, mesh: makeSmiley(), show: null, sayT: 0, idle: 8, hoverT: 0, goal: z, pop: 0, leave: 0, sendT: 0, last: "" };
+  scene.add(smiley.mesh);
+}
+function smileyOff() {
+  if (!smiley) return;
+  scene.remove(smiley.mesh); smiley.mesh.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  smiley = null; smileyEl.wrap.hidden = smileyEl.say.hidden = true; smileyEl.end.style.display = "none";
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+function smileySay(text) {
+  if (!smiley) return;
+  smiley.sayT = 3.4; smileyEl.say.textContent = text; smiley.last = text;
+  if (Net.mirror) return; // only the host's device talks out loud
+  if (hostSync) Net.send({ t: "smile", say: text });
+  try { // a voice that's already on this device, so nothing goes over the internet. It gets lower as he gets creepier
+    const v = speechSynthesis.getVoices().find(v => v.localService && /^en/i.test(v.lang)); if (!v) return;
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.volume = 0.7; u.pitch = Math.max(0.1, 1.5 - smiley.lvl * 0.3); u.rate = Math.max(0.6, 1 - smiley.lvl * 0.08); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function smileyLine() { const l = SMILEY_LINES[smiley.lvl], o = l.filter(s => s !== smiley.last); smileySay((o.length ? o : l)[Math.floor(Math.random() * (o.length || l.length))]); }
+function smileyShow(kind) { // "glitch" = zips across, "fill" = fills the screen for a moment, "stay" = fills it until you leave
+  if (!smiley || (smiley.show && smiley.show.kind === "stay")) return;
+  if (kind === "glitch" && smileyCalm()) return;
+  smiley.show = { kind, t: 0, life: kind === "glitch" ? 1.5 : kind === "fill" ? 2.8 : 1e9, step: -1, cuts: [], y: 0.5 };
+  if (tntWorld) tntWorld.userData.ghost.visible = false;
+  const c = smileyArt.getContext("2d"), S = 512, r = c.createRadialGradient(S * 0.42, S * 0.36, S * 0.05, S / 2, S / 2, S * 0.5);
+  r.addColorStop(0, "#ffdf5a"); r.addColorStop(1, "#f0b010"); c.clearRect(0, 0, S, S); c.fillStyle = r; c.beginPath(); c.arc(S / 2, S / 2, S * 0.49, 0, 7); c.fill();
+  smileyFace(c, S, kind === "stay" ? 1 : Math.max(0.45, smiley.lvl / SMILEY_MAX));
+  smileyEl.wrap.hidden = false; smileyEl.wrap.style.pointerEvents = kind === "glitch" ? "none" : "auto";
+  smileyEl.end.style.display = kind === "stay" ? "grid" : "none"; if (kind === "stay") smileyEl.end.querySelector("button").focus({ preventScroll: true });
+  if (audioCtx) { beep(kind === "glitch" ? 150 : 70, 0.5, 0.04, "sawtooth"); if (kind !== "glitch") beep(74, 0.9, 0.04, "sawtooth"); }
+  if (hostSync && !Net.mirror) Net.send({ t: "smile", show: kind });
+}
+function smileyDrawScreen(dt) {
+  const s = smiley.show, cv = smileyEl.canvas; s.t += dt;
+  if (s.t >= s.life) { smiley.show = null; smileyEl.wrap.hidden = true; return; }
+  const W = Math.round(innerWidth / 1.5), H = Math.round(innerHeight / 1.5); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext("2d"), calm = smileyCalm(), step = Math.floor(s.t / 0.2); c.clearRect(0, 0, W, H);
+  if (step !== s.step) { // the slices only jump 5 times a second
+    s.step = step; s.y = 0.25 + Math.random() * 0.5;
+    const wild = calm ? 0 : s.kind === "glitch" ? 0.22 : s.kind === "fill" ? (s.t < 0.7 || s.t > s.life - 0.6 ? 0.14 : 0.015) : s.t < 1.2 || step % 23 < 3 ? 0.08 : 0;
+    s.cuts = Array.from({ length: 12 }, () => (Math.random() < 0.55 ? Math.random() - 0.5 : 0) * wild);
+  }
+  let size, x = W / 2, y = H / 2;
+  if (s.kind === "glitch") { size = Math.min(W, H) * 0.55; const k = s.t / s.life; x = -size * 0.6 + (W + size * 1.2) * k; y = H * s.y; }
+  else {
+    const grow = Math.min(1, s.t / 0.8), out = s.kind === "fill" ? Math.min(1, (s.life - s.t) / 0.4) : 1, k = Math.min(1 - (1 - grow) ** 3, out);
+    c.globalAlpha = k; c.fillStyle = "#f3b71b"; c.fillRect(0, 0, W, H); // yellow fades in and out gently
+    size = Math.min(W * 1.12, H * 1.12) * (0.3 + 0.7 * k) * (1 + (calm ? 0 : Math.sin(s.t * 1.3) * 0.015)); if (s.kind === "stay") y = H * 0.44;
+  }
+  s.cuts.forEach((off, i) => { const n = s.cuts.length; c.drawImage(smileyArt, 0, i * 512 / n, 512, 512 / n, x - size / 2 + off * size, y - size / 2 + i * size / n, size, size / n + 0.6); });
+  c.globalAlpha = 1;
+}
+function smileyFrame(dt) { // both devices: float, stare at the camera, talk, glitch
+  if (!smiley) return;
+  const s = smiley, m = s.mesh;
+  s.pop = Math.min(1, s.pop + dt * 2.5); s.z += (s.goal - s.z) * Math.min(1, dt * 1.6);
+  s.l += (s.lvl / SMILEY_MAX - s.l) * Math.min(1, dt * 1.4); // the smile grows slowly, so you see it happen
+  const bob = Math.sin(time * (1.7 - s.l)) * 0.12;
+  m.position.set(s.x, s.z + bob, -s.y); m.scale.setScalar((1 - (1 - s.pop) ** 3) * (1 + 0.18 * s.l)); m.lookAt(camera.position);
+  if (s.l > 0.55) m.rotateZ(Math.sin(time * 0.6) * 0.22 * s.l); // a slow head tilt
+  const u = m.userData; if (Math.abs(u.drawn - s.l) > 0.004) { u.drawn = s.l; const c = u.cv.getContext("2d"); c.clearRect(0, 0, 256, 256); smileyFace(c, 256, s.l); u.tex.needsUpdate = true; }
+  s.sayT -= dt; const say = smileyEl.say; say.hidden = s.sayT <= 0 || smileyBlocks();
+  if (!say.hidden) {
+    const at = (dz) => { const p = tntV.set(s.x, s.z + bob + dz, -s.y).project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; };
+    const h = say.offsetHeight, half = say.offsetWidth / 2 + 8, [px, up] = at(SMILEY_R * 1.2 + 0.3), low = at(-SMILEY_R * 1.2 - 0.2)[1], fits = up > h + 60;
+    say.style.left = Math.max(half, Math.min(innerWidth - half, px)) + "px";
+    say.style.top = Math.max(h + 60, Math.min(innerHeight - 20, fits ? up : low + h)) + "px"; // above him, or under him when there's no room
+  }
+  if (s.show) smileyDrawScreen(dt);
+}
+function smileyTop(x, y) { let t = 0; for (const b of tnt.list) if (Math.hypot(b.x - x, b.y - y) < SMILEY_R + 0.9) t = Math.max(t, b.z + 0.5); return t; }
+function smileyUpdate(dt) { // host only: when he moves, talks and misbehaves
+  if (!smiley) return;
+  const s = smiley;
+  if ((s.hoverT -= dt) <= 0) { s.hoverT = 0.4; s.goal = Math.min(TNT_TOP + 2, smileyTop(s.x, s.y) + SMILEY_R + 0.4); } // floats just above whatever is under him
+  if (s.after && (s.after.t -= dt) <= 0) { const k = s.after.kind; s.after = null; smileyShow(k); }
+  if (!tnt.active && !s.show && !s.after && (s.idle -= dt) <= 0) {
+    s.idle = 9 + Math.random() * 7; smileyLine();
+    if (s.lvl >= 2) smileyShow(s.lvl >= 3 && Math.random() < 0.35 ? "fill" : "glitch");
+  }
+  if (hostSync && (s.sendT -= dt) <= 0) { s.sendT = 0.5; Net.send({ t: "smile", a: [r2(s.x), r2(s.y), r2(s.goal), s.lvl] }); }
+}
+function smileyGrin() { // everything blew up... except him
+  if (!smiley || smiley.lvl >= SMILEY_MAX) return;
+  const s = smiley; s.lvl++; s.idle = 9; s.leave = 0;
+  if (s.lvl < SMILEY_MAX) smileyLine(); else smileySay("I'm all grown up.");
+  s.after = s.lvl === 1 ? null : { kind: s.lvl === 2 ? "glitch" : s.lvl < SMILEY_MAX ? "fill" : "stay", t: 2.4 };
+}
+function smileyButton() {
+  if (smiley) {
+    if (smiley.lvl >= 3 && !smiley.leave) { smiley.leave = 1; smileySay("No."); return; } // he goes if you ask twice
+    smileyOff(); if (hostSync) Net.send({ t: "smile", off: 1 }); return;
+  }
+  smileyOn(0, 0, smileyTop(0, 0) + SMILEY_R + 0.4);
+  { const tall = innerWidth < innerHeight, k = Math.max(1, smiley.goal / 8); tnt.off.set(0, 0, 0); controls.target.set(0, tall ? 0.5 * k : 3 * k, 0); camera.position.set((tall ? 8 : 10.5) * k, (tall ? 15 : 12) * k, (tall ? 19 : 20) * k); } // step back so he fits
+  beep(660, 0.12, 0.05, "triangle"); smileySay(SMILEY_LINES[0][0]);
+}
+function smileyPoke(ev, hit) { // did the tap land on him (and not on a block in front)?
+  if (!smiley) return false;
+  const p = ray.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(smiley.x, smiley.z, -smiley.y), SMILEY_R * 1.05), tntV.clone()); if (!p) return false;
+  if (hit.b && Math.hypot(hit.b.x - ray.ray.origin.x, hit.b.z - ray.ray.origin.y, -hit.b.y - ray.ray.origin.z) < p.distanceTo(ray.ray.origin)) return false;
+  smileySay(SMILEY_POKES[Math.floor(Math.random() * SMILEY_POKES.length)]); return true;
+}
+function smileyBump(b) { // flying blocks bounce off him
+  const dx = b.x - smiley.x, dy = b.y - smiley.y, dz = b.z - smiley.z, d = Math.hypot(dx, dy, dz) || 0.01, R = SMILEY_R + TNT_R;
+  if (d >= R) return;
+  const nx = dx / d, ny = dy / d, nz = dz / d, vn = b.vx * nx + b.vy * ny + b.vz * nz;
+  b.x += nx * (R - d); b.y += ny * (R - d); b.z = Math.max(TNT_R, b.z + nz * (R - d));
+  if (vn < 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; b.vz -= 1.5 * vn * nz; }
+}
+function smileyMirror(m) { // guest: do what the host's Smiley does
+  if (m.off) { smileyOff(); return; }
+  if (m.a) { if (!smiley) smileyOn(m.a[0], m.a[1], m.a[2]); smiley.goal = m.a[2]; smiley.lvl = m.a[3]; }
+  if (m.say) smileySay(m.say);
+  if (m.show) smileyShow(m.show);
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape" && smiley && smiley.show && smiley.show.kind === "stay") smileyRun(); });
+function stopTnt() { if (!tnt) return; smileyOff(); camera.position.sub(tnt.off); tnt = null; tntDown.clear(); tntClearFx(); tntDraw([]); tntWorld.userData.ghost.visible = false; }
 function tntCam() { const tall = innerWidth < innerHeight; controls.target.set(0, tall ? 0.5 : 1.5, 0); camera.position.set(tall ? 8 : 9, tall ? 15 : 9.5, tall ? 19 : 14); }
 function tntPreview() { tntDraw(tntDecode(tntStored()).map(([k, x, y, z]) => tntNew(TNT_IDS[k], x, y, z))); tntCam(); } // behind the lobby card
 function startTnt() {
@@ -6528,6 +6726,7 @@ $("bottom").addEventListener("click", (e) => {
   if (TNT_TOOLS.includes(a)) { tnt.tool = a; tnt.sure = ""; }
   else if (a === "boom") { tntBoom(); tnt.sure = ""; }
   else if (a === "slow") tnt.slow = !tnt.slow;
+  else if (a === "smiley") smileyButton();
   else if (a === "again") { tntLoad(tnt.saved); tnt.sure = ""; beep(520, 0.1, 0.05, "triangle"); }
   else if (a === "new" && sure("new")) {
     tntLoad(tntBuildingCode(tnt.next)); toast(TNT_BUILDINGS[tnt.next][0]); tnt.next = (tnt.next + 1) % TNT_BUILDINGS.length; tnt.mine = false; tntSave();
@@ -7374,7 +7573,7 @@ function frame(now) {
   for (const mt of rainbowMats) mt.color.setHSL((time * 0.25) % 1, 0.85, 0.6);
   for (const p of grid.values()) if (p.obj.userData.arm) p.obj.userData.arm.rotation.y = time * SPIN_W;
   if (Net.mirror) { // Play Together guest: no game logic here, just draw what the host sends
-    updateParticles(dt); mirrorFrame(dt); animateBeach(time); animateSnow(dt); tntStepFx(dt);
+    updateParticles(dt); mirrorFrame(dt); animateBeach(time); animateSnow(dt); tntStepFx(dt); smileyFrame(dt);
     renderer.render(scene, camera); requestAnimationFrame(frame); return;
   }
   if (hostSync && Net.connected && (hostSync.t -= dt) <= 0) { hostSync.t = 0.05; hostSnapshot(); }
