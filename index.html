@@ -220,7 +220,8 @@ table.card td:last-child { text-align: right; font-weight: 700; }
     <div class="shelfLabel">Coming soon</div>
     <div class="shelf" id="shelfSoon"></div>
     <div class="about"><h2>About Toy Tumble Park</h2>
-      <p>Toy Tumble Park is a free set of party games you play right in your browser, on a phone, tablet or computer. Race marbles in Marble Run, blow up buildings in TNT Sandbox, knock down chains in Domino Topple, or play Mini-golf, Bumper Cars, Snowball Fort, Street Hop, Beach Fishing and more. Build your own arena in the Workshop, or play with a friend online using a code. No download, no ads and no sign-up. (It used to be called Toy Box Arena.)</p></div>
+      <p>Toy Tumble Park is a free set of party games you play right in your browser, on a phone, tablet or computer. Race marbles in Marble Run, blow up buildings in TNT Sandbox, knock down chains in Domino Topple, or play Mini-golf, Bumper Cars, Snowball Fort, Street Hop, Beach Fishing and more. Build your own arena in the Workshop, or play with a friend online using a code. No download, no ads and no sign-up. (It used to be called Toy Box Arena.)</p>
+      <p>We count how many visits the site gets and how often each game is played, using GoatCounter. No cookies, and we never send names.</p></div>
   </div>
 </div>
 <div id="curtain">Getting the toys out…</div>
@@ -880,6 +881,7 @@ function validity(g = game) {
 function validityMessage(v, g = game) { return !v.noTee && v.starts !== 1 ? "Place exactly one tee" : `Place ${GAMES[g].needLabel}`; }
 
 function startPlay() {
+  setTimeout(() => { if (mode === "play") countPlay(); }, 0); // only counts games that really started
   if (game === "blast") return startBlast();
   if (game === "rush") return startRush();
   if (game === "splat") return startSplat();
@@ -6800,6 +6802,39 @@ function openIdeas() {
 }
 
 // ===========================================================================
+// COUNTING: how many visits, and how many times each game is played. Numbers only: no cookies, names, codes or ideas are
+// sent. The totals are on a private page at COUNT_CODE.goatcounter.com. Only the real website counts.
+// Open the site with #dontcount to stop counting one browser (and again to start counting it).
+// ===========================================================================
+const COUNT_ON = true;
+const COUNT_CODE = "toytumblepark";
+function countAllowed() {
+  if (!COUNT_ON || !location.href.startsWith(SITE) || navigator.webdriver) return false;
+  try { return localStorage.getItem("tba-dontcount") !== "1"; } catch (e) { return true; }
+}
+function countSend(url) { const i = new Image(); i.referrerPolicy = "no-referrer"; i.src = url; }
+function countHit(path, title, isPlay) {
+  try {
+    if (!countAllowed()) return;
+    // e = an event (not a page), ns = count every play, even two in a row from the same device
+    countSend("https://" + COUNT_CODE + ".goatcounter.com/count?p=" + encodeURIComponent(path) + "&t=" + encodeURIComponent(title)
+      + (isPlay ? "&e=true&ns=true" : "") + "&rnd=" + Math.random().toString(36).slice(2, 8));
+  } catch (e) { /* counting must never break a game */ }
+}
+function countVisit() {
+  if (location.hash === "#dontcount") {
+    try {
+      const off = localStorage.getItem("tba-dontcount") !== "1";
+      if (off) localStorage.setItem("tba-dontcount", "1"); else localStorage.removeItem("tba-dontcount");
+      setTimeout(() => toast(off ? "This browser won't be counted" : "This browser is counted again"), 1500);
+    } catch (e) {}
+    history.replaceState(null, "", location.pathname);
+  }
+  countHit("/toyboxarena/", "Website visits", false);
+}
+function countPlay() { if (GAMES[game]) countHit("play-" + game, GAMES[game].name, true); }
+
+// ===========================================================================
 // AUTO-UPDATE FOR THE APP: the app ships with a built-in copy of the game (works offline). When it's online,
 // it switches to the website version so new games and fixes arrive without reinstalling. Saved stuff
 // (Workshop, your games, your name, your ideas) moves across once.
@@ -7409,6 +7444,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude\.
 }
 importSavesFromHash();
 maybeSwitchToWebsite();
+countVisit();
 loadTemplates().then(() => {
   makeThumbnails();
   loadList(SAMPLE); rebuildKerbs(); par = 3;
