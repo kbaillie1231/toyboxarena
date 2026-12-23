@@ -6607,44 +6607,39 @@ function smileyVoice() {
   for (const n of SMILEY_VOICES) { const m = all.filter(v => new RegExp("\\b" + n + "\\b", "i").test(v.name)); if (m.length) return m.find(v => /premium|enhanced/i.test(v.name)) || m.find(v => /US/i.test(v.lang)) || m[0]; }
   return all.find(v => v.default) || all[0];
 }
-// His laugh, made from scratch, sample by sample: vocal cords that snap shut, a breath before each "ha", and a mouth (five resonances in a
-// row). The numbers were found by trying ~300 versions against the Mac's own sound detector, which is ~90% sure these are laughter, so
-// don't tweak them by feel (the first try, plain filtered buzzing, sounded like sand).
-const SMILEY_LAUGHS = { // per grin: f0 pitch, drop/slow per "ha", gap seconds, F/B mouth shape
-  2: { f0: 182.0, n: 8, drop: 0.948, gap: 0.213, slow: 1.04, duty: 0.501, tail: 0.319, fade: 0.963, h: 0.0932, arc: 0.167, fall: 0.149, jit: 0.0253, shim: 0.166, breath: 0.406, close: -0.197, F: [645, 1727, 2265, 3171, 4077], B: [96, 123, 158, 250, 300] },
-  3: { f0: 165.0, n: 9, drop: 0.974, gap: 0.182, slow: 1.07, duty: 0.505, tail: 0.154, fade: 0.917, h: 0.0635, arc: 0.395, fall: 0.341, jit: 0.019, shim: 0.0826, breath: 0.22, close: -0.119, F: [752, 1441, 2487, 3482, 4477], B: [131, 90, 189, 250, 300] },
-  4: { f0: 145.0, n: 9, drop: 0.956, gap: 0.2, slow: 1.02, duty: 0.522, tail: 0.327, fade: 0.94, h: 0.077, arc: 0.187, fall: 0.198, jit: 0.0164, shim: 0.136, breath: 0.615, close: -0.102, F: [543, 1333, 2415, 3384, 4645], B: [114, 104, 148, 257, 290] },
-  5: { f0: 131.0, n: 9, drop: 0.957, gap: 0.168, slow: 1.09, duty: 0.494, tail: 0.321, fade: 0.94, h: 0.0981, arc: 0.573, fall: 0.122, jit: 0.0404, shim: 0.23, breath: 0.407, close: -0.171, F: [625, 1298, 2385, 3339, 4293], B: [122, 153, 158, 250, 300] },
+// His laugh: two real people laughing (free recordings, see CLAUDE.md), cut into single "ha"s in laugh.wav. Playing them one by one means
+// each grin can make them deeper without making the laugh slow (Kirin: slow isn't creepy). The man is him; the other one laughs far away.
+const SMILEY_HAS = [[[0.0, 0.21], [0.22, 0.17], [0.4, 0.21], [0.6199, 0.17], [0.7999, 0.21], [1.0199, 0.19], [1.2199, 0.24], [1.4698, 0.19], [1.6698, 0.24], [1.9198, 0.29]], [[2.2198, 0.23], [2.4597, 0.22], [2.6897, 0.28], [2.9797, 0.21], [3.1997, 0.23], [3.4396, 0.27]]]; // [start, length] of each "ha": the man, then the other one
+const SMILEY_LAUGHS = { // deep: 1 = as recorded, 0.5 = an octave down. gap = seconds between "ha"s. room = echo. two = a second throat. far = the other laugh
+  2: { deep: 0.98, gap: 0.19, n: 7, room: 0.12, two: 0, far: 0 },
+  3: { deep: 0.86, gap: 0.2, n: 8, room: 0.25, two: 0, far: 0 },
+  4: { deep: 0.74, gap: 0.21, n: 9, room: 0.4, two: 0.35, far: 0.25 },
+  5: { deep: 0.62, gap: 0.225, n: 10, room: 0.55, two: 0.6, far: 0.4 },
 };
-function smileyLaughWave(o, sr) {
-  const notes = []; let t = 0.15, gap = o.gap, f = o.f0;
-  for (let i = 0; i < o.n; i++) { const last = i === o.n - 1; notes.push({ t, len: last ? o.tail : gap * o.duty, f, v: (i === 0 ? 0.8 : 1) * Math.pow(o.fade, i), k: i / o.n }); t += gap * (1 + (Math.random() - 0.5) * 0.14); gap *= o.slow; f *= o.drop * (1 + (Math.random() - 0.5) * 0.06); }
-  if (o.late) notes.push({ t: t + o.tail + 1.1 + Math.random() * 0.6, len: 0.3, f: f * 0.95, v: 0.6, k: 1 });
-  const end = notes[notes.length - 1], N = Math.ceil((end.t + end.len + 0.5) * sr), out = new Float32Array(N);
-  // mouth: resonances in a row, like a real vocal tract
-  const F = o.F, B = o.B, z = F.map(() => [0, 0]);
-  let ph = 0, prev = 0, ni = 0, jit = 1, shim = 1, lp = 0, amp = 0, asp = 0, wob = 0, dc = 0, y1 = 0;
-  for (let i = 0; i < N; i++) {
-    const s = i / sr; while (ni < notes.length - 1 && s > notes[ni + 1].t - o.h) ni++;
-    const n = notes[ni], u = (s - n.t) / n.len, inNote = u >= 0 && u < 1;
-    const ta = inNote ? n.v * Math.min(1, u * n.len / 0.018) * Math.pow(1 - u, 0.6) : 0, th = s > n.t - o.h && u < 1.25 ? n.v * (u < 0 ? 1 : Math.max(0.12, 1 - u * 3) * Math.max(0, 1.25 - u)) : 0;
-    amp += (ta - amp) * (1 - Math.exp(-1 / (sr * 0.006))); asp += (th - asp) * (1 - Math.exp(-1 / (sr * 0.015)));
-    const uu = Math.max(0, Math.min(1, u)), f0 = n.f * (1 + o.arc * Math.sin(Math.PI * Math.min(1, uu * 1.6)) - o.fall * uu) * jit;
-    ph += f0 / sr; if (ph >= 1) { ph -= 1; jit = 1 + (Math.random() - 0.5) * o.jit; shim = 1 + (Math.random() - 0.5) * o.shim; }
-    const oq = 0.6, g = ph < oq * 0.67 ? 0.5 * (1 - Math.cos(Math.PI * ph / (oq * 0.67))) : ph < oq ? Math.cos(Math.PI / 2 * (ph - oq * 0.67) / (oq * 0.33)) : 0; // vocal cords open, then snap shut
-    const flow = (g - prev) * shim; prev = g; const src = flow * (sr / f0) * 0.12 * amp + (Math.random() * 2 - 1) * o.breath * asp * (0.5 + 0.5 * g);
-    let x = src; for (let j = 0; j < F.length; j++) { const fr = F[j] * (1 + (j < 2 ? o.close * n.k : 0)) , r = Math.exp(-Math.PI * B[j] / sr), b = 2 * r * Math.cos(2 * Math.PI * fr / sr), c = -r * r, y = (1 - b - c) * x + b * z[j][0] + c * z[j][1]; z[j][1] = z[j][0]; z[j][0] = y; x = y; }
-    out[i] = x;
+let smileySound = null, smileyRoom = null; // the recording, and the echo of a big empty room
+function smileyLoad() { if (!smileySound && audioCtx) { const ac = audioCtx; smileySound = fetch("laugh.wav").then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => smileySound = b).catch(() => { smileySound = null; }); } }
+function smileyLaugh(ac, out, L) {
+  const o = SMILEY_LAUGHS[Math.max(2, Math.min(SMILEY_MAX, L))], bus = ac.createGain(), room = ac.createConvolver(), wet = ac.createGain(), rnd = (a) => 1 + (Math.random() - 0.5) * a;
+  bus.gain.value = 0.72; bus.connect(out); if (!(smileySound instanceof AudioBuffer)) { smileyLoad(); return bus; }
+  if (!smileyRoom || smileyRoom.sampleRate !== ac.sampleRate) {
+    const n = Math.floor(ac.sampleRate * 2.4); smileyRoom = ac.createBuffer(2, n, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = smileyRoom.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const k = i / n; lp += ((Math.random() * 2 - 1) - lp) * (0.45 - 0.38 * k); d[i] = i < ac.sampleRate * 0.03 ? 0 : lp * Math.pow(1 - k, 3.2); } } // gets darker as it dies away
   }
-  let pk = 0; for (const v of out) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < N; i++) out[i] *= 0.8 / pk; return out;
-}
-function smileyLaugh(ac, out, L) { // from grin 3 he goes quiet, then one more when you think it's over
-  const o = { ...SMILEY_LAUGHS[Math.max(2, Math.min(SMILEY_MAX, L))], late: L >= 3 }; o.f0 *= 1 + (Math.random() - 0.5) * 0.08;
-  const w = smileyLaughWave(o, 22050), buf = ac.createBuffer(1, w.length, 22050), src = ac.createBufferSource(), bus = ac.createGain();
-  buf.getChannelData(0).set(w); src.buffer = buf; src.connect(bus); bus.gain.value = 0.7; bus.connect(out);
-  const echo = ac.createDelay(1), back = ac.createGain(), dark = ac.createBiquadFilter(); // a big empty room, further away
-  echo.delayTime.value = 0.27; back.gain.value = 0.05 + 0.03 * L; dark.type = "lowpass"; dark.frequency.value = 1200; src.connect(echo); echo.connect(dark); dark.connect(back); back.connect(echo); back.connect(bus);
-  src.start(ac.currentTime + 0.1); setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 10000); return bus;
+  room.buffer = smileyRoom; wet.gain.value = 1; room.connect(wet); wet.connect(bus);
+  const ha = ([from, len], t, rate, vol, echo, dry = 1) => {
+    const s = ac.createBufferSource(), g = ac.createGain(), e = ac.createGain(), end = t + len / rate; s.buffer = smileySound;
+    s.playbackRate.setValueAtTime(rate * 1.03, t); s.playbackRate.linearRampToValueAtTime(rate * 0.95, end); // each one sags a little
+    g.gain.value = vol; s.connect(g); if (dry) { g.connect(bus); } e.gain.value = echo; g.connect(e); e.connect(room); s.start(t, from, len);
+  };
+  let t = ac.currentTime + 0.1, gap = o.gap; const t0 = t, [man, other] = SMILEY_HAS;
+  for (let i = 0; i < o.n; i++) {
+    const c = man[i], v = (i ? 0.95 - 0.4 * i / o.n : 0.8) * rnd(0.15), r = o.deep * rnd(0.03);
+    ha(c, t, r, v, o.room); if (o.two) ha(c, t + 0.018, r * 0.94, v * o.two, o.room); // two throats, not quite together
+    t += gap * rnd(0.12); gap *= 1.015;
+  }
+  if (o.far) other.forEach((c, i) => ha(c, t0 + 0.55 + i * 0.26, 0.5 + 0.06 * (SMILEY_MAX - L), o.far, 1, 0)); // only its echo reaches you
+  if (L >= 3) { t += 0.75 + Math.random() * 0.5; ha(man[1], t, o.deep * 0.88, 0.75, 0); if (L >= SMILEY_MAX) ha(man[3], t + 0.3, o.deep * 0.82, 0.85, 0); } // you thought he was done. No echo: right next to you
+  setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 9000); return bus;
 }
 const SMILEY_MOODS = [ // one per grin. [pitch, speed] for most of a line, then for the last word. Pitch under 0.5 sounds the same as 0.5 on Apple devices
   { say: [1.6, 1.12], end: [1.75, 1.05] },            // 0: bouncy and sweet
@@ -6820,7 +6815,7 @@ function smileyButton() {
   }
   smileyOn(0, 0, smileyTop(0, 0) + SMILEY_R + 0.4);
   { const tall = innerWidth < innerHeight, k = Math.max(1, smiley.goal / 8); tnt.off.set(0, 0, 0); controls.target.set(0, tall ? 0.5 * k : 3 * k, 0); camera.position.set((tall ? 8 : 10.5) * k, (tall ? 15 : 12) * k, (tall ? 19 : 20) * k); } // step back so he fits
-  beep(660, 0.12, 0.05, "triangle"); smileySay(SMILEY_LINES[0][0]);
+  smileyLoad(); beep(660, 0.12, 0.05, "triangle"); smileySay(SMILEY_LINES[0][0]);
 }
 function smileyPoke(ev, hit) { // did the tap land on him (and not on a block in front)?
   if (!smiley) return false;
