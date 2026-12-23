@@ -7146,7 +7146,7 @@ function openIdeas() {
 // ===========================================================================
 // COUNTING: how many visits, and how many times each game is played. Numbers only: no cookies, names, codes or ideas are
 // sent. The totals are on a private page at COUNT_CODE.goatcounter.com. Only the real website counts.
-// Open the site with #dontcount to stop counting one browser (and again to start counting it).
+// Open the site with #dontcount to stop counting one browser (safe to open again), #countme to start counting it.
 // ===========================================================================
 const COUNT_ON = true;
 const COUNT_CODE = "toytumblepark";
@@ -7164,9 +7164,9 @@ function countHit(path, title, isPlay) {
   } catch (e) { /* counting must never break a game */ }
 }
 function countVisit() {
-  if (location.hash === "#dontcount") {
+  if (location.hash === "#dontcount" || location.hash === "#countme") {
+    const off = location.hash === "#dontcount";
     try {
-      const off = localStorage.getItem("tba-dontcount") !== "1";
       if (off) localStorage.setItem("tba-dontcount", "1"); else localStorage.removeItem("tba-dontcount");
       setTimeout(() => toast(off ? "This browser won't be counted" : "This browser is counted again"), 1500);
     } catch (e) {}
