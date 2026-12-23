@@ -6649,10 +6649,10 @@ function smileyLaugh(ac, out, L) { // from grin 3 he goes quiet, then one more w
 const SMILEY_MOODS = [ // one per grin. [pitch, speed] for most of a line, then for the last word. Pitch under 0.5 sounds the same as 0.5 on Apple devices
   { say: [1.6, 1.12], end: [1.75, 1.05] },            // 0: bouncy and sweet
   { say: [1.35, 1.02], end: [1.1, 0.85] },            // 1: still nice... mostly
-  { say: [1.12, 0.92], end: [0.8, 0.66] },            // 2: something's off
-  { say: [0.88, 0.8], end: [0.6, 0.52], hum: 0.02 },  // 3: not friendly
-  { say: [0.68, 0.68], end: [0.5, 0.42], hum: 0.035, flip: 0.4 }, // 4: deep and slow, sometimes sweet again for a moment
-  { say: [0.5, 0.55], end: [0.5, 0.32], hum: 0.05, each: true },  // 5: one word at a time
+  { say: [1.12, 0.98], end: [0.8, 0.8] },             // 2: something's off
+  { say: [0.86, 0.96], end: [0.62, 0.74], hum: 0.02 }, // 3: not friendly
+  { say: [0.66, 0.94], end: [0.5, 0.7], hum: 0.035, flip: 0.4 }, // 4: deep, sometimes sweet again for a moment
+  { say: [0.5, 0.92], end: [0.5, 0.62], hum: 0.05 },  // 5: as deep as it goes. Never slow: waiting for him to finish isn't creepy (Kirin)
 ];
 function smileyHush(all) { // stops the hum (and the laugh)
   for (const g of all ? [smiley.hum, smiley.laugh] : [smiley.hum]) if (g) g.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
@@ -6680,8 +6680,7 @@ function smileySpeak(text, again) {
     lines.forEach((s, i) => {
       s = s.trim(); const cut = s.lastIndexOf(" "), end = i === lines.length - 1;
       const say = mood.flip && Math.random() < mood.flip && (i > 0 || !end) ? SMILEY_MOODS[0].say : [mood.say[0] + (L < 3 && i % 2 ? 0.12 : 0), mood.say[1]];
-      if (mood.each) { const w = s.split(" "); w.forEach((x, k) => part(x, end && k === w.length - 1 ? mood.end : mood.say)); }
-      else if (!end) part(s, say);
+      if (!end) part(s, say);
       else if (cut < 0) part(s, mood.end);
       else { part(s.slice(0, cut) + (L ? "," : ""), say); part(s.slice(cut + 1), mood.end); }
     });
