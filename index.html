@@ -4055,7 +4055,7 @@ function togetherHostReady() {
 function togetherGuestReady() {
   $("sheetHost").innerHTML = "";
   stopEverything(); resetRules(); clearArena();
-  Net.mirror = true;
+  Net.mirror = true; beepInit(); // so this screen can make sounds too
   $("home").classList.add("hidden");
   document.querySelectorAll(".inGameOnly").forEach(el => el.classList.remove("hidden"));
   controls.enabled = false;
@@ -4116,7 +4116,7 @@ function hostSnapshot() {
   const aim = aimGroup.visible ? [r2(aimGroup.position.x), r2(aimGroup.position.y), r2(aimGroup.position.z), r2(aimGroup.rotation.y), r2(shaft.scale.z), "#" + aimMat.color.getHexString()] : null;
   const lp = lineGeo.attributes.position, ln = fishLine.visible ? [lp.getX(0), lp.getY(0), lp.getZ(0), lp.getX(1), lp.getY(1), lp.getZ(1)].map(r2) : null;
   Net.send({ t: "snap", e, b: boards, bl, aim, ln, tm: r2(time), g: game, m: mode, bv: board.visible ? 1 : 0,
-    cam: [camera.position.x, camera.position.y, camera.position.z, controls.target.x, controls.target.y, controls.target.z].map(r2) }, false);
+    cam: [camera.position.x, camera.position.y, camera.position.z, controls.target.x, controls.target.y, controls.target.z, innerWidth / innerHeight].map(r2) }, false);
 }
 function onRemoteClick(m) {
   const root = m.where === "sheet" ? $("sheetHost") : m.where === "top" ? $("topBar") : $("bottom"), s = m.sel || {};
@@ -4206,7 +4206,9 @@ function mirrorFrame(dt) {
   const k = Math.min(1, dt * 15);
   for (const o of mirror.ents.values()) o.mesh.position.lerp(tmpA.set(o.t[0], o.t[1], o.t[2]), k);
   const s = mirror.snap;
-  if (s) { camera.position.lerp(tmpA.set(s.cam[0], s.cam[1], s.cam[2]), k); controls.target.lerp(tmpB.set(s.cam[3], s.cam[4], s.cam[5]), k); camera.lookAt(controls.target); }
+  if (s) {
+    const far = s.g === "tnt" && s.cam[6] ? Math.min(1.25, Math.max(1, Math.min(1.35, s.cam[6]) / (innerWidth / innerHeight))) : 1; tmpB.set(s.cam[3], s.cam[4], s.cam[5]);
+    camera.position.lerp(tmpA.set(s.cam[0], s.cam[1], s.cam[2]).sub(tmpB).multiplyScalar(far).add(tmpB), k); controls.target.lerp(tmpB.set(s.cam[3], s.cam[4], s.cam[5]), k); camera.lookAt(controls.target); }
   if (isAvatarGame(mirror.game) && mirror.mode === "play" && (mirror.stickT -= dt) <= 0) {
     mirror.stickT = 0.033; Net.send({ t: "stick", d: stickDir(0).map(r2) }, false);
   }
@@ -4255,6 +4257,7 @@ for (const [where, el] of [["sheet", $("sheetHost")], ["top", $("topBar")], ["bo
 function onNetMsg(m) {
   if (Net.role === "host") {
     if (m.t === "click") onRemoteClick(m);
+    else if (m.t === "run") { if (smiley) smileyRun(); }
     else if (m.t === "ptr" && remoteMay()) onRemotePointer(m);
     else if (m.t === "stick") Net.remoteStick = m.d;
     else if (m.t === "jump" && remoteMay()) raceJump();
@@ -6511,7 +6514,7 @@ function tntMirror(a) { // guest: draw what the host sent
 // He blinks around the sandbox, fills the screen for a moment, and at SMILEY_MAX he blocks it for good until you run away.
 // He only comes when you press his button. The glitches move slowly on purpose (no fast flashing), and "reduce motion" turns them off.
 const SMILEY_R = 1.5, SMILEY_MAX = 5, SMILEY_HOP = 0.5; // seconds between blinks (2 a second; never faster than 3, quick flashing can hurt people)
-let smiley = null;
+let smiley = null, smileyGone = 0;
 const smileyEl = {}, smileyArt = document.createElement("canvas"); smileyArt.width = smileyArt.height = 512;
 const SMILEY_LINES = [ // one list per smile size
   ["Hi! I'm Smiley!", "I like your building.", "Press the button. I'll be fine.", "I love it here."],
@@ -6577,26 +6580,29 @@ function smileyDom() {
   wrap.querySelector("#smileyOut").onclick = smileyRun;
 }
 function smileyRun() { // the way out always works, on both devices
-  const guest = Net.mirror; smileyOff(); if (guest) Net.stop(); goHome();
+  if (Net.mirror) { Net.send({ t: "run" }); smileyOff(); smileyGone = performance.now() + 1500; toast("You ran away!"); return; } // second screen: gone here at once, and the host takes everyone home
+  smileyOff(); goHome();
   setTimeout(() => toast("See you soon. :)"), 900);
 }
 function smileyOn(x, y, z) {
   smileyDom(); buildTntWorld();
   smiley = { x, y, z, lvl: 0, l: 0, tx: x, ty: y, roam: 5, blink: null, zip: 0, mesh: makeSmiley(), show: null, sayT: 0, idle: 8, hoverT: 0, goal: z, pop: 0, leave: 0, sendT: 0, last: "" };
-  scene.add(smiley.mesh);
+  scene.add(smiley.mesh); smileyLoad();
 }
 function smileyOff() {
   if (!smiley) return;
   smileyHush(true);
   scene.remove(smiley.mesh); smiley.mesh.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  if (hostSync && !Net.mirror) Net.send({ t: "smile", off: 1 });
   smiley = null; smileyEl.wrap.hidden = smileyEl.say.hidden = true; smileyEl.end.style.display = "none";
   try { speechSynthesis.cancel(); } catch (e) {}
 }
+const smileyAt = () => [r2(smiley.x), r2(smiley.y), r2(smiley.goal), smiley.lvl, smiley.show && smiley.show.kind === "stay" ? 1 : 0];
 function smileySay(text) {
   if (!smiley) return;
   smiley.sayT = 3.4; smileyEl.say.textContent = text; smiley.last = text;
-  if (Net.mirror) return; // only the host's device talks out loud
-  if (hostSync) Net.send({ t: "smile", say: text });
+  if (Net.mirror) { if (Net.transport === "online") smileySpeak(text); return; } // in the same room only one device talks
+  if (hostSync) Net.send({ t: "smile", a: smileyAt(), say: text });
   smileySpeak(text);
 }
 // His voice: a cheerful man, a bit too cheerful. He stops before the last word and says it low and slow. Only voices already on this
@@ -6695,9 +6701,9 @@ function smileyShow(kind) { // "glitch" = blinks around the sandbox, "fill" = fi
   r.addColorStop(0, "#ffdf5a"); r.addColorStop(1, "#f0b010"); c.clearRect(0, 0, S, S); c.fillStyle = r; c.beginPath(); c.arc(S / 2, S / 2, S * 0.49, 0, 7); c.fill();
   smileyFace(c, S, kind === "stay" ? 1 : Math.max(0.45, smiley.lvl / SMILEY_MAX));
   smileyEl.wrap.hidden = false; 
-  smileyEl.end.style.display = kind === "stay" ? "grid" : "none"; if (kind === "stay" && !Net.mirror) smileySpeak("This is my park now."); if (kind === "stay") smileyEl.end.querySelector("button").focus({ preventScroll: true });
+  smileyEl.end.style.display = kind === "stay" ? "grid" : "none"; if (kind === "stay" && (!Net.mirror || Net.transport === "online")) smileySpeak("This is my park now."); if (kind === "stay") smileyEl.end.querySelector("button").focus({ preventScroll: true });
   if (audioCtx) { beep(70, 0.5, 0.04, "sawtooth"); beep(74, 0.9, 0.04, "sawtooth"); }
-  if (hostSync && !Net.mirror) Net.send({ t: "smile", show: kind });
+  if (hostSync && !Net.mirror) Net.send({ t: "smile", a: smileyAt(), show: kind });
 }
 function smileyDrawScreen(dt) {
   const s = smiley.show, cv = smileyEl.canvas; s.t += dt;
@@ -6800,7 +6806,7 @@ function smileyUpdate(dt) { // host only: when he moves, talks and misbehaves
     s.idle = 9 + Math.random() * 7; smileyLine();
     if (s.lvl >= 2) s.after = { kind: s.lvl >= 3 && Math.random() < 0.35 ? "fill" : "glitch", t: 2.4 };
   }
-  if (hostSync && (s.sendT -= dt) <= 0) { s.sendT = 0.5; Net.send({ t: "smile", a: [r2(s.x), r2(s.y), r2(s.goal), s.lvl] }); }
+  if (hostSync && (s.sendT -= dt) <= 0) { s.sendT = 0.5; Net.send({ t: "smile", a: smileyAt() }); }
 }
 function smileyGrin() { // everything blew up... except him
   if (!smiley || smiley.lvl >= SMILEY_MAX) return;
@@ -6811,7 +6817,7 @@ function smileyGrin() { // everything blew up... except him
 function smileyButton() {
   if (smiley) {
     if (smiley.lvl >= 3 && !smiley.leave) { smiley.leave = 1; smileySay("No."); return; } // he goes if you ask twice
-    smileyOff(); if (hostSync) Net.send({ t: "smile", off: 1 }); return;
+    smileyOff(); return;
   }
   smileyOn(0, 0, smileyTop(0, 0) + SMILEY_R + 0.4);
   { const tall = innerWidth < innerHeight, k = Math.max(1, smiley.goal / 8); tnt.off.set(0, 0, 0); controls.target.set(0, tall ? 0.5 * k : 3 * k, 0); camera.position.set((tall ? 8 : 10.5) * k, (tall ? 15 : 12) * k, (tall ? 19 : 20) * k); } // step back so he fits
@@ -6832,9 +6838,10 @@ function smileyBump(b) { // flying blocks bounce off him
 }
 function smileyMirror(m) { // guest: do what the host's Smiley does
   if (m.off) { smileyOff(); return; }
+  if (performance.now() < smileyGone) return; // you just ran away
   if (m.a) { if (!smiley) smileyOn(m.a[0], m.a[1], m.a[2]); if (Math.hypot(m.a[0] - smiley.x, m.a[1] - smiley.y) > 1.5) smileyJump(m.a[0], m.a[1], m.a[2]); smiley.tx = m.a[0]; smiley.ty = m.a[1]; smiley.goal = m.a[2]; smiley.lvl = m.a[3]; }
   if (m.say) smileySay(m.say);
-  if (m.show) smileyShow(m.show);
+  if (m.show) smileyShow(m.show); else if (m.a && m.a[4] && !smiley.show) smileyShow("stay"); // also for a friend who joins late
 }
 addEventListener("keydown", (e) => { if (e.key === "Escape" && smiley && smiley.show && smiley.show.kind === "stay") smileyRun(); });
 function stopTnt() { if (!tnt) return; smileyOff(); camera.position.sub(tnt.off); tnt = null; tntDown.clear(); tntClearFx(); tntDraw([]); tntWorld.userData.ghost.visible = false; }
