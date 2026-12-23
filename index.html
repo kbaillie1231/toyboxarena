@@ -6587,6 +6587,7 @@ function smileyOn(x, y, z) {
 }
 function smileyOff() {
   if (!smiley) return;
+  smileyHush(true);
   scene.remove(smiley.mesh); smiley.mesh.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
   smiley = null; smileyEl.wrap.hidden = smileyEl.say.hidden = true; smileyEl.end.style.display = "none";
   try { speechSynthesis.cancel(); } catch (e) {}
@@ -6606,22 +6607,76 @@ function smileyVoice() {
   for (const n of SMILEY_VOICES) { const m = all.filter(v => new RegExp("\\b" + n + "\\b", "i").test(v.name)); if (m.length) return m.find(v => /premium|enhanced/i.test(v.name)) || m.find(v => /US/i.test(v.lang)) || m[0]; }
   return all.find(v => v.default) || all[0];
 }
+// His laugh, made from scratch: a throat (two buzzing tones a hair apart plus one an octave down) through mouth-shaped filters, with a
+// breath before every "heh". It drops in pitch and slows down, never the same twice. Then silence... and one more, when you think it's over.
+function smileyLaugh(ac, out, L) {
+  const c = L / SMILEY_MAX, T = ac.currentTime + 0.12, bus = ac.createGain(), dry = ac.createGain(), rnd = (a) => 1 + (Math.random() - 0.5) * a;
+  bus.gain.value = 0.95; dry.connect(bus); bus.connect(out);
+  const echo = ac.createDelay(1), back = ac.createGain(), dark = ac.createBiquadFilter(); // a big empty room
+  echo.delayTime.value = 0.19; back.gain.value = 0.25 + 0.2 * c; dark.type = "lowpass"; dark.frequency.value = 1100; dry.connect(echo); echo.connect(dark); dark.connect(back); back.connect(echo); back.connect(bus);
+  const noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const heh = (t, f0, len, vol, shut) => { // shut: 0 = open "hah", 1 = through his teeth, "hmh"
+    const env = ac.createGain(), end = t + len, puff = 0.05 + 0.03 * c;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(vol, t + 0.035); env.gain.setTargetAtTime(vol * 0.55, t + 0.05, len * 0.3); env.gain.setTargetAtTime(0, end - len * 0.3, len * 0.12); env.connect(dry);
+    for (const [f, q, g] of [[640 - 330 * shut, 7, 1], [1120 - 180 * shut, 9, 0.5 - 0.3 * shut], [2450, 11, 0.16]]) { // the shape of his mouth
+      const m = ac.createBiquadFilter(), mg = ac.createGain(); m.type = "bandpass"; m.frequency.setValueAtTime(f * 1.12, t); m.frequency.linearRampToValueAtTime(f * 0.9, end); m.Q.value = q; mg.gain.value = g * 2.2; m.connect(mg); mg.connect(env);
+      for (const [mult, v] of [[1, 0.5], [1.013, 0.35], [0.5, 0.15 + 0.4 * c]]) {
+        const o = ac.createOscillator(), og = ac.createGain(); o.type = "sawtooth"; og.gain.value = v;
+        o.frequency.setValueAtTime(f0 * mult * 1.12, t); for (let k = 1; k <= 6; k++) o.frequency.linearRampToValueAtTime(f0 * mult * (1.12 - 0.32 * k / 6) * rnd(0.05), t + len * k / 6);
+        o.connect(og); og.connect(m); o.start(t); o.stop(end + 0.25);
+      }
+    }
+    const n = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noise; n.loop = true; nf.type = "bandpass"; nf.frequency.value = 1500 - 500 * shut; nf.Q.value = 0.9; // the breath
+    ng.gain.setValueAtTime(0, t - puff); ng.gain.linearRampToValueAtTime(vol * 0.4, t); ng.gain.setTargetAtTime(vol * 0.08, t + 0.02, 0.05); ng.gain.setTargetAtTime(0, end - 0.02, 0.05);
+    n.connect(nf); nf.connect(ng); ng.connect(dry); n.start(t - puff, Math.random() * 0.5); n.stop(end + 0.3);
+  };
+  const n = 4 + Math.round(c * 3 + Math.random()); let t = T, gap = 0.2 * rnd(0.2), f = (165 - 45 * c) * rnd(0.1);
+  for (let i = 0; i < n; i++) { const last = i === n - 1; heh(t, f, last ? 0.5 + 0.5 * c : gap * 0.62, (0.5 + 0.5 * Math.sin((i + 1) / n * 2.6)) * rnd(0.2), i / n * 0.6); t += gap * rnd(0.15); gap *= 1.1 + 0.1 * c; f *= 0.93; }
+  if (L >= 3) heh(t + 1.3 + Math.random() * 0.8, f * 0.9, 0.35 + 0.3 * c, 0.55, 0.9);
+  setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 9000); return bus;
+}
+const SMILEY_MOODS = [ // one per grin. [pitch, speed] for most of a line, then for the last word. Pitch under 0.5 sounds the same as 0.5 on Apple devices
+  { say: [1.6, 1.12], end: [1.75, 1.05] },            // 0: bouncy and sweet
+  { say: [1.35, 1.02], end: [1.1, 0.85] },            // 1: still nice... mostly
+  { say: [1.12, 0.92], end: [0.8, 0.66] },            // 2: something's off
+  { say: [0.88, 0.8], end: [0.6, 0.52], hum: 0.02 },  // 3: not friendly
+  { say: [0.68, 0.68], end: [0.5, 0.42], hum: 0.035, flip: 0.4 }, // 4: deep and slow, sometimes sweet again for a moment
+  { say: [0.5, 0.55], end: [0.5, 0.32], hum: 0.05, each: true },  // 5: one word at a time
+];
+function smileyHush(all) { // stops the hum (and the laugh)
+  for (const g of all ? [smiley.hum, smiley.laugh] : [smiley.hum]) if (g) g.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+  smiley.hum = null; if (all) smiley.laugh = null;
+}
+function smileyHum(vol) { // two low notes that don't fit together, throbbing under his voice
+  const ac = audioCtx, g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+  g.gain.value = 0; g.gain.setTargetAtTime(vol, ac.currentTime, 0.4); lp.connect(g); g.connect(ac.destination);
+  for (const f of [98, 103.5, 147]) { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.connect(lp); o.start(); o.stop(ac.currentTime + 14); }
+  return g;
+}
 function smileySpeak(text, again) {
-  if (!smiley || !window.speechSynthesis) return;
+  if (!smiley) return;
+  const L = smiley.lvl, mood = SMILEY_MOODS[L], words = [], laughs = L >= 2 && (L >= SMILEY_MAX || Math.random() < 0.65);
+  const done = () => { if (!smiley || smiley.words !== words) return; smileyHush(); if (laughs && audioCtx) smiley.laugh = smileyLaugh(audioCtx, audioCtx.destination, L); };
   try {
-    const v = smileyVoice(); if (!v) { if (!again) setTimeout(() => smileySpeak(text, true), 400); return; } // some browsers load their voices late
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    const L = smiley.lvl; smiley.words = []; // kept here so the browser doesn't lose them half way
-    const part = (say, pitch, rate, who = v) => { const u = new SpeechSynthesisUtterance(say); u.voice = who; u.lang = who.lang; u.volume = 0.8; u.pitch = pitch; u.rate = rate; smiley.words.push(u); speechSynthesis.speak(u); };
+    const v = window.speechSynthesis && smileyVoice();
+    if (!v && !again) { setTimeout(() => smileySpeak(text, true), 400); return; } // some browsers load their voices late
+    if (v && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    smileyHush(true); smiley.words = words; // kept here so the browser doesn't lose them half way
+    if (audioCtx) [784, 659, 784, 622].slice(0, 2 + Math.min(2, L)).forEach((f, i) => setTimeout(() => { if (smiley) beep(f * (1 - L * 0.012 * i), 0.5, 0.018, "sine"); }, i * (260 + L * 60)));
+    if (!v) { done(); return; } // no voices on this device: just the laugh
+    const part = (say, [pitch, rate]) => { const u = new SpeechSynthesisUtterance(say); u.voice = v; u.lang = v.lang; u.volume = 0.9; u.pitch = pitch; u.rate = rate; words.push(u); };
     const lines = text.match(/[^.!?]+[.!?]*/g) || [text];
     lines.forEach((s, i) => {
-      s = s.trim(); const cut = s.lastIndexOf(" "), happy = 1.45 - L * 0.04 + (i % 2 ? 0.15 : 0), pace = 1.08 - L * 0.06; // sing-song: up, down, up
-      if (L < 1 || i < lines.length - 1 || cut < 0) part(s, happy, pace);
-      else { part(s.slice(0, cut) + ",", happy, pace); part(s.slice(cut + 1), Math.max(0.35, 0.95 - L * 0.12), Math.max(0.5, 0.8 - L * 0.06)); }
+      s = s.trim(); const cut = s.lastIndexOf(" "), end = i === lines.length - 1;
+      const say = mood.flip && Math.random() < mood.flip && (i > 0 || !end) ? SMILEY_MOODS[0].say : [mood.say[0] + (L < 3 && i % 2 ? 0.12 : 0), mood.say[1]];
+      if (mood.each) { const w = s.split(" "); w.forEach((x, k) => part(x, end && k === w.length - 1 ? mood.end : mood.say)); }
+      else if (!end) part(s, say);
+      else if (cut < 0) part(s, mood.end);
+      else { part(s.slice(0, cut) + (L ? "," : ""), say); part(s.slice(cut + 1), mood.end); }
     });
-    const jester = speechSynthesis.getVoices().find(o => o.localService && /^Jester/.test(o.name)); // Apple's giggling voice
-    if (L >= 2 && jester) part("Ha ha ha.", 0.9 - L * 0.08, 0.9 - L * 0.05, jester);
-    const tune = [784, 659, 784, 622]; if (audioCtx) tune.slice(0, 2 + Math.min(2, L)).forEach((f, i) => setTimeout(() => { if (smiley) beep(f * (1 - L * 0.012 * i), 0.5, 0.018, "sine"); }, i * (260 + L * 60)));
+    words[words.length - 1].onend = done;
+    if (mood.hum && audioCtx) smiley.hum = smileyHum(mood.hum);
+    for (const u of words) speechSynthesis.speak(u);
   } catch (e) {}
 }
 function smileyLine() { const l = SMILEY_LINES[smiley.lvl], o = l.filter(s => s !== smiley.last); smileySay((o.length ? o : l)[Math.floor(Math.random() * (o.length || l.length))]); }
