@@ -182,6 +182,7 @@ table.card td:last-child { text-align: right; font-weight: 700; }
 #curtain.on { opacity: 1; pointer-events: auto; }
 .inGameOnly.hidden { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .toast, .home, #curtain, .gcard { transition: none; } .sheet .panel.pop { animation: none; } }
+#lockScreen[hidden] { display: none !important; } /* the page makes every canvas display:block, which beats [hidden] */
 </style>
 
 <div id="stage"></div>
@@ -283,8 +284,8 @@ const TWISTS = [
   { id: "windy", word: "Windy", name: "Windy", desc: "A steady wind pushes every shot.", color: "#6b7f92", games: ["golf", "coins", "skee", "blast", "rush", "splat"],
     apply: () => { const a = Math.random() * Math.PI * 2; WIND = [Math.cos(a) * 1.6, Math.sin(a) * 1.6]; } },
   { id: "rocket", word: "Rocket", name: "Rocket putts", desc: "Shots go 60% faster.", color: "#ff3b3b", games: ["golf", "coins", "potato"], apply: () => { SHOT_MULT = 1.6; } },
-  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds.", clash: "Only 2 seconds to find your color.", dom: "Only 15 seconds to set up your dominoes.", snow: "One hit and you're out.", marble: "Just 1 race. Make it count!" }, color: "#1d2b3a", games: ["golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump", "clash", "dom", "snow", "marble"],
-    apply: () => { MARBLE_RACES = 1; SNOW_HITS = 1; DOM_BUILD = 15; CLASH_CALL = 2; BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
+  { id: "short", word: "Sudden-Death", name: "Sudden death", desc: { lock: "One miss and you live here now.", golf: "Only 4 strokes, then you're out.", blast: "Just 15 seconds each.", rush: "Only 1 life for the whole team.", splat: "Just 30 seconds each.", race: "Finish in 45 seconds or you're out.", pitch: "Next goal wins.", bowl: "Only 3 frames.", koth: "Only 25 seconds on the hill.", fish: "The shortest round: 3 minutes.", coins: "Only 3 shots each.", potato: "One pop and it's over.", skee: "Only 5 balls each.", dig: "Just 45 seconds to dig.", street: "Only 8 seconds to hop forward.", bump: "One life and 30 seconds.", sand: "The tide comes after just 5 seconds.", clash: "Only 2 seconds to find your color.", dom: "Only 15 seconds to set up your dominoes.", snow: "One hit and you're out.", marble: "Just 1 race. Make it count!" }, color: "#1d2b3a", games: ["lock", "golf", "blast", "rush", "splat", "race", "pitch", "bowl", "koth", "fish", "coins", "potato", "skee", "dig", "street", "sand", "bump", "clash", "dom", "snow", "marble"],
+    apply: () => { LOCK_HEARTS = 1; MARBLE_RACES = 1; SNOW_HITS = 1; DOM_BUILD = 15; CLASH_CALL = 2; BUMP_TIME = 30; BUMP_LIVES = 1; SAND_BUILD = 5; HURRY_TIME = 8; DIG_TIME = 45; SKEE_BALLS = 5; COIN_SHOTS = 3; POTATO_POPS = 1; MAX_STROKES = 4; BLAST_TIME = 15; LIVES = 1; SPLAT_TIME = 30; RACE_LIMIT = 45; GOALS_TO_WIN = 1; BOWL_FRAMES = 3; KOTH_TIME = 25; FISH_TIME = 180; } },
   { id: "speedy", word: "Speedy", name: "Speedy targets", desc: "Targets pop up and drop twice as fast.", color: "#ffd23f", games: ["blast"], apply: () => { TARGET_SPEED = 1.9; } },
   { id: "big", word: "Big-Target", name: "Big targets", desc: "Targets are easier to hit.", color: "#5ccf4f", games: ["blast"], apply: () => { TARGET_SIZE = 1.5; } },
   { id: "rapid", word: "Rapid-Fire", name: "Rapid fire", desc: "The blaster fires three times as fast.", color: "#ff8a3d", games: ["blast", "rush", "splat"], apply: () => { FIRE_COOLDOWN = 0.07; } },
@@ -307,12 +308,14 @@ const TWISTS = [
   { id: "giants", word: "Giants", name: "Land of giants", desc: "10 giant dominoes instead of 3.", color: "#0a78e0", games: ["dom"], apply: () => { DOM_GIANTS = 10; } },
   { id: "bigsnow", word: "Giant-Snowballs", name: "Giant snowballs", desc: "Huge snowballs that smash forts twice as fast.", color: "#7fc8f8", games: ["snow"], apply: () => { SNOW_BIG = 2; } },
   { id: "snowday", word: "Snow-Day", name: "Snow day", desc: "40 snow blocks to build with.", color: "#bfe6ff", games: ["snow"], apply: () => { SNOW_BLOCKS = 40; } },
+  { id: "fastlock", word: "Hyper", name: "Hyper spark", desc: "The spark is 30% faster.", color: "#ff5a2a", games: ["lock"], apply: () => { LOCK_SPEED = 1.3; } },
+  { id: "cheater", word: "Cheating", name: "Super cheater", desc: "Smiley uses all his tricks from the first tap.", color: "#6b4a9c", games: ["lock"], apply: () => { LOCK_CHEAT = 20; } },
   { id: "bigboom", word: "Big-Boom", name: "Big booms", desc: "All TNT is way stronger.", color: "#d4281c", games: ["tnt"], apply: () => { TNT_BOOM = 1.6; } },
   { id: "box", word: "Big-Box", name: "Big box of dominoes", desc: "80 dominoes instead of 50.", color: "#ff6b5b", games: ["dom"], apply: () => { DOM_COUNT = 80; } },
   { id: "hop", word: "Super-Jump", name: "Super jump", desc: "Jumps go way higher and further.", color: "#3fbf55", games: ["race"], apply: () => { JUMP_MULT = 1.5; } },
 ];
 function resetRules() {
-  MARBLE_RACES = 3; MARBLE_NUDGES = 3; TNT_BOOM = 1;
+  MARBLE_RACES = 3; MARBLE_NUDGES = 3; TNT_BOOM = 1; LOCK_HEARTS = 6; LOCK_SPEED = 1; LOCK_CHEAT = 0;
   BALL_R = 0.15; G = 9.8; FRICTION = 1; BOUNCE = 1; WIND = [0, 0]; SHOT_MULT = 1; MAX_STROKES = 10;
   BLAST_TIME = 30; FIRE_COOLDOWN = 0.22; TARGET_SPEED = 1; TARGET_SIZE = 1; ROBOT_SPEED = 1; ROBOT_COUNT = 1; LIVES = 3;
   AVATAR_SPEED = 1; FRICTION_AV = 1; BOT_COUNT = 3; SPLAT_TIME = 60; RACE_LIMIT = 90; GOALS_TO_WIN = 3; PITCH_BALL_R = 0.45; JUMP_MULT = 1;
@@ -858,6 +861,7 @@ const GAMES = {
   dom: { name: "Domino Topple", needs: "start", needLabel: "at least 8 flat floor tiles" },
   marble: { name: "Marble Run", needs: "goal", needLabel: "a hole joined to the tee by a track" },
   tnt: { name: "TNT Sandbox", needs: "", needLabel: "" },
+  lock: { name: "Smiley's Lock", needs: "", needLabel: "" },
   skee: { name: "Skee Blast", needs: "start", needLabel: "some tiles at least 5 m from the tee" },
 };
 // Mini-golf, Coin Dash and Hot Potato Golf all putt balls with the same physics and controls.
@@ -866,7 +870,7 @@ function validity(g = game) {
   let starts = 0, goals = 0, targets = 0, nets = 0;
   for (const p of grid.values()) { if (p.type === "start") starts++; if (p.type === "goal") goals++; if (p.type === "target") targets++; if (p.type === "net") nets++; }
   if (g === "pitch") return { starts, goals, targets, nets, need: nets >= 2 ? 1 : 0, ok: nets >= 2, noTee: true };
-  if (g === "fish" || g === "dig" || g === "street" || g === "sand" || g === "snow" || g === "tnt") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
+  if (g === "fish" || g === "dig" || g === "street" || g === "sand" || g === "snow" || g === "tnt" || g === "lock") return { starts, goals, targets, nets, need: 1, ok: true, noTee: true };
   if (g === "skee") { const st = findStart(), ok = !!st && skeeRingCells(st).length >= 3; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok: ok && starts === 1 }; }
   if (g === "dom") { const ok = [...grid.values()].filter(p => DOM_OK.includes(p.type)).length >= 8; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
   if (g === "clash") { const ok = grid.size >= 12; return { starts, goals, targets, nets, need: ok ? 1 : 0, ok, noTee: true }; }
@@ -897,6 +901,7 @@ function startPlay() {
   if (game === "dom") return startDom();
   if (game === "snow") return startSnow();
   if (game === "tnt") return startTnt();
+  if (game === "lock") return startLock();
   if (game === "marble") return startMarble();
   if (game === "street") return startStreet();
   if (game === "coins") return startCoins();
@@ -2616,6 +2621,7 @@ function splatThrowKey() { // Space in Splat Tag: throw at the nearest robot (le
 }
 function keyAction() {
   if (Net.mirror) { // Play Together guest: send it like a tap on the right side, the host does the action
+    if (mirror.game === "lock" && mirror.mode === "play") { lockGuestTap(); return; }
     if (!isAvatarGame(mirror.game) || mirror.mode !== "play") return;
     const ev = { clientX: innerWidth * 0.9, clientY: innerHeight / 2, pointerId: 999 };
     guestPointer("down", ev); guestPointer("up", ev); return;
@@ -2629,6 +2635,8 @@ function keyAction() {
   else if (game === "bump") { beepInit(); bumpYouBoost(); }
   else if (game === "snow") { beepInit(); snowThrowKey(); }
   else if (game === "marble") { beepInit(); marbleYouNudge(); }
+  else if (maze) { beepInit(); mazeShoot(); }
+  else if (game === "lock") { if (localMay()) { beepInit(); lockTap(); } }
   else if (game === "tnt" && tnt) { beepInit(); if (!smileyBlocks()) tntBoom(); }
 }
 addEventListener("keydown", (e) => {
@@ -3025,7 +3033,7 @@ function stopAvatarGames() {
   if (splat) { removeAvatar(splat.you); splat.bots.forEach(removeAvatar); splat.shots.forEach(s => scene.remove(s.mesh)); splat = null; }
   if (race) { removeAvatar(race.you); race = null; }
   if (pitch) { pitch.members.flat().forEach(removeAvatar); scene.remove(pitch.ball.mesh); pitch = null; }
-  stopDig(); stopStreet(); stopSand(); stopBump(); stopClash(); stopDom(); stopSnow(); stopTnt();
+  stopDig(); stopStreet(); stopSand(); stopBump(); stopClash(); stopDom(); stopSnow(); stopTnt(); stopLock();
 }
 
 // Pointer handling for the character games (called from the canvas listeners first).
@@ -3202,6 +3210,8 @@ canvas.addEventListener("pointerdown", ev => {
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("down", ev); return; }
   if (mode === "play" && game === "tnt") { tntPointer("down", ev); return; }
+  if (maze) { mazePointer("down", ev); return; }
+  if (mode === "play" && game === "lock") { if (!ev.remote && (ev.pointerType !== "mouse" || ev.button === 0)) { beepInit(); lockTap(); } return; }
   if (mode === "play" && game === "sand") { sandTap(ev); return; }
   if (mode === "play" && game === "dom") { domPointer("down", ev); return; }
   if (mode === "play" && game === "marble") { if (ev.pointerType !== "mouse" || ev.button === 0) { beepInit(); marbleYouNudge(); } return; }
@@ -3222,6 +3232,7 @@ canvas.addEventListener("pointermove", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("move", ev); return; }
+  if (maze) { mazePointer("move", ev); return; }
   if (mode === "play" && game === "tnt") { tntPointer("move", ev); return; }
   if (mode === "play" && game === "sand") return;
   if (mode === "play" && game === "dom") { domPointer("move", ev); return; }
@@ -3239,6 +3250,7 @@ canvas.addEventListener("pointerup", ev => {
   if (Net.online && !(ev.remote ? remoteMay() : localMay())) { if (ev.remote) ev.stopImmediatePropagation(); return; }
   if (ev.remote) ev.stopImmediatePropagation(); // keep remote taps away from the host's camera controls
   if (mode === "play" && game === "fish") { fishPointer("up", ev); return; }
+  if (maze) { mazePointer("up", ev); return; }
   if (mode === "play" && game === "tnt") { tntPointer("up", ev); return; }
   if (mode === "play" && game === "sand") return;
   if (mode === "play" && game === "dom") { domPointer("up", ev); return; }
@@ -3264,7 +3276,7 @@ function releaseAim() { // let go of a drag-back: putt, bowl or lob (a tiny drag
 // Switching windows or a right-click menu in the middle of a drag: drop the aim instead of leaving it stuck to the cursor.
 addEventListener("blur", () => { if (aiming) { aiming = null; down = null; controls.enabled = true; aimGroup.visible = false; } });
 canvas.addEventListener("contextmenu", (ev) => { if (mode === "play") ev.preventDefault(); });
-canvas.addEventListener("pointercancel", (ev) => { if (Net.mirror) { guestPointer("up", ev); return; } if (mode === "play" && game === "tnt") tntPointer("cancel", ev); if (isAvatarGame()) avatarPointer("up", ev); if (mode === "play" && game === "dom") domPointer("up", ev); aiming = null; down = null; if (!(mode === "play" && (isAvatarGame() || game === "sand" || game === "dom"))) controls.enabled = true; aimGroup.visible = false; });
+canvas.addEventListener("pointercancel", (ev) => { if (Net.mirror) { guestPointer("up", ev); return; } if (maze) { mazePointer("up", ev); return; } if (mode === "play" && game === "tnt") tntPointer("cancel", ev); if (isAvatarGame()) avatarPointer("up", ev); if (mode === "play" && game === "dom") domPointer("up", ev); aiming = null; down = null; if (!(mode === "play" && (isAvatarGame() || game === "sand" || game === "dom"))) controls.enabled = true; aimGroup.visible = false; });
 
 const controls = new THREE.OrbitControls(camera, canvas);
 controls.target.set(0, 0, 0);
@@ -3306,10 +3318,10 @@ function toast(msg) {
 function setMode(m) {
   mode = m;
   board.visible = m === "build"; cursor.visible = false;
-  controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee" || game === "sand" || game === "dom" || game === "marble")); // these games steer the camera themselves
+  controls.enabled = !(m === "play" && (isAvatarGame() || game === "bowl" || game === "fish" || game === "skee" || game === "sand" || game === "dom" || game === "marble" || game === "lock")); // these games steer the camera themselves
   showBeach((game === "fish" || game === "dig" || game === "sand") && m !== "build");
   showSnow(game === "snow" && m !== "build");
-  showTnt(game === "tnt" && m !== "build");
+  showTnt(game === "tnt" && m !== "build"); showLock(game === "lock" && m !== "build");
   kerbsDirty = true;
   const off = camera.position.clone().sub(controls.target);
   const shooter = game === "blast" || game === "rush";
@@ -3477,6 +3489,12 @@ function renderHud() {
     bottom.innerHTML = `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}🏁 ${s.best} · 🪙 ${s.coins} · ${"❤️".repeat(Math.max(0, s.lives))} · <span style="color:${hurry <= 10 ? "var(--warn)" : "var(--ink)"}">⏰ ${hurry}s</span>${powers.length ? " " + powers.join(" ") : ""}</div>${hint(hurry <= 10 && s.running ? "Hurry! Hop forward to a new row!" : ctl("Left thumb: hop · tap the right side: hop forward · hop into bushes, fridges and cupboards to search", "WASD or arrow keys: hop · Space: hop forward · hop into bushes, fridges and cupboards to search"))}</div>`;
     return;
   }
+  if (mode === "play" && game === "lock") {
+    top.innerHTML = chips(p => p.score);
+    const cur = players[turn];
+    bottom.innerHTML = cur && slock && !maze ? `<div class="bar" style="flex-direction:column"><div class="panel" style="font-weight:700">${players.length > 1 ? esc(PLAYER_NAMES[cur.i]) + " · " : ""}${LOCK_NEED - slock.left} in a row · <span aria-label="${slock.hearts} hearts left">${"❤️".repeat(slock.hearts)}${"🖤".repeat(Math.max(0, LOCK_HEARTS - slock.hearts))}</span></div>${hint(`Tap when the spark is on the gold keyhole. ${LOCK_NEED} in a row opens the lock!`)}</div>` : "";
+    return;
+  }
   if (mode === "play" && game === "skee") {
     top.innerHTML = chips(p => p.score);
     const cur = players[turn];
@@ -3596,7 +3614,7 @@ function sheet(html, wire) {
   wire(host, close);
 }
 
-const GAME_ICON = { tnt: "🧨", golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲", snow: "❄️", marble: "🔮" };
+const GAME_ICON = { lock: "🔒", tnt: "🧨", golf: "⛳", blast: "🎯", rush: "🤖", splat: "💦", race: "🏁", pitch: "⚽", bowl: "🎳", koth: "👑", fish: "🎣", coins: "🪙", potato: "🥔", skee: "🏀", dig: "🏖️", street: "🚗", sand: "🏰", bump: "💥", clash: "🎨", dom: "🎲", snow: "❄️", marble: "🔮" };
 const GAME_HOWTO = {
   golf: "Drag back from your ball to putt. Fewest strokes wins.",
   blast: "Tap targets as they pop up. Most points in 30 seconds wins.",
@@ -3617,6 +3635,7 @@ const GAME_HOWTO = {
   snow: "Build a fort out of snow blocks, then have a snowball fight with the robots. Tall walls hide you, but snowballs chip them away! Most robots splatted wins.",
   bump: "Steer your bumper car and boost into the robot cars to knock them off the rink. There are no rails, so don't fall off yourself!",
   sand: "Stack buckets of sand into walls, then the tide comes in. Protect your flag tower from the waves. Most waves survived wins.",
+  lock: "Smiley locked you in! Tap when the spark is on the gold keyhole. Do it 15 times in a row to get out. Every miss starts you over and makes Smiley creepier, and he cheats. After 6 misses you wake up in his dark maze, and the only way out is to destroy him!",
   skee: "Drag back and let go to lob the ball into the rings. Higher, smaller rings score more. 9 balls each.",
   potato: "One ball has the ticking potato. Putt into another ball to pass it before it pops! Fewest pops wins.",
 };
@@ -3744,6 +3763,12 @@ function showResults() {
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].best} rows crossed!`;
     table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${p.best} rows · ${p.coins} coins${p.finds.length ? " · " + p.finds.map(id => POWERS[id].icon).join("") : ""}</span></td><td>${p.score}</td></tr>`).join("");
     again = "Hop again";
+  } else if (game === "lock") {
+    const rows = [...players].sort((a, b) => lockRank(b) - lockRank(a)), top1 = rows[0], best = Math.max(top1.best || 0, lockRank(top1));
+    const miss = (n) => `${n} miss${n === 1 ? "" : "es"}`;
+    head = rows.length > 1 ? (lockRank(rows[0]) === lockRank(rows[1]) ? "It's a tie!" : esc(PLAYER_NAMES[top1.i]) + (top1.out || top1.beat ? " escaped!" : " wins!")) : top1.out || top1.beat ? "You escaped!" : "Now you live here!";
+    table = rows.map(p => `<tr><td>${chip(p)} <span style="color:var(--muted);font-size:13px">${miss(p.missed)}${rows.length === 1 ? ` · record: ${best >= 90 ? "out with " + miss(100 - best) : best > 20 ? `beat Smiley with ${best - 20} HP left` : best + " in a row"}` : ""}</span></td><td>${p.out ? "Got out 🔓" : p.beat ? `Destroyed Smiley 💥 ${p.hpLeft} HP left` : p.score + " in a row"}</td></tr>`).join("");
+    again = "Try to escape again";
   } else if (game === "skee") {
     const rows = [...players].sort((a, b) => b.score - a.score);
     head = rows.length > 1 ? (rows[0].score === rows[1].score ? "It's a tie!" : esc(PLAYER_NAMES[rows[0].i]) + " wins!") : `${rows[0].score} points!`;
@@ -3804,10 +3829,10 @@ function showResults() {
     <table class="card">${table}</table>
     <div class="bar">
       <button class="btn" id="againBtn">${again}</button>
-      <button class="btn primary" id="randomBtn">${twisted ? "New random game" : `New random ${game === "golf" ? "hole" : game === "blast" ? "range" : "map"}`}</button>
+      <button class="btn primary" id="randomBtn"${game === "lock" && !twisted ? " hidden style='display:none'" : ""}>${twisted ? "New random game" : `New random ${game === "golf" ? "hole" : game === "blast" ? "range" : "map"}`}</button>
     </div>
     <div class="bar">
-      <button class="btn" id="rebuildBtn">Edit this arena</button>
+      <button class="btn" id="rebuildBtn"${game === "lock" ? " style='display:none'" : ""}>Edit this arena</button>
       <button class="btn" id="homeBtn2">All games</button>
     </div>`, (h, close) => {
     h.querySelector("#againBtn").onclick = () => { close(); startPlay(); };
@@ -4193,7 +4218,7 @@ function onSnap(s) {
   time = s.tm; board.visible = !!s.bv;
   showBeach((s.g === "fish" || s.g === "dig" || s.g === "sand") && s.m !== "build");
   showSnow(s.g === "snow" && s.m !== "build");
-  showTnt(s.g === "tnt" && s.m !== "build");
+  showTnt(s.g === "tnt" && s.m !== "build"); showLock(s.g === "lock" && s.m !== "build");
   const lm = beach && beach.userData.leafMat, seeThrough = s.g === "dig" && s.m === "play";
   if (beach) sandPalm(s.g === "sand" && s.m === "play"); // match the host's see-through palms
   const clashing = s.g === "clash" && s.m === "play"; // Color Clash draws its own floor
@@ -4213,13 +4238,14 @@ function mirrorFrame(dt) {
     mirror.stickT = 0.033; Net.send({ t: "stick", d: stickDir(0).map(r2) }, false);
   }
 }
-function clearMirror() { for (const o of mirror.ents.values()) scene.remove(o.mesh); mirror.ents.clear(); mirror.snap = null; mirror.game = mirror.mode = null; blaster.visible = false; aimGroup.visible = false; }
+function clearMirror() { for (const o of mirror.ents.values()) scene.remove(o.mesh); mirror.ents.clear(); mirror.snap = null; mirror.game = mirror.mode = null; stopLock(); showLock(false); blaster.visible = false; aimGroup.visible = false; }
 function onUI(u) {
   if (u.home) { guestWait(true); $("sheetHost").innerHTML = ""; return; }
   guestWait(false);
   $("sheetHost").innerHTML = u.sheet; $("topBar").innerHTML = u.top; $("bottom").innerHTML = u.bottom;
 }
 function guestPointer(type, ev) {
+  if (mirror.game === "lock" && mirror.mode === "play") { if (type === "down") lockGuestTap(); return; } // your own timing counts
   const r = canvas.getBoundingClientRect();
   ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -4257,6 +4283,7 @@ for (const [where, el] of [["sheet", $("sheetHost")], ["top", $("topBar")], ["bo
 function onNetMsg(m) {
   if (Net.role === "host") {
     if (m.t === "click") onRemoteClick(m);
+    else if (m.t === "lockTap") { if (game === "lock" && mode === "play" && remoteMay() && turnDevice() === "guest") lockTap(m); }
     else if (m.t === "run") { if (smiley) smileyRun(); }
     else if (m.t === "ptr" && remoteMay()) onRemotePointer(m);
     else if (m.t === "stick") Net.remoteStick = m.d;
@@ -4269,6 +4296,7 @@ function onNetMsg(m) {
     else if (m.t === "tnt") tntMirror(m.a);
     else if (m.t === "tntfx") tntBlastFx(...m.a);
     else if (m.t === "smile") smileyMirror(m);
+    else if (m.t === "lock") lockMirror(m);
     else if (m.t === "burst") burst(...m.a);
   }
 }
@@ -6614,7 +6642,7 @@ function smileyVoice() {
   return all.find(v => v.default) || all[0];
 }
 // His laugh: two real people laughing (free recordings, see CLAUDE.md), cut into single "ha"s in laugh.wav. Playing them one by one means
-// each grin can make them deeper without making the laugh slow (Kirin: slow isn't creepy). The man is him; the other one laughs far away.
+// each grin can make them deeper without making the laugh slow (player feedback: slow isn't creepy). The man is him; the other one laughs far away.
 const SMILEY_HAS = [[[0.0, 0.21], [0.22, 0.17], [0.4, 0.21], [0.6199, 0.17], [0.7999, 0.21], [1.0199, 0.19], [1.2199, 0.24], [1.4698, 0.19], [1.6698, 0.24], [1.9198, 0.29]], [[2.2198, 0.23], [2.4597, 0.22], [2.6897, 0.28], [2.9797, 0.21], [3.1997, 0.23], [3.4396, 0.27]]]; // [start, length] of each "ha": the man, then the other one
 const SMILEY_LAUGHS = { // deep: 1 = as recorded, 0.5 = an octave down. gap = seconds between "ha"s. room = echo. two = a second throat. far = the other laugh
   2: { deep: 0.98, gap: 0.19, n: 7, room: 0.12, two: 0, far: 0 },
@@ -6653,11 +6681,12 @@ const SMILEY_MOODS = [ // one per grin. [pitch, speed] for most of a line, then 
   { say: [1.12, 0.98], end: [0.8, 0.8] },             // 2: something's off
   { say: [0.86, 0.96], end: [0.62, 0.74], hum: 0.02 }, // 3: not friendly
   { say: [0.66, 0.94], end: [0.5, 0.7], hum: 0.035, flip: 0.4 }, // 4: deep, sometimes sweet again for a moment
-  { say: [0.5, 0.92], end: [0.5, 0.62], hum: 0.05 },  // 5: as deep as it goes. Never slow: waiting for him to finish isn't creepy (Kirin)
+  { say: [0.5, 0.92], end: [0.5, 0.62], hum: 0.05 },  // 5: as deep as it goes. Never slow: waiting for him to finish isn't creepy (the player)
 ];
+const smileyWho = () => smiley || (slock && slock.act); // whose voice it is: TNT's Smiley or the lock
 function smileyHush(all) { // stops the hum (and the laugh)
-  for (const g of all ? [smiley.hum, smiley.laugh] : [smiley.hum]) if (g) g.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
-  smiley.hum = null; if (all) smiley.laugh = null;
+  for (const g of all ? [smileyWho().hum, smileyWho().laugh] : [smileyWho().hum]) if (g) g.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+  smileyWho().hum = null; if (all) smileyWho().laugh = null;
 }
 function smileyHum(vol) { // two low notes that don't fit together, throbbing under his voice
   const ac = audioCtx, g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
@@ -6666,15 +6695,15 @@ function smileyHum(vol) { // two low notes that don't fit together, throbbing un
   return g;
 }
 function smileySpeak(text, again) {
-  if (!smiley) return;
-  const L = smiley.lvl, mood = SMILEY_MOODS[L], words = [], laughs = L >= 2 && (L >= SMILEY_MAX || Math.random() < 0.65);
-  const done = () => { if (!smiley || smiley.words !== words) return; smileyHush(); if (laughs && audioCtx) smiley.laugh = smileyLaugh(audioCtx, audioCtx.destination, L); };
+  if (!smileyWho()) return;
+  const L = smileyWho().lvl, mood = SMILEY_MOODS[L], words = [], laughs = L >= 2 && (L >= SMILEY_MAX || Math.random() < 0.65);
+  const done = () => { if (!smileyWho() || smileyWho().words !== words) return; smileyHush(); if (laughs && audioCtx) smileyWho().laugh = smileyLaugh(audioCtx, audioCtx.destination, L); };
   try {
     const v = window.speechSynthesis && smileyVoice();
     if (!v && !again) { setTimeout(() => smileySpeak(text, true), 400); return; } // some browsers load their voices late
     if (v && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
-    smileyHush(true); smiley.words = words; // kept here so the browser doesn't lose them half way
-    if (audioCtx) [784, 659, 784, 622].slice(0, 2 + Math.min(2, L)).forEach((f, i) => setTimeout(() => { if (smiley) beep(f * (1 - L * 0.012 * i), 0.5, 0.018, "sine"); }, i * (260 + L * 60)));
+    smileyHush(true); smileyWho().words = words; // kept here so the browser doesn't lose them half way
+    if (audioCtx) [784, 659, 784, 622].slice(0, 2 + Math.min(2, L)).forEach((f, i) => setTimeout(() => { if (smileyWho()) beep(f * (1 - L * 0.012 * i), 0.5, 0.018, "sine"); }, i * (260 + L * 60)));
     if (!v) { done(); return; } // no voices on this device: just the laugh
     const part = (say, [pitch, rate]) => { const u = new SpeechSynthesisUtterance(say); u.voice = v; u.lang = v.lang; u.volume = 0.9; u.pitch = pitch; u.rate = rate; words.push(u); };
     const lines = text.match(/[^.!?]+[.!?]*/g) || [text];
@@ -6686,7 +6715,7 @@ function smileySpeak(text, again) {
       else { part(s.slice(0, cut) + (L ? "," : ""), say); part(s.slice(cut + 1), mood.end); }
     });
     words[words.length - 1].onend = done;
-    if (mood.hum && audioCtx) smiley.hum = smileyHum(mood.hum);
+    if (mood.hum && audioCtx) smileyWho().hum = smileyHum(mood.hum);
     for (const u of words) speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -7144,6 +7173,538 @@ function openIdeas() {
 }
 
 // ===========================================================================
+// SMILEY'S LOCK (player idea): Smiley's face is the lock. A spark races round the ring; tap when it's on the glowing gold spot.
+// Each hit turns the spark around. 15 hits in a row opens the lock and Smiley floats out and drifts away. A miss starts the
+// count again and makes him creepier; after 6 misses you end up in SMILEY'S MAZE (below). The spark speeds up during a streak and Smiley cheats:
+// after 4 hits the spot can jump away, after 8 he can add a fake spot, after 12 the spot can slide.
+// After 4 misses he spins counterclockwise inside the lock.
+// Drawn on its own 2D canvas on top of the (empty) arena. Play Together: every spot is fully decided when it appears, so both
+// screens move by themselves and only hits and misses are sent. On the guest's turn the guest's own timing counts.
+// Nothing may flash quickly here (see SMILEY).
+// ===========================================================================
+const LOCK_NEED = 15, LOCK_OUT = 5.8; // hits in a row to open it; seconds Smiley takes to drift away
+let LOCK_HEARTS = 6, LOCK_SPEED = 1, LOCK_CHEAT = 0, slock = null, slockView = null;
+const LOCK_TOL = 0.215;
+const lockPace = (streak) => (1.85 + streak * 0.07) * LOCK_SPEED; // radians a second
+const LOCK_SAY = {
+  start: ["You're locked in here with me.", "I swallowed the key.", "Nobody leaves. Let's play."],
+  open: ["You did it. Fifteen.", "Oh. It's open.", "You really want to leave me?"],
+  bye: [["Bye bye! That was fun!", "Wheee! See you!"], ["Goodbye. For now.", "I'll be around."], ["I know where you live.", "Leave the door open for me."]],
+  miss: [["Oopsie!", "So close!"], ["Missed me.", "Too slow."], ["Almost. That's my favorite word.", "Ha. No."], ["You wanted to stay.", "Your hands are shaking."], ["Good. Stay.", "I knew you'd miss."]],
+  fake: ["That was MY tooth.", "Wrong one. I made that one."],
+  over: ["Now you live here.", "Stay with me.", "See you tomorrow. And the day after."],
+};
+const lockPick = (list) => { const o = list.filter(s => !slock || s !== slock.said); return o[Math.floor(Math.random() * o.length)] || list[0]; };
+const lockLvl = (missed) => Math.min(SMILEY_MAX, missed); // every miss makes him creepier
+const lockMine = () => !slock || !Net.online || deviceOf((players[turn] || { i: 0 }).i) === "host"; // host side: is it this screen's turn?
+function lockBest(n) { let b = 0; try { b = +localStorage.getItem("tba-lock15") || 0; if (n > b) localStorage.setItem("tba-lock15", n); } catch (e) {} return b; }
+const lockRank = (p) => p.out ? 100 - p.missed : p.beat ? 20 + p.hpLeft : p.score; // opening the lock beats escaping the maze (more HP is better), and that beats any streak
+
+function lockDom() {
+  if (slockView) return slockView;
+  const cv = document.createElement("canvas"); cv.id = "lockScreen"; cv.setAttribute("aria-hidden", "true");
+  cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none"; cv.hidden = true; canvas.after(cv);
+  const face = document.createElement("canvas"); face.width = face.height = 512;
+  return slockView = { cv, face, drawn: -1, l: 0, bits: [], trail: [], pop: 0, shake: 0, open: 0, t: 0 };
+}
+function showLock(on) { if (!on && !slockView) return; const v = lockDom(); v.cv.hidden = !on; if (on) lockDraw(0); }
+function stopLock() { stopMaze(); if (!slock) return; if (slock.act && audioCtx) smileyHush(true); try { speechSynthesis.cancel(); } catch (e) {} slock = null; if (slockView) { slockView.bits = []; slockView.trail = []; slockView.l = 0; } }
+function lockState() { return { phase: "wait", t: 0, a: -Math.PI / 2, dir: 1, dist: 2, speed: lockPace(0), hop: null, fake: null, slide: 0, missed: 0, left: LOCK_NEED, hearts: LOCK_HEARTS, seq: 0, say: "", sayT: 0, said: "", hold: false, act: { lvl: 0, words: null, hum: null, laugh: null } }; }
+function startLock() {
+  stopAvatarGames();
+  for (const pl of players) scene.remove(pl.mesh);
+  players = []; for (let i = 0; i < playerCount; i++) players.push({ i, score: 0, missed: 0, out: false, done: false, mesh: new THREE.Group() });
+  turn = 0; lockBegin(); setMode("play"); renderHud();
+}
+function lockBegin() { // a new player steps up
+  stopLock(); beepInit(); slock = lockState(); smileyLoad(); try { speechSynthesis.getVoices(); } catch (e) {}
+  lockNext(); lockSay(lockPick(LOCK_SAY.start)); lockSend(); renderHud();
+  if (players.length > 1) toast(`${PLAYER_NAMES[players[turn].i]}, ${LOCK_NEED} in a row to get out!`);
+}
+function lockNext() { // where the next spot is, and how Smiley will cheat with it. All decided now
+  const s = slock, cheat = LOCK_NEED - s.left + LOCK_CHEAT, r = Math.random; s.speed = lockPace(LOCK_NEED - s.left); s.fake = s.hop = null; s.slide = 0;
+  s.dist = Math.max(0.75, s.speed * 0.42) + r() * 2.1;
+  if (cheat >= 4 && r() < 0.35 && s.dist > 1.3) { const at = 0.55 + r() * 0.4; s.hop = { at, to: at + Math.max(0.8, s.speed * 0.55) + r() * 0.9 }; } // always leaves time to react
+  else if (cheat >= 8 && r() < 0.4 && s.dist > 1.5) s.fake = s.dist * (0.35 + r() * 0.25);
+  else if (cheat >= 12 && r() < 0.4) s.slide = (r() < 0.5 ? -1 : 1) * 0.35;
+}
+function lockSay(text) {
+  const s = slock; s.say = s.said = text; s.sayT = 2.8;
+  if (!Net.mirror || Net.transport === "online") smileySpeak(text);
+}
+function lockSend(beat) {
+  if (!hostSync || Net.mirror || !slock) return;
+  const { phase, a, dir, dist, speed, hop, fake, slide, missed, left, hearts, seq, say, t } = slock;
+  Net.send({ t: "lock", beat: beat ? 1 : 0, s: { phase, a, dir, dist, speed, hop, fake, slide, missed, left, hearts, seq, say, t, guest: lockMine() ? 0 : 1 } });
+}
+function lockMirror(m) { // guest: what the host decided
+  const old = slock, s = m.s; if (m.beat && old && old.seq === s.seq) return; // nothing new: keep moving smoothly
+  const talk = !old || (s.say && (s.say !== old.say || s.seq !== old.seq && s.phase !== "go" && s.phase !== old.phase));
+  slock = { ...lockState(), ...s, sayT: old ? old.sayT : 0, said: old ? old.said : "" }; if (old) slock.act = old.act; slock.act.lvl = lockLvl(s.missed);
+  if (!old) smileyLoad();
+  if (old && s.seq !== old.seq) { if (s.phase === "miss" || s.phase === "over") lockFx("miss"); else if (s.phase === "open") lockFx("open"); else if (s.phase === "go" && s.left < old.left) lockFx("hit"); }
+  if (talk && s.say) lockSay(s.say);
+}
+function lockTap(remote) { // the host's screen, or { d, k, q } from the guest's
+  const s = slock; if (!s) return;
+  if (s.phase === "wait") { if (s.t > 0.25) { s.phase = "go"; s.seq++; lockSend(); renderHud(); } return; }
+  if (s.phase !== "go") return;
+  if (remote) { if (remote.q !== s.seq || !isFinite(remote.d)) return; const d = Math.max(-4, Math.min(6.3, +remote.d)); s.a += s.dir * (s.dist - d); s.dist = d; if (remote.k) s.fake = 0; else s.fake = null; }
+  if (Math.abs(s.dist) <= LOCK_TOL) lockHit(); else lockMiss(s.fake != null && Math.abs(s.fake) <= LOCK_TOL);
+}
+function lockHit() {
+  const s = slock, pl = players[turn]; s.left--; s.seq++; s.hold = false; pl.score = Math.max(pl.score, LOCK_NEED - s.left); lockFx("hit");
+  if (s.left > 0) { s.dir = -s.dir; lockNext(); }
+  else { s.phase = "open"; s.t = 0; s.hop = s.fake = null; pl.out = pl.done = true; pl.best = lockBest(lockRank(pl)); lockFx("open"); lockSay(lockPick(LOCK_SAY.open)); }
+  lockSend(); renderHud();
+}
+function lockMiss(fake) {
+  const s = slock, pl = players[turn]; s.hearts--; s.missed++; pl.missed++; s.act.lvl = lockLvl(s.missed); s.seq++; s.phase = s.hearts > 0 ? "miss" : "over"; s.t = 0; s.hold = false; lockFx("miss");
+  lockSay(lockPick(s.phase === "over" ? LOCK_SAY.over : fake ? LOCK_SAY.fake : LOCK_SAY.miss[Math.min(4, s.missed - 1)]));
+  if (s.phase === "over") { pl.done = true; pl.best = lockBest(lockRank(pl)); }
+  lockSend(); renderHud();
+}
+function lockMove(dt) { // both screens
+  const s = slock; s.t += dt; s.sayT -= dt;
+  if (s.phase !== "go" || s.hold) return;
+  const step = s.speed * dt; s.a += s.dir * step; s.dist -= step;
+  if (s.fake != null) s.fake -= step;
+  if (s.slide && s.dist > 0.5) s.dist += s.slide * dt;
+  if (s.hop && s.dist <= s.hop.at) { s.dist = s.hop.to; s.hop = null; lockFx("hop"); }
+}
+function updateLock(dt) { // host
+  if (maze) { updateMaze(dt); return; }
+  if (slock && mode === "play") {
+    lockMove(dt); const s = slock, mine = lockMine();
+    if (s.phase === "go" && s.dist < -LOCK_TOL - (mine ? 0 : s.speed * 0.6)) lockMiss(false); // it went past (a friend's tap gets time to arrive)
+    else if (s.phase === "open" && s.t > 2.9 && !s.bye) { s.bye = true; lockSay(lockPick(LOCK_SAY.bye[Math.min(2, Math.ceil(s.missed / 2))])); lockSend(); }
+    else if (s.phase === "miss" && s.t > 1.5) { s.phase = "wait"; s.t = 0; s.seq++; s.left = LOCK_NEED; s.a = -Math.PI / 2; s.dir = Math.random() < 0.5 ? 1 : -1; lockNext(); lockSend(); renderHud(); }
+    else if ((s.phase === "over" && s.t > 3 || s.phase === "open" && s.t > LOCK_OUT) && !s.ended) {
+      s.ended = true; if (s.phase === "over" && !Net.online) { startMaze(); return; } // out of hearts: into the dark maze
+      const next = players.findIndex(p => !p.done);
+      if (next < 0) showResults(); else { turn = next; lockBegin(); }
+    }
+    if ((s.beat = (s.beat || 0) + dt) > 1) { s.beat = 0; lockSend(true); }
+  }
+  lockDraw(dt);
+}
+function lockGuestFrame(dt) {
+  if (mirror.game !== "lock" || mirror.mode === "build") { if (slock) stopLock(); return; }
+  if (mirror.mode !== "play") { if (slock) stopLock(); } else if (slock) {
+    lockMove(dt); if (slock.guest && slock.phase === "go" && !slock.hold && slock.dist < -LOCK_TOL) lockGuestTap(); // it went past me
+  }
+  lockDraw(dt);
+}
+function lockGuestTap() {
+  const s = slock; if (!s || !s.guest || s.hold) return; beepInit();
+  if (s.phase === "go") s.hold = true; else if (s.phase !== "wait") return; // stop right there until the host answers
+  Net.send({ t: "lockTap", d: s.dist, k: s.fake != null && Math.abs(s.fake) <= LOCK_TOL ? 1 : 0, q: s.seq });
+}
+function lockFx(kind) {
+  const v = lockDom(), s = slock, calm = smileyCalm();
+  if (kind === "hit") {
+    v.pop = 1; const k = LOCK_NEED - s.left; beep(420 + k * 28, 0.09, 0.07, "triangle"); beep(840 + k * 56, 0.05, 0.03, "sine");
+    for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, p = 0.25 + Math.random() * 0.6; v.bits.push({ a: s.a, r: 1, vx: Math.cos(a) * p, vy: Math.sin(a) * p, x: 0, y: 0, t: 0, c: i % 2 ? "#ffe27a" : "#ffffff" }); }
+  } else if (kind === "hop") { beep(900, 0.07, 0.04, "sawtooth"); beep(500, 0.1, 0.03, "sawtooth"); v.trail = []; }
+  else if (kind === "open") { v.open = 0.001; [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.14, 0.06, "triangle"), 90 * i)); }
+  else { v.shake = calm ? 0 : 1; beep(120, 0.4, 0.08, "sawtooth"); beep(92, 0.5, 0.06, "sawtooth"); }
+}
+function lockDraw(dt) {
+  const v = lockDom(), s = slock; if (v.cv.hidden) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, cv = v.cv;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext("2d"), R = Math.min(W * 0.36, H * 0.235), T = R * 0.24; v.t += dt; // T = how thick the ring is
+  const want = !s ? 0.12 : s.phase === "over" ? 1 : lockLvl(s.missed) / SMILEY_MAX, free = !!s && s.phase === "open";
+  v.l += (want - v.l) * Math.min(1, dt * 2.2); v.bg = (v.bg || 0) + ((free ? 0 : v.l) - (v.bg || 0)) * Math.min(1, dt * (free ? 0.8 : 6)); // it gets light outside when he leaves
+  v.pop = Math.max(0, v.pop - dt * 5); v.shake = Math.max(0, v.shake - dt * 2.2);
+  if (v.open) v.open = s && s.phase === "open" ? Math.min(1, v.open + dt * 3) : 0;
+  const mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * v.bg)), rgb = (a) => `rgb(${a})`;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = W / 2 + Math.sin(v.t * 38) * v.shake * R * 0.05, cy = H * 0.5;
+  const bg = c.createRadialGradient(cx, cy, R * 0.4, cx, cy, Math.max(W, H) * 0.75); bg.addColorStop(0, rgb(mix([190, 230, 250], [92, 52, 120]))); bg.addColorStop(1, rgb(mix([110, 180, 225], [18, 9, 34]))); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.lineCap = "round"; c.lineJoin = "round";
+  // the shackle: pops up when the lock opens
+  const sw = R * 0.62, lift = (v.open ? 1 - (1 - v.open) ** 3 : 0) * R * 0.3, top = cy - R * 1.32 - lift;
+  const arch = () => { c.beginPath(); c.moveTo(cx - sw, cy - R * 0.75 - lift); c.lineTo(cx - sw, top); c.arc(cx, top, sw, Math.PI, 0); c.lineTo(cx + sw, v.open ? top + R * 0.1 : cy - R * 0.75); };
+  arch(); c.strokeStyle = "#1d2b3a"; c.lineWidth = R * 0.24; c.stroke(); arch(); c.strokeStyle = rgb(mix([196, 208, 220], [120, 116, 140])); c.lineWidth = R * 0.17; c.stroke();
+  // how many to go
+  c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.font = `400 ${Math.round(R * 0.62 * (1 + v.pop * 0.12))}px "Lilita One", sans-serif`; c.shadowColor = "rgba(0,0,0,.3)"; c.shadowOffsetY = R * 0.03 * dpr;
+  c.fillText(s ? (s.phase === "open" ? "🔓" : String(s.left)) : "", cx, top - R * 0.14); c.shadowColor = "transparent"; c.shadowOffsetY = 0;
+  // the ring
+  c.beginPath(); c.arc(cx, cy, R, 0, 7); c.strokeStyle = "#0f1822"; c.lineWidth = T * 1.35; c.stroke(); c.strokeStyle = rgb(mix([40, 62, 86], [44, 22, 58])); c.lineWidth = T; c.stroke();
+  // Smiley, leaning toward the spark
+  const fr = R - T * 0.95, look = s && s.phase === "go" ? 1 : 0; v.look = (v.look || 0) + (look - (v.look || 0)) * Math.min(1, dt * 4);
+  const fx = cx + Math.cos(s ? s.a : 0) * R * 0.025 * v.look, fy = cy + Math.sin(s ? s.a : 0) * R * 0.025 * v.look + Math.sin(v.t * 1.6) * R * 0.01, size = fr * 2 * (1 + v.pop * 0.03);
+  if (Math.abs(v.drawn - v.l) > 0.004) {
+    v.drawn = v.l; const f = v.face.getContext("2d"), S = 512, g = f.createRadialGradient(S * 0.42, S * 0.36, S * 0.05, S / 2, S / 2, S * 0.5); g.addColorStop(0, "#ffdf5a"); g.addColorStop(1, "#f0b010");
+    f.clearRect(0, 0, S, S); f.fillStyle = g; f.beginPath(); f.arc(S / 2, S / 2, S * 0.495, 0, 7); f.fill(); smileyFace(f, S, v.l);
+  }
+  let gx = fx, gy = fy, gs = size, gr = Math.sin(v.t * 0.7) * 0.12 * v.l;
+  const whirl = s && s.missed >= 4 ? (smileyCalm() ? 0.35 : s.missed >= 5 ? 2.2 : 1.5) : 0; // counterclockwise, eases in; radians a second
+  v.whirl = (v.whirl || 0) + (whirl - (v.whirl || 0)) * Math.min(1, dt * 1.5);
+  if (!s || s.missed < 4) v.spin = 0; else v.spin = ((v.spin || 0) - v.whirl * dt) % (Math.PI * 2);
+  gr += v.spin;
+  if (free) { // Smiley floats out of the lock and drifts away. Light shines through the hole he leaves
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, fr); g.addColorStop(0, "#fffbe6"); g.addColorStop(1, "#ffe48a"); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, fr, 0, 7); c.fill();
+    const u = Math.max(0, s.t - 0.8), k = Math.min(1, u / (LOCK_OUT - 1.1)), out = Math.min(1, u / 0.9), pop = out * out * (3 - 2 * out);
+    gx += (Math.sin(u * 1.5) * R * 0.32 + W * 0.12 * k) * pop; gy -= (H * 0.5 + R) * k ** 1.8 - Math.sin(u * 2.3) * R * 0.05 * pop; gs *= (1 + 0.14 * pop) * (1 - 0.55 * k); gr += Math.sin(u * 1.1) * 0.3 * pop;
+  }
+  c.save(); c.translate(gx, gy); c.rotate(gr); c.drawImage(v.face, -gs / 2, -gs / 2, gs, gs); c.restore();
+  if (s) {
+    const at = (a, r = R) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    const spot = (a, real) => { const [x, y] = at(a), r = T * 0.46;
+      if (real) { const g = c.createRadialGradient(x, y, 0, x, y, r * 2.1); g.addColorStop(0, "rgba(255,214,70,.75)"); g.addColorStop(1, "rgba(255,214,70,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.1, 0, 7); c.fill(); }
+      c.fillStyle = real ? "#ffd23f" : "#b9b29c"; c.strokeStyle = real ? "#fff6cf" : "#6d675a"; c.lineWidth = T * 0.07; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "#1c1005"; if (real) { c.beginPath(); c.arc(x, y - r * 0.18, r * 0.26, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - r * 0.12, y); c.lineTo(x + r * 0.12, y); c.lineTo(x + r * 0.22, y + r * 0.5); c.lineTo(x - r * 0.22, y + r * 0.5); c.fill(); } // a keyhole
+      else { c.strokeStyle = "#1c1005"; c.lineWidth = T * 0.09; c.beginPath(); c.moveTo(x - r * 0.35, y - r * 0.35); c.lineTo(x + r * 0.35, y + r * 0.35); c.moveTo(x + r * 0.35, y - r * 0.35); c.lineTo(x - r * 0.35, y + r * 0.35); c.stroke(); } };
+    if (s.phase !== "open" && s.phase !== "over") { if (s.fake != null && s.fake > -1) spot(s.a + s.dir * s.fake, false); spot(s.a + s.dir * s.dist, true); }
+    // the spark and its tail
+    if (s.phase === "go" && !s.hold) { v.trail.push([s.a, v.t]); } v.trail = v.trail.filter(p => v.t - p[1] < 0.22);
+    for (const [a, t] of v.trail) { const k = 1 - (v.t - t) / 0.22, [x, y] = at(a); c.globalAlpha = 0.45 * k; c.fillStyle = "#ff7a2a"; c.beginPath(); c.arc(x, y, T * 0.3 * k, 0, 7); c.fill(); } c.globalAlpha = 1;
+    if (!free) { const [x0, y0] = at(s.a, R - T * 0.62), [x1, y1] = at(s.a, R + T * 0.62); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = "#7a1c08"; c.lineWidth = T * 0.34; c.stroke(); c.strokeStyle = "#ff5a2a"; c.lineWidth = T * 0.24; c.stroke(); c.strokeStyle = "#fff1c4"; c.lineWidth = T * 0.08; c.stroke(); }
+    for (const b of v.bits) { b.t += dt; b.x += b.vx * dt * R; b.y += b.vy * dt * R; const [x, y] = at(b.a); c.globalAlpha = Math.max(0, 1 - b.t / 0.5); c.fillStyle = b.c; c.beginPath(); c.arc(x + b.x, y + b.y, T * 0.12, 0, 7); c.fill(); } c.globalAlpha = 1; v.bits = v.bits.filter(b => b.t < 0.5);
+    // what he says, and what to do
+    const label = s.sayT > 0 ? s.say : "", y = cy + R * 1.34; let fs = Math.min(24, W * 0.055);
+    if (label) { c.font = `700 ${fs}px "Baloo 2", sans-serif`; let w = c.measureText(label).width; if (w > W - 56) { fs *= (W - 56) / w; c.font = `700 ${fs}px "Baloo 2", sans-serif`; w = W - 56; } const bw = w + 30, bh = fs * 1.7; c.fillStyle = "#fff"; c.beginPath(); c.moveTo(cx - 9, y - bh / 2 + 2); c.lineTo(cx, y - bh / 2 - 10); c.lineTo(cx + 9, y - bh / 2 + 2); c.fill(); lockPill(c, W / 2 - bw / 2, y - bh / 2, bw, bh, bh / 2.4); c.fill(); c.fillStyle = "#1d2b3a"; c.fillText(label, W / 2, y + 1); }
+    else if (s.phase === "wait") { c.font = `400 ${fs * 1.15}px "Lilita One", sans-serif`; c.fillStyle = "#fff"; c.globalAlpha = 0.75 + 0.25 * Math.sin(v.t * 3); c.fillText(s.guest === 0 && Net.mirror || !Net.mirror && !lockMine() ? "Your friend's turn" : "Tap to start", cx, y); c.globalAlpha = 1; }
+  }
+}
+function lockPill(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function lockThumb() { // the card picture, drawn by the game itself
+  const cv = document.createElement("canvas"); cv.width = 640; cv.height = 360; const c = cv.getContext("2d"), l = 0.5, R = 118, x = 320, y = 212;
+    const g = c.createRadialGradient(x, y, 40, x, y, 380); g.addColorStop(0, "#8f7fc4"); g.addColorStop(1, "#2c1c4e"); c.fillStyle = g; c.fillRect(0, 0, 640, 360); c.lineCap = "round";
+    for (const [w, col] of [[30, "#1d2b3a"], [21, "#b4b9cc"]]) { c.beginPath(); c.moveTo(x - 72, y - 80); c.lineTo(x - 72, y - 112); c.arc(x, y - 112, 72, Math.PI, 0); c.lineTo(x + 72, y - 80); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+    c.beginPath(); c.arc(x, y, R, 0, 7); c.strokeStyle = "#0f1822"; c.lineWidth = 38; c.stroke(); c.strokeStyle = "#33304f"; c.lineWidth = 28; c.stroke();
+    const f = document.createElement("canvas"); f.width = f.height = 512; const k = f.getContext("2d"); k.fillStyle = "#f7c226"; k.beginPath(); k.arc(256, 256, 254, 0, 7); k.fill(); smileyFace(k, 512, l); c.drawImage(f, x - 92, y - 92, 184, 184);
+    c.fillStyle = "#ffd23f"; c.strokeStyle = "#fff6cf"; c.lineWidth = 3; c.beginPath(); c.arc(x + R * 0.9, y - R * 0.44, 14, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - (R - 17) * 0.8, y - (R - 17) * 0.6); c.lineTo(x - (R + 17) * 0.8, y - (R + 17) * 0.6); c.strokeStyle = "#ff5a2a"; c.lineWidth = 9; c.stroke();
+  return cv.toDataURL("image/jpeg", 0.85);
+}
+
+// ===========================================================================
+// SMILEY'S MAZE (player idea): lose all 6 hearts at the lock and you wake up in a dark maze. The only way out is to destroy Smiley.
+// The numbers: you 55 HP, Smiley 65 HP, the blaster does 5 damage and 2 knockback, Smiley does 7 damage every 7 seconds with an
+// unknown weapon, tiny glowing potions give 4 HP, red poison takes 5 HP. Secret walls slide open into shortcuts. When he's destroyed a
+// bright white opening appears behind him: walk into it. First person, in its own scene (`maze.scene`), drawn instead of the normal one.
+// Fair play: his attack needs to SEE you. His eyes glow for a second first, so ducking round a corner makes him miss.
+// Only on the device's own screen: with Play Together connected the maze is skipped. No quick flashing here (see SMILEY).
+// ===========================================================================
+const MAZE_N = 9, MAZE_C = 3, MAZE_H = 3, MAZE_HP = 55, MAZE_BOSS = 65, MAZE_GUN = 5, MAZE_KNOCK = 2, MAZE_HIT = 7, MAZE_EVERY = 7, MAZE_WARN = 1.1;
+const MAZE_HEAL = 4, MAZE_POISON = 5, MAZE_POTIONS = 14, MAZE_REDS = 8, MAZE_SECRETS = 4, MAZE_COOL = 0.55, MAZE_R = 0.34;
+const MAZE_SAY = {
+  start: ["Welcome home.", "Let's play hide and seek. I'm seeking.", "Nobody has ever left."],
+  blink: ["Behind you. Maybe.", "Come and find me.", "You're getting lost. Good.", "I know every wall in here."],
+  hit: ["Did that hurt? What was it?", "You'll never guess what I used.", "I have lots more of those."],
+  miss: ["Stop hiding.", "I almost had you."],
+  end: ["Oh... but I was smiling."],
+};
+let maze = null; const mazeEl = {};
+const mazeDirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+function mazeDom() {
+  if (mazeEl.wrap) return;
+  const w = document.createElement("div"); w.id = "mazeHud"; w.hidden = true;
+  const st = document.createElement("style"); st.textContent = `
+#mazeHud { position: fixed; inset: 0; pointer-events: none; z-index: 6; font-family: var(--body); color: #fff; overflow: hidden; }
+#mazeHud[hidden] { display: none; }
+#mazeHud .bars { position: absolute; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 70px); display: flex; gap: 10px; justify-content: space-between; }
+#mazeHud .hp { flex: 1; max-width: 300px; font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; }
+#mazeHud .hp i { display: block; height: 12px; border-radius: 9px; background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.55); overflow: hidden; margin-top: 2px; }
+#mazeHud .hp i b { display: block; height: 100%; width: 100%; transition: width .25s; }
+#mazeHud .veil { position: absolute; inset: 0; opacity: 0; }
+#mazeHud .cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border: 2px solid rgba(255,255,255,.75); border-radius: 50%; }
+#mazeHud .cross.on { border-color: #ffd23f; border-width: 4px; margin: -13px; }
+#mazeHud .say { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 124px); transform: translateX(-50%); background: #fff; color: #1d2b3a; font-weight: 700; font-size: 17px; border-radius: 14px; padding: 6px 14px; width: max-content; max-width: calc(100vw - 40px); text-align: center; }
+#mazeHud .msg { position: absolute; left: 50%; top: 35%; transform: translate(-50%, -50%); font: 400 clamp(20px, 6vw, 34px) var(--display); text-align: center; width: calc(100vw - 32px); text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity .3s; }
+#mazeHud button { position: absolute; pointer-events: auto; touch-action: none; border: 0; border-radius: 50%; font: 700 16px var(--body); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.4); cursor: pointer; }
+#mazeHud button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+#mazeHud .shoot { right: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); width: 104px; height: 104px; background: #ff5a2a; font-size: 20px; }
+#mazeHud .pick { right: 128px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: 84px; height: 84px; background: #46506a; line-height: 1.1; }
+#mazeHud .pick.good { background: #1f9d57; } #mazeHud .pick.bad { background: #b3202c; }
+#mazeHud .stick { position: absolute; width: 110px; height: 110px; margin: -55px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); left: 84px; bottom: calc(env(safe-area-inset-bottom, 0px) + 30px); margin-bottom: 0; }
+#mazeHud .stick b { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(255,255,255,.4); }`;
+  document.head.append(st);
+  w.innerHTML = `<div class="veil dark" style="background:#05030a"></div><div class="veil hurt" style="background:radial-gradient(circle, rgba(120,0,160,0) 30%, rgba(120,0,160,.85))"></div><div class="veil white" style="background:#fff"></div>
+    <div class="bars"><div class="hp you"><span></span><i><b style="background:#4ade80"></b></i></div><div class="hp him"><span></span><i><b style="background:#ffd23f"></b></i></div></div>
+    <div class="cross"></div><div class="say" hidden></div><div class="msg" role="status"></div><div class="stick" aria-hidden="true"><b></b></div>
+    <button class="pick" type="button">Pick up</button><button class="shoot" type="button">Shoot</button>`;
+  document.body.append(w); mazeEl.wrap = w;
+  for (const k of ["dark", "hurt", "white", "you", "him", "cross", "say", "msg", "stick", "pick", "shoot"]) mazeEl[k] = w.querySelector("." + k);
+  const press = (el, on, off) => { el.addEventListener("pointerdown", e => { e.preventDefault(); beepInit(); on(); }); if (off) for (const n of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(n, off); el.addEventListener("contextmenu", e => e.preventDefault()); el.addEventListener("click", e => { if (e.detail === 0) on(); }); }; // detail 0: pressed with a keyboard or screen reader
+  press(mazeEl.shoot, () => { if (maze) { maze.fire = true; mazeShoot(); } }, () => { if (maze) maze.fire = false; });
+  press(mazeEl.pick, () => mazePick());
+}
+addEventListener("keydown", e => { if (maze && e.code === "KeyE" && !e.repeat && !$("sheetHost").innerHTML) mazePick(); });
+
+// ---- building it ----
+const mazeKey = (i, j) => j * MAZE_N + i, mazeIn = (i, j) => i >= 0 && j >= 0 && i < MAZE_N && j < MAZE_N;
+function mazeCarve() { // open[] has "cell>cell" for every way through
+  const open = new Set(), seen = new Set([0]), st = [[0, 0]], join = (a, b) => { open.add(a + ">" + b); open.add(b + ">" + a); };
+  while (st.length) {
+    const [i, j] = st[st.length - 1], o = mazeDirs.filter(([a, b]) => mazeIn(i + a, j + b) && !seen.has(mazeKey(i + a, j + b)));
+    if (!o.length) { st.pop(); continue; }
+    const [a, b] = o[Math.floor(Math.random() * o.length)]; join(mazeKey(i, j), mazeKey(i + a, j + b)); seen.add(mazeKey(i + a, j + b)); st.push([i + a, j + b]);
+  }
+  for (let k = 0; k < 7; k++) { const i = rint(0, MAZE_N - 1), j = rint(0, MAZE_N - 1), [a, b] = mazeDirs[rint(0, 3)]; if (mazeIn(i + a, j + b)) join(mazeKey(i, j), mazeKey(i + a, j + b)); } // a few loops, so you can get away
+  return { open, join };
+}
+function mazeFlood(open, from) { // steps from one cell to every other
+  const d = new Array(MAZE_N * MAZE_N).fill(-1), q = [from]; d[from] = 0;
+  for (const c of q) { const i = c % MAZE_N, j = (c - i) / MAZE_N; for (const [a, b] of mazeDirs) if (mazeIn(i + a, j + b)) { const n = mazeKey(i + a, j + b); if (d[n] < 0 && open.has(c + ">" + n)) { d[n] = d[c] + 1; q.push(n); } } }
+  return d;
+}
+const mazeCell = (x, z) => mazeKey(Math.max(0, Math.min(MAZE_N - 1, Math.round(x / MAZE_C))), Math.max(0, Math.min(MAZE_N - 1, Math.round(z / MAZE_C))));
+const mazeAt = (c) => [(c % MAZE_N) * MAZE_C, Math.floor(c / MAZE_N) * MAZE_C];
+function mazeTex(secret) { // old toy bricks. A secret wall has a small scratched smiley on it
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#2c2836"; g.fillRect(0, 0, 256, 256); let n = 7; const r = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < 8; y++) for (let x = -1; x < 4; x++) { const v = 70 + r() * 26; g.fillStyle = `rgb(${v + 12},${v},${v + 26})`; g.fillRect(x * 64 + (y % 2) * 32 + 2, y * 32 + 2, 60, 28); }
+  if (secret) { g.strokeStyle = "#ffe27a"; g.globalAlpha = 0.34; g.lineWidth = 1.6; g.lineCap = "round"; g.beginPath(); g.arc(128, 144, 9, 0, 7); g.stroke(); g.beginPath(); g.arc(128, 145, 5, 0.4, 2.7); g.stroke(); for (const s of [-3, 3]) { g.beginPath(); g.moveTo(128 + s, 139.5); g.lineTo(128 + s, 142); g.stroke(); } } // small and faint: you have to look for it
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function mazeGlow() { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), a = g.createRadialGradient(32, 32, 0, 32, 32, 32); a.addColorStop(0, "rgba(255,255,255,1)"); a.addColorStop(0.35, "rgba(255,255,255,.35)"); a.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = a; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
+
+function startMaze() {
+  stopMaze(); mazeDom(); clearSticks(); smileyLoad();
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 60), { open, join } = mazeCarve();
+  sc.background = new THREE.Color("#06040c"); sc.fog = new THREE.Fog("#06040c", 3, 15); sc.add(cam);
+  const m = maze = { scene: sc, cam, open, join, boxes: [], secrets: [], items: [], x: 0, z: 0, yaw: 0, pitch: 0, hp: MAZE_HP, cool: 0, fire: false, bob: 0, kick: 0, t: 0, found: 0, hurt: 0, msgT: 0, sayT: 0, phase: "fight", endT: 0, stick: null, look: null, shots: [], bits: [], seen: false };
+  // walls: every closed edge between cells, plus the outside
+  const wallMat = new THREE.MeshStandardMaterial({ map: mazeTex(false), roughness: 0.95 }), L = MAZE_C - 0.3, spots = [], far = MAZE_N - 1;
+  const edge = (i, j, a, b) => ({ x: (i + a / 2) * MAZE_C, z: (j + b / 2) * MAZE_C, across: a !== 0, from: [i, j], to: [i + a, j + b] });
+  for (let i = 0; i < MAZE_N; i++) for (let j = 0; j < MAZE_N; j++) for (const [a, b] of mazeDirs) {
+    const inside = mazeIn(i + a, j + b); if (inside && (a < 0 || b < 0)) continue;
+    if (!inside || !open.has(mazeKey(i, j) + ">" + mazeKey(i + a, j + b))) spots.push({ ...edge(i, j, a, b), inside });
+  }
+  // secret shortcuts: walls between places that are a long walk apart
+  const far2 = (e) => mazeFlood(open, mazeKey(...e.from))[mazeKey(...e.to)];
+  const cand = spots.filter(e => e.inside).map(e => [far2(e) + Math.random() * 4, e]).filter(([d]) => d >= 9).sort((a, b) => b[0] - a[0]);
+  for (const [, e] of cand) { if (m.secrets.length >= MAZE_SECRETS) break; if (m.secrets.every(o => Math.hypot(o.x - e.x, o.z - e.z) > MAZE_C * 1.9)) { e.secret = true; m.secrets.push(e); } }
+  const box = (x, z, hx, hz) => { const b = { x, z, hx, hz }; m.boxes.push(b); return b; };
+  const geo = new THREE.BoxGeometry(L, MAZE_H, 0.3), plain = spots.filter(e => !e.secret), walls = new THREE.InstancedMesh(geo, wallMat, plain.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  const hold = (e) => box(e.x, e.z, e.across ? 0.15 : L / 2, e.across ? L / 2 : 0.15);
+  plain.forEach((e, k) => { q.setFromAxisAngle(up, e.across ? Math.PI / 2 : 0); walls.setMatrixAt(k, M.compose(new THREE.Vector3(e.x, MAZE_H / 2, e.z), q, one)); hold(e); }); walls.frustumCulled = false; sc.add(walls);
+  const secMat = new THREE.MeshStandardMaterial({ map: mazeTex(true), roughness: 0.95 });
+  for (const e of m.secrets) { e.mesh = new THREE.Mesh(geo, secMat); e.mesh.position.set(e.x, MAZE_H / 2, e.z); if (e.across) e.mesh.rotation.y = Math.PI / 2; sc.add(e.mesh); e.box = hold(e); e.open = 0; e.push = 0; }
+  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.36, MAZE_H, 0.36), new THREE.MeshStandardMaterial({ color: "#3b3547", roughness: 1 }), (MAZE_N + 1) ** 2); let k = 0;
+  for (let i = 0; i <= MAZE_N; i++) for (let j = 0; j <= MAZE_N; j++) { const x = (i - 0.5) * MAZE_C, z = (j - 0.5) * MAZE_C; posts.setMatrixAt(k++, M.makeTranslation(x, MAZE_H / 2, z)); box(x, z, 0.18, 0.18); } posts.frustumCulled = false; sc.add(posts);
+  const mid = far * MAZE_C / 2, flat = new THREE.PlaneGeometry(MAZE_N * MAZE_C, MAZE_N * MAZE_C);
+  const floor = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ color: "#3a3346", roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.set(mid, 0, mid);
+  const roof = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ color: "#1b1724", roughness: 1 })); roof.rotation.x = Math.PI / 2; roof.position.set(mid, MAZE_H, mid); sc.add(floor, roof);
+  // light: a weak glow everywhere and your torch
+  m.hemi = new THREE.HemisphereLight("#8a7cc0", "#4a3a68", 0.2); sc.add(m.hemi);
+  const torch = new THREE.SpotLight("#ffe0b0", 1.15, 14, 0.5, 0.85, 1.2); torch.position.set(0.15, -0.1, 0); torch.target.position.set(0, -0.05, -5); cam.add(torch, torch.target);
+  // the blaster: a chunky orange and blue toy
+  const gun = m.gun = new THREE.Group(), part = (g, c, x, y, z, rx = 0) => { const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, fog: false })); o.position.set(x, y, z); o.rotation.x = rx; gun.add(o); };
+  part(new THREE.BoxGeometry(0.09, 0.11, 0.3), "#2f6fb0", 0, 0, 0); part(new THREE.CylinderGeometry(0.036, 0.036, 0.2, 14), "#e0672a", 0, 0.015, -0.24, Math.PI / 2); part(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 14), "#ffb04a", 0, 0.015, -0.34, Math.PI / 2); part(new THREE.BoxGeometry(0.07, 0.16, 0.08), "#24507e", 0, -0.12, 0.08, 0.3); part(new THREE.BoxGeometry(0.03, 0.04, 0.2), "#ffd23f", 0, 0.075, 0);
+  gun.scale.setScalar(0.62); cam.add(gun);
+  // you start in one corner, he starts far away
+  const d0 = mazeFlood(open, 0), start = 0, home = d0.indexOf(Math.max(...d0)); [m.x, m.z] = mazeAt(start);
+  const first = mazeDirs.find(([a, b]) => mazeIn(a, b) && open.has("0>" + mazeKey(a, b))); m.yaw = Math.atan2(-first[0], -first[1]);
+  const s = m.boss = { hp: MAZE_BOSS, x: 0, z: 0, y: 1.45, kx: 0, kz: 0, clock: MAZE_EVERY + 2, warn: 0, hits: 0, mesh: makeSmiley(), pop: 1, zip: 0 }; [s.x, s.z] = mazeAt(home); sc.add(s.mesh);
+  s.light = new THREE.PointLight("#ffc34a", 0.9, 7, 1.5); sc.add(s.light); mazeFace(1);
+  // potions and poison
+  const glow = m.glow = mazeGlow(), ball = new THREE.SphereGeometry(0.095, 14, 12), neck = new THREE.CylinderGeometry(0.035, 0.045, 0.11, 10), cork = new THREE.CylinderGeometry(0.042, 0.042, 0.04, 10), corkMat = new THREE.MeshStandardMaterial({ color: "#a8743e", roughness: 1 });
+  const cells = [...Array(MAZE_N * MAZE_N).keys()].filter(c => c !== start && c !== home).sort(() => Math.random() - 0.5);
+  for (let n = 0; n < MAZE_POTIONS + MAZE_REDS; n++) {
+    const bad = n >= MAZE_POTIONS, col = bad ? "#ff2a3a" : "#5dffb0", c = cells[n], [cx, cz] = mazeAt(c), g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: col });
+    const x = cx + (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.3), z = cz + (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.3);
+    const nk = new THREE.Mesh(neck, mat), ck = new THREE.Mesh(cork, corkMat), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: col, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 })); nk.position.y = 0.12; ck.position.y = 0.19; h.scale.setScalar(0.8); g.scale.setScalar(0.62);
+    g.add(new THREE.Mesh(ball, mat), nk, ck, h); g.position.set(x, 0.25, z); sc.add(g); m.items.push({ x, z, bad, g, w: Math.random() * 6 });
+  }
+  const did = new Set(); sc.traverse(o => { if (!o.material || did.has(o.material)) return; for (let q = o; q; q = q.parent) if (q === s.mesh) return; did.add(o.material); o.material.color.convertSRGBToLinear(); }); // true colors (Smiley's are already right)
+  if (slock) slock.act.lvl = SMILEY_MAX;
+  if (slockView) slockView.cv.hidden = true;
+  mazeEl.wrap.hidden = false; for (const n of ["hurt", "white"]) mazeEl[n].style.opacity = 0; mazeEl.dark.style.opacity = 1; mazeEl.say.hidden = true; mazeEl.msg.style.opacity = 0; for (const n of ["shoot", "pick", "cross"]) mazeEl[n].style.display = "";
+  mazeMsg("Destroy Smiley to get out!", 4); renderHud(); mazeHud(); mazeLook();
+}
+function stopMaze() {
+  if (!maze) return; const m = maze; maze = null;
+  m.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const t of o.material ? [].concat(o.material) : []) { if (t.map) t.map.dispose(); t.dispose(); } });
+  mazeEl.wrap.hidden = true;
+}
+function mazeFace(l, dead) { // his face on the ball; dead: crossed-out eyes and a wobbly mouth
+  const u = maze.boss.mesh.userData, c = u.cv.getContext("2d"), S = 256; c.clearRect(0, 0, S, S);
+  if (!dead) smileyFace(c, S, l); else {
+    c.strokeStyle = "#1c1005"; c.lineCap = c.lineJoin = "round"; c.lineWidth = 13;
+    for (const x of [92, 164]) { c.beginPath(); c.moveTo(x - 17, 78); c.lineTo(x + 17, 112); c.moveTo(x + 17, 78); c.lineTo(x - 17, 112); c.stroke(); }
+    c.lineWidth = 9; c.beginPath(); for (let i = 0; i <= 24; i++) c.lineTo(76 + i * 4.4, 166 + Math.sin(i * 0.9) * 8); c.stroke();
+  }
+  u.tex.needsUpdate = true;
+}
+
+// ---- what you can see and touch ----
+function mazeRay(x0, z0, x1, z1) { // how far along the line the first wall is, 0 to 1 (1 = clear), and which box
+  let best = 1, hit = null; const dx = x1 - x0 || 1e-9, dz = z1 - z0 || 1e-9;
+  for (const b of maze.boxes) {
+    if (b.gone) continue;
+    let a = (b.x - b.hx - x0) / dx, c = (b.x + b.hx - x0) / dx; if (a > c) [a, c] = [c, a];
+    let d = (b.z - b.hz - z0) / dz, e = (b.z + b.hz - z0) / dz; if (d > e) [d, e] = [e, d];
+    const n = Math.max(a, d), f = Math.min(c, e); if (n <= f && f > 0 && n < best) { best = Math.max(0, n); hit = b; }
+  }
+  return { k: best, hit };
+}
+const mazeSees = (x0, z0, x1, z1) => !mazeRay(x0, z0, x1, z1).hit;
+function mazePush(o, r) { // keep a circle out of the walls
+  for (const b of maze.boxes) {
+    if (b.gone) continue; const nx = Math.max(b.x - b.hx, Math.min(b.x + b.hx, o.x)), nz = Math.max(b.z - b.hz, Math.min(b.z + b.hz, o.z)), dx = o.x - nx, dz = o.z - nz, d = Math.hypot(dx, dz);
+    if (d < r) { b.touched = true; if (d > 1e-6) { o.x = nx + dx / d * r; o.z = nz + dz / d * r; } }
+  }
+}
+function mazeOpen(e) { // a secret wall slides into the floor
+  if (e.open) return; e.open = 0.001; e.box.gone = true; maze.join(mazeKey(...e.from), mazeKey(...e.to)); maze.found++;
+  mazeMsg(`Secret shortcut! ${maze.found} of ${maze.secrets.length}`, 2); [392, 523, 659, 880].forEach((f, i) => setTimeout(() => beep(f, 0.16, 0.05, "triangle"), i * 100));
+}
+function mazeMsg(t, s = 1.6) { maze.msgT = s; mazeEl.msg.textContent = t; mazeEl.msg.style.opacity = 1; }
+function mazeSay(list) { const t = lockPick(list); maze.sayT = 2.8; mazeEl.say.textContent = t; mazeEl.say.hidden = false; if (slock) { slock.said = t; smileySpeak(t); } }
+function mazeHud() {
+  const m = maze, set = (el, name, hp, max) => { el.querySelector("span").textContent = `${name} ${hp} HP`; el.querySelector("b").style.width = hp / max * 100 + "%"; };
+  set(mazeEl.you, "You", m.hp, MAZE_HP); set(mazeEl.him, "Smiley", m.boss.hp, MAZE_BOSS);
+}
+function mazeReach() { // the bottle the pick-up button would take: close, not behind a wall, and best the one you look at
+  const m = maze; let best = null, bs = 9;
+  for (const it of m.items) {
+    const dx = it.x - m.x, dz = it.z - m.z, d = Math.hypot(dx, dz); if (d > 1.9) continue;
+    const off = Math.abs(Math.atan2(Math.sin(Math.atan2(-dx, -dz) - m.yaw), Math.cos(Math.atan2(-dx, -dz) - m.yaw)));
+    if ((off > 1.3 && d > 0.7) || !mazeSees(m.x, m.z, it.x, it.z)) continue; if (d + off < bs) { bs = d + off; best = it; }
+  }
+  return best;
+}
+function mazePick() {
+  const m = maze; if (!m || m.phase !== "fight") return; const it = mazeReach();
+  if (!it) { beep(180, 0.06, 0.03); return; }
+  if (!it.bad && m.hp >= MAZE_HP) { mazeMsg("You're at full HP. Come back later!"); return; }
+  mazeTake(it);
+}
+function mazeTake(it, stepped) {
+  const m = maze; m.items.splice(m.items.indexOf(it), 1); m.scene.remove(it.g); mazeBits(it.x, 0.3, it.z, it.bad ? "#ff2a3a" : "#5dffb0", 10);
+  if (it.bad) { mazeMsg(stepped ? `You stepped on poison! -${MAZE_POISON} HP` : `Red poison! -${MAZE_POISON} HP`); beep(150, 0.35, 0.07, "sawtooth"); mazeHurt(MAZE_POISON); }
+  else { const n = Math.min(MAZE_HEAL, MAZE_HP - m.hp); m.hp += n; mazeMsg(`+${n} HP`); [523, 784].forEach((f, i) => setTimeout(() => beep(f, 0.12, 0.05, "sine"), i * 80)); mazeHud(); }
+}
+function mazeHurt(n) {
+  const m = maze; m.hp = Math.max(0, m.hp - n); m.hurt = 1; mazeHud();
+  if (m.hp <= 0 && m.phase === "fight") { m.phase = "lost"; m.endT = 0; m.fire = false; mazeMsg("Now you live here.", 5); mazeSay(LOCK_SAY.over); }
+}
+function mazeBits(x, y, z, col, n) { const mat = new THREE.SpriteMaterial({ map: maze.glow, color: col, blending: THREE.AdditiveBlending, depthWrite: false }); for (let i = 0; i < n; i++) { const o = new THREE.Sprite(mat); o.scale.setScalar(0.1 + Math.random() * 0.16); o.position.set(x, y, z); maze.scene.add(o); const a = Math.random() * 6.28, p = 0.6 + Math.random() * 2; maze.bits.push({ o, vx: Math.cos(a) * p, vz: Math.sin(a) * p, vy: 0.5 + Math.random() * 2.4, t: 0 }); } }
+
+function mazeShoot() {
+  const m = maze; if (!m || m.phase !== "fight" || m.cool > 0) return; m.cool = MAZE_COOL; m.kick = 1; beep(620, 0.07, 0.06, "square"); beep(240, 0.12, 0.05, "triangle");
+  const s = m.boss, dir = new THREE.Vector3(0, 0, -1).applyQuaternion(m.cam.quaternion), hit = mazeAim(), R = 16, ray = mazeRay(m.x, m.z, m.x + dir.x * R, m.z + dir.z * R);
+  const end = hit ? new THREE.Vector3(s.x, s.y, s.z) : new THREE.Vector3(m.x, 1.5, m.z).addScaledVector(dir, R * ray.k);
+  const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.glow, color: "#ffb04a", blending: THREE.AdditiveBlending, depthWrite: false })); o.scale.setScalar(0.4); m.scene.add(o);
+  m.shots.push({ o, a: m.cam.localToWorld(new THREE.Vector3(0.12, -0.14, -0.8)), b: end, t: 0, len: Math.max(0.05, end.distanceTo(m.cam.position) / 45) });
+  if (hit) mazeWound(dir); else { const e = m.secrets.find(e => e.box === ray.hit && !e.open); if (e) mazeOpen(e); }
+}
+function mazeAim() { // is he in front of you? A bit forgiving, it's hard to aim on a phone
+  const m = maze, s = m.boss, dx = s.x - m.x, dz = s.z - m.z, d = Math.hypot(dx, dz); if (d > 14 || m.phase !== "fight") return false;
+  const off = Math.atan2(-dx, -dz) - m.yaw, a = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))), up = Math.abs(Math.atan2(s.y - 1.5, d) - m.pitch);
+  return a < Math.atan2(0.85, d) + 0.05 && up < Math.atan2(1, d) + 0.12 && mazeSees(m.x, m.z, s.x, s.z);
+}
+function mazeWound(dir) {
+  const m = maze, s = m.boss, d = Math.hypot(dir.x, dir.z) || 1; s.hp = Math.max(0, s.hp - MAZE_GUN); s.hits++; s.pop = 0; s.kx = dir.x / d * MAZE_KNOCK; s.kz = dir.z / d * MAZE_KNOCK; m.seen = true;
+  mazeBits(s.x, s.y, s.z, "#ffd23f", 9); beep(300, 0.1, 0.06, "triangle"); mazeHud();
+  if (s.hp <= 0) mazeWin();
+  else if (s.hits % 4 === 0) s.leave = 0.45; // he's had enough: gone, and hunting you from somewhere else
+}
+function mazeBlink() {
+  const m = maze, s = m.boss, d = mazeFlood(m.open, mazeCell(m.x, m.z)); mazeBits(s.x, s.y, s.z, "#b06bff", 14);
+  const o = d.map((n, c) => [n, c]).filter(([n, c]) => n >= 5 && n <= 9 && !mazeSees(m.x, m.z, ...mazeAt(c))), c = (o.length ? o[Math.floor(Math.random() * o.length)] : [0, d.indexOf(Math.max(...d))])[1];
+  [s.x, s.z] = mazeAt(c); s.kx = s.kz = 0; s.warn = 0; s.clock = Math.max(s.clock, 3); beep(900, 0.08, 0.04, "sawtooth"); beep(400, 0.16, 0.04, "sawtooth"); mazeSay(MAZE_SAY.blink);
+}
+function mazeWin() { // he drops, and a white opening appears behind him: walk into it
+  const m = maze, s = m.boss; m.phase = "won"; m.endT = 0; m.fire = false; s.warn = 0; s.kx = s.kz = 0; mazeFace(1, true); mazeSay(MAZE_SAY.end); mazeBits(s.x, s.y, s.z, "#ffd23f", 24);
+  const c = mazeCell(s.x, s.z), [cx, cz] = mazeAt(c), ax = s.x - m.x, az = s.z - m.z, al = Math.hypot(ax, az) || 1;
+  const [a, b] = mazeDirs.map(v => [v[0] * ax / al + v[1] * az / al, v]).sort((p, q) => q[0] - p[0])[0][1]; // the side of his cell furthest behind him
+  s.gx = cx + a * 0.1; s.gz = cz + b * 0.1; s.face = Math.atan2(-a, -b);
+  const g = m.gate = new THREE.Group(), white = (w, h, o, z) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false, transparent: o < 1, opacity: o, side: THREE.DoubleSide, depthWrite: o === 1 })); p.position.set(0, h / 2, z); return p; };
+  g.add(white(1.6, 2.5, 1, 0)); const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: m.glow, color: "#ffffff", blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.set(5, 6, 1); halo.position.set(0, 1.3, 0.15); g.add(halo);
+  g.position.set(cx + a * (MAZE_C / 2 - 0.22), 0, cz + b * (MAZE_C / 2 - 0.22)); g.rotation.y = Math.atan2(-a, -b); g.scale.set(0.001, 1, 1); g.visible = false; m.scene.add(g);
+  m.gateLight = new THREE.PointLight("#ffffff", 0, 16, 1.2); m.gateLight.position.set(g.position.x - a * 0.5, 1.5, g.position.z - b * 0.5); m.scene.add(m.gateLight);
+  for (const n of ["shoot", "pick", "cross"]) mazeEl[n].style.display = "none";
+}
+function mazeDone() {
+  const pl = players[turn], m = maze, won = m.phase === "won"; pl.beat = won; pl.hpLeft = m.hp; pl.secrets = m.found; pl.best = Math.max(pl.best || 0, lockBest(lockRank(pl))); stopMaze();
+  if (slock) { slock.phase = won ? "open" : "over"; slock.t = won ? 99 : 9; slock.sayT = 0; } if (slockView) { slockView.cv.hidden = false; if (won) slockView.bg = 0; }
+  if (won) smileyHush(true);
+  const next = players.findIndex(p => !p.done); if (next < 0) showResults(); else { turn = next; lockBegin(); }
+}
+
+// ---- controls: left side of the screen walks, the rest looks around; keyboard: WASD or arrows, Space shoots, E picks up ----
+function mazePointer(type, ev) {
+  const m = maze; if (!m || ev.remote) return;
+  if (type === "down") {
+    beepInit(); try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    const p = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0 };
+    if (ev.pointerType !== "mouse" && ev.clientX < innerWidth * 0.45 && ev.clientY > innerHeight * 0.4 && !m.stick) m.stick = p; else m.look = p;
+  } else if (type === "move") {
+    if (m.stick && m.stick.id === ev.pointerId) { const dx = ev.clientX - m.stick.x, dy = ev.clientY - m.stick.y, k = Math.min(1, 48 / (Math.hypot(dx, dy) || 1)); m.stick.dx = dx * k / 48; m.stick.dy = dy * k / 48; }
+    else if (m.look && m.look.id === ev.pointerId) { const f = ev.pointerType === "mouse" ? 0.005 : 0.0075; m.yaw -= (ev.clientX - m.look.x) * f; m.pitch = Math.max(-0.9, Math.min(0.9, m.pitch - (ev.clientY - m.look.y) * f * 0.7)); m.look.x = ev.clientX; m.look.y = ev.clientY; }
+  } else { if (m.stick && m.stick.id === ev.pointerId) m.stick = null; if (m.look && m.look.id === ev.pointerId) m.look = null; }
+}
+function mazeLook() {
+  const m = maze, w = innerWidth / innerHeight, fov = w < 0.8 ? 82 : 68; if (m.cam.aspect !== w || m.cam.fov !== fov) { m.cam.aspect = w; m.cam.fov = fov; m.cam.updateProjectionMatrix(); }
+  const wob = smileyCalm() ? 0 : Math.sin(m.t * 14) * 0.03 * m.hurt; m.cam.position.set(m.x, 1.5 + (smileyCalm() ? 0 : Math.sin(m.bob * 2) * 0.035) - (m.phase === "lost" ? Math.min(1.1, m.endT * 0.8) : 0), m.z);
+  m.cam.rotation.set(m.pitch, m.yaw, wob + (m.phase === "lost" ? Math.min(0.5, m.endT * 0.3) : 0), "YXZ"); m.cam.updateMatrixWorld();
+  const px = Math.min(0.24, 0.3 * w); m.gun.position.set(px * 0.72, (w < 0.8 ? -0.2 : -0.23) + Math.sin(m.bob) * 0.006, -0.55 + m.kick * 0.05); m.gun.rotation.set(m.kick * 0.18, 0.12, 0); m.gun.visible = m.phase === "fight";
+}
+function updateMaze(dt) {
+  const m = maze, s = m.boss; if ($("sheetHost").innerHTML) return; // a menu is open
+  m.t += dt; m.cool -= dt; m.kick = Math.max(0, m.kick - dt * 5); m.hurt = Math.max(0, m.hurt - dt * 1.3); if (m.phase !== "fight") m.endT += dt;
+  // walk
+  const K = (...a) => a.some(c => keysDown.has(c)) ? 1 : 0; let f = K("KeyW", "ArrowUp") - K("KeyS", "ArrowDown"), r = K("KeyD") - K("KeyA"); m.yaw += (K("ArrowLeft") - K("ArrowRight")) * 2.4 * dt;
+  if (m.stick) { f -= m.stick.dy; r += m.stick.dx; } const n = Math.hypot(f, r); if (n > 1) { f /= n; r /= n; }
+  if (m.phase !== "lost" && n > 0.08) { const v = 3.3 * dt, sn = Math.sin(m.yaw), cs = Math.cos(m.yaw); m.x += (-sn * f + cs * r) * v; m.z += (-cs * f - sn * r) * v; m.bob += dt * 6 * Math.min(1, n); }
+  for (const b of m.boxes) b.touched = false; mazePush(m, MAZE_R); mazePush(m, MAZE_R);
+  for (const e of m.secrets) { // lean on a secret wall and it opens
+    if (!e.open) { e.push = e.box.touched && n > 0.3 ? e.push + dt : 0; if (e.push > 0.35) mazeOpen(e); }
+    else if (e.open < 1) { e.open = Math.min(1, e.open + dt * 1.1); e.mesh.position.y = MAZE_H / 2 - e.open * (MAZE_H + 0.05); }
+  }
+  mazeEl.stick.lastChild.style.transform = m.stick ? `translate(${m.stick.dx * 34}px, ${m.stick.dy * 34}px)` : "";
+  for (const it of [...m.items]) { it.g.position.y = 0.25 + Math.sin(m.t * 2 + it.w) * 0.04; it.g.rotation.y = m.t + it.w; if (it.bad && m.phase === "fight" && Math.hypot(it.x - m.x, it.z - m.z) < 0.36) mazeTake(it, true); }
+  if (m.phase === "fight") {
+    if (m.fire) mazeShoot();
+    const it = mazeReach(); mazeEl.pick.className = "pick" + (it ? it.bad ? " bad" : " good" : ""); mazeEl.cross.className = "cross" + (mazeAim() ? " on" : "");
+    if (m.phase === "fight") mazeBoss(dt);
+  } else if (m.phase === "lost") { if (m.endT > 3.4) { mazeDone(); return; } }
+  else { // won: he falls over, the opening grows, walk into the light
+    s.x += (s.gx - s.x) * Math.min(1, dt * 4); s.z += (s.gz - s.z) * Math.min(1, dt * 4); s.y += (0.5 - s.y) * Math.min(1, dt * 3.5); s.light.intensity = Math.max(0, s.light.intensity - dt);
+    if (m.endT > 1.4) { const k = Math.min(1, (m.endT - 1.4) / 1.4), e = k * k * (3 - 2 * k); if (!m.gate.visible) { m.gate.visible = true; mazeMsg("Walk into the light!", 4); [523, 659, 784, 1047, 1319].forEach((q, i) => setTimeout(() => beep(q, 0.5, 0.035, "sine"), i * 160)); } m.gate.scale.x = Math.max(0.001, e); m.gateLight.intensity = 2.2 * e; m.hemi.intensity = 0.2 + 0.5 * e; }
+    if (m.gate.visible && !m.leaving && m.endT > 2.4 && Math.hypot(m.gate.position.x - m.x, m.gate.position.z - m.z) < 0.8) { m.leaving = 0.001; mazeEl.msg.style.opacity = 0; }
+    if (m.leaving) { m.leaving += dt; if (m.leaving > 1.5) { mazeDone(); return; } }
+  }
+  mazeLook();
+  // draw him: always staring at you
+  const mesh = s.mesh, dead = m.phase === "won"; s.pop = Math.min(1, s.pop + dt * 4); const size = 0.5 * (1 + 0.18 * (1 - s.pop)), glare = s.warn > 0 ? 1 - s.warn / MAZE_WARN : 0;
+  mesh.position.set(s.x, s.y + (dead ? 0 : Math.sin(m.t * 1.6) * 0.1), s.z); mesh.scale.setScalar(size * (1 + glare * 0.15)); if (dead) { mesh.scale.y *= 0.72; mesh.rotation.set(-0.55, s.face, 0.35, "YXZ"); } else { mesh.lookAt(m.cam.position); mesh.rotateZ(Math.sin(m.t * 0.6) * 0.2); }
+  if (!dead) { s.light.position.set(s.x, s.y + 0.2, s.z); s.light.color.set(glare ? "#ff3b5c" : "#ffc34a"); s.light.intensity = 0.9 + glare * 1.6; } mesh.children[0].material.emissive.set("#ff2040"); mesh.children[0].material.emissiveIntensity = dead ? 0 : glare * 0.7; if (dead) mesh.children[0].material.color.set("#9a7a35");
+  for (const o of m.shots) { o.t += dt; o.o.position.lerpVectors(o.a, o.b, Math.min(1, o.t / o.len)); if (o.t > o.len) { m.scene.remove(o.o); o.o.material.dispose(); o.dead = true; } } m.shots = m.shots.filter(o => !o.dead);
+  for (const b of m.bits) { b.t += dt; b.vy -= 5 * dt; b.o.position.x += b.vx * dt; b.o.position.y = Math.max(0.05, b.o.position.y + b.vy * dt); b.o.position.z += b.vz * dt; b.o.scale.multiplyScalar(1 - dt * 2); if (b.t > 1) m.scene.remove(b.o); } m.bits = m.bits.filter(b => b.t <= 1);
+  if ((m.msgT -= dt) <= 0) mazeEl.msg.style.opacity = 0; if ((m.sayT -= dt) <= 0) mazeEl.say.hidden = true;
+  mazeEl.dark.style.opacity = m.phase === "lost" ? Math.min(1, m.endT / 3) : Math.max(0, 1 - m.t / 1.4); mazeEl.hurt.style.opacity = m.hurt; mazeEl.white.style.opacity = m.leaving ? Math.min(1, m.leaving / 1.1) : 0;
+}
+function mazeBoss(dt) {
+  const m = maze, s = m.boss, dx = m.x - s.x, dz = m.z - s.z, d = Math.hypot(dx, dz) || 1, sees = d < 11 && mazeSees(s.x, s.z, m.x, m.z);
+  if (m.t > 3 && !m.hello) { m.hello = true; mazeSay(MAZE_SAY.start); }
+  if (sees && !m.seen) { m.seen = true; mazeMsg("There he is!"); }
+  if (s.leave && (s.leave -= dt) <= 0) { s.leave = 0; mazeBlink(); return; }
+  const kd = Math.hypot(s.kx, s.kz);
+  if (kd > 0.02) { const k = Math.min(1, dt * 9); for (let i = 0; i < 4; i++) { s.x += s.kx * k / 4; s.z += s.kz * k / 4; mazePush(s, 0.62); } s.kx *= 1 - k; s.kz *= 1 - k; } // knocked back
+  else if (m.t > 4 && !s.warn) { // hunting: straight at you when he sees you, otherwise through the maze
+    let tx = m.x, tz = m.z; const v = sees ? 1.2 : 2;
+    if (!sees) { const df = mazeFlood(m.open, mazeCell(m.x, m.z)), c = mazeCell(s.x, s.z), i = c % MAZE_N, j = (c - i) / MAZE_N; let to = c; for (const [a, b] of mazeDirs) if (mazeIn(i + a, j + b)) { const q = mazeKey(i + a, j + b); if (m.open.has(c + ">" + q) && df[q] < df[to]) to = q; } [tx, tz] = mazeAt(to); const [hx, hz] = mazeAt(c); if (to !== c) { if (tx !== hx && Math.abs(s.z - hz) > 0.25) { tx = s.x; tz = hz; } else if (tz !== hz && Math.abs(s.x - hx) > 0.25) { tz = s.z; tx = hx; } } }
+    const gx = tx - s.x, gz = tz - s.z, g = Math.hypot(gx, gz); if (g > 0.05 && !(sees && d < 3)) { s.x += gx / g * Math.min(g, v * dt); s.z += gz / g * Math.min(g, v * dt); } mazePush(s, 0.62);
+  }
+  if (d < 1.1) { s.x -= dx / d * (1.1 - d); s.z -= dz / d * (1.1 - d); mazePush(s, 0.62); }
+  // the unknown weapon
+  s.clock -= dt;
+  if (s.warn > 0) {
+    s.warn -= dt; if (s.warn <= 0) { s.warn = 0; s.clock = MAZE_EVERY;
+      if (sees) { mazeMsg(`??? hit you! -${MAZE_HIT} HP`, 1.8); beep(70, 0.5, 0.1, "sawtooth"); beep(1400, 0.25, 0.025, "sine"); mazeHurt(MAZE_HIT); if (m.phase === "fight" && Math.random() < 0.5) mazeSay(MAZE_SAY.hit); }
+      else { mazeMsg("It missed you!"); if (Math.random() < 0.5) mazeSay(MAZE_SAY.miss); } }
+  } else if (s.clock <= MAZE_WARN && sees && !s.leave) { s.warn = MAZE_WARN; if (!m.told) { m.told = true; mazeMsg("He's about to attack! Hide!", 1.2); } [220, 262, 311, 370].forEach((q, i) => setTimeout(() => { if (maze) beep(q, 0.24, 0.05, "triangle"); }, i * 250)); }
+}
+
+// ===========================================================================
 // COUNTING: how many visits, and how many times each game is played. Numbers only: no cookies, names, codes or ideas are
 // sent. The totals are on a private page at COUNT_CODE.goatcounter.com. Only the real website counts.
 // Open the site with #dontcount to stop counting one browser (safe to open again), #countme to start counting it.
@@ -7181,7 +7742,7 @@ function countPlay() { if (GAMES[game]) countHit("play-" + game, GAMES[game].nam
 // it switches to the website version so new games and fixes arrive without reinstalling. Saved stuff
 // (Workshop, your games, your name, your ideas) moves across once.
 // ===========================================================================
-const SAVE_KEYS = ["tba-workshop", "tba-custom", "tba-name", "tba-ideas", "tba-ball", "tba-tnt"];
+const SAVE_KEYS = ["tba-workshop", "tba-custom", "tba-name", "tba-ideas", "tba-ball", "tba-tnt", "tba-lock15"];
 function importSavesFromHash() {
   const m = location.hash.match(/^#import=([A-Za-z0-9+/=_-]+)$/);
   if (!m) return;
@@ -7223,6 +7784,7 @@ const GAME_CARDS = [
   { id: "skee", title: "Skee Blast", desc: "Lob balls into rings at different heights. Higher and smaller rings score more.", tag: "Arcade · New", tint: "#ff4fa0" },
   { id: "dig", title: "Treasure Hunt", desc: "Sweep the beach with a metal detector. Follow the beeps and dig up coins, rings and a treasure chest.", tag: "Beach · New", tint: "#e8c07a" },
   { id: "bump", title: "Bumper Cars", desc: "Drive a little bumper car around a rink with no rails. Boost into the robot cars and bonk them off the edge!", tag: "Action · New", tint: "#2fa8ff" },
+  { id: "lock", title: "Smiley's Lock", desc: "Smiley locked you in, and his face is the lock! Tap when the spark hits the keyhole. Hit it 15 times in a row to get out. Every miss makes him creepier!", tag: "Creepy · New", tint: "#6b4a9c" },
   { id: "tnt", title: "TNT Sandbox", desc: "Build anything out of wood, bricks and glass, pack it with TNT and blow it sky high. Then rebuild it and do it again!", tag: "Sandbox · New", tint: "#d4281c" },
   { id: "snow", title: "Snowball Fort", desc: "Build a snow fort, then hide behind it in a snowball fight with the robots. Every wave brings more!", tag: "Action · New", tint: "#7fc8f8" },
   { id: "marble", title: "Marble Run", desc: "Race glass marbles down a twisty track full of drops and boosters. Tap to nudge yours ahead!", tag: "Race · New", tint: "#3fbf55" },
@@ -7290,7 +7852,7 @@ function randomArenaFor(kind, play) {
   else if (kind === "clash") { loadList(randomClashLayout()); kerbsDirty = true; par = null; }
   else if (kind === "dom") { loadList(randomDomLayout()); rebuildKerbs(); par = null; }
   else if (kind === "marble") { makeMarbleTrack(); par = null; }
-  else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand" || kind === "snow" || kind === "tnt") { clearArena(); par = null; }
+  else if (kind === "fish" || kind === "dig" || kind === "street" || kind === "sand" || kind === "snow" || kind === "tnt" || kind === "lock") { clearArena(); par = null; }
   else if (kind === "skee") { loadList(randomSkeeLayout()); rebuildKerbs(); par = null; }
   else if (kind === "coins") { loadList(randomLayout().list); rebuildKerbs(); par = null; }
   else if (kind === "potato") { loadList(randomPlaygroundLayout().filter(t => t[0] !== "spinner")); rebuildKerbs(); par = null; }
@@ -7327,7 +7889,7 @@ function lobby(kind) {
     ${kind === "tnt" ? "" : `<p style="font-weight:700;color:var(--ink)">Players</p>
     ${playersPicker()}`}
     <button class="btn primary" id="lobbyPlay" style="font-size:18px;padding:12px">Play</button>
-    <div class="bar" ${kind === "tnt" ? 'style="display:none"' : ""}>
+    <div class="bar" ${kind === "tnt" || kind === "lock" ? 'style="display:none"' : ""}>
       <button class="btn" id="lobbyShuffle">New arena</button>
       <button class="btn" id="lobbyEdit">Edit this arena</button>
     </div>`, (h, close) => {
@@ -7363,7 +7925,7 @@ function rollTwists(kind) {
   }
   return out;
 }
-const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes", snow: "Snowball Fort", marble: "Marble Run", tnt: "TNT" };
+const SHORT = { golf: "Golf", blast: "Blast", rush: "Robot Rush", splat: "Splat Tag", race: "Race", pitch: "Pitch Ball", bowl: "Bowling", koth: "Hill", fish: "Fishing", coins: "Coin Dash", potato: "Potato Golf", skee: "Skee Blast", dig: "Treasure Hunt", street: "Street Hop", sand: "Sandcastle", bump: "Bumper Cars", clash: "Color Clash", dom: "Dominoes", snow: "Snowball Fort", marble: "Marble Run", tnt: "TNT", lock: "Lock" };
 function rollRandomGame() {
   transition(() => {
     stopEverything(); showHome(false);
@@ -7496,6 +8058,7 @@ function makeThumbnails() {
       }
       return out;
     });
+    thumbs.lock = lockThumb();
     thumbs.skee = snapshot(randomSkeeLayout(), () => {
       const st = findStart(), cells = skeeRingCells(st).sort((a, b) => a.y - b.y), out = [];
       SKEE_TIERS.slice(0, 4).forEach((t, k) => {
@@ -7716,7 +8279,7 @@ function frame(now) {
   for (const mt of rainbowMats) mt.color.setHSL((time * 0.25) % 1, 0.85, 0.6);
   for (const p of grid.values()) if (p.obj.userData.arm) p.obj.userData.arm.rotation.y = time * SPIN_W;
   if (Net.mirror) { // Play Together guest: no game logic here, just draw what the host sends
-    updateParticles(dt); mirrorFrame(dt); animateBeach(time); animateSnow(dt); tntStepFx(dt); smileyFrame(dt);
+    updateParticles(dt); mirrorFrame(dt); animateBeach(time); animateSnow(dt); tntStepFx(dt); smileyFrame(dt); lockGuestFrame(dt);
     renderer.render(scene, camera); requestAnimationFrame(frame); return;
   }
   if (hostSync && Net.connected && (hostSync.t -= dt) <= 0) { hostSync.t = 0.05; hostSnapshot(); }
@@ -7737,6 +8300,7 @@ function frame(now) {
   if (mode === "play" && game === "snow") updateSnow(dt);
   if (mode === "play" && game === "marble") updateMarble(dt);
   if (mode === "play" && game === "tnt") updateTnt(dt);
+  if (game === "lock" && mode !== "build" && $("home").classList.contains("hidden")) updateLock(dt);
   animateSnow(dt);
   if (mode === "play" && game === "street") updateStreet(dt);
   if (mode === "play" && game === "skee") { updateSkee(dt); if (aiming) drawAim(); }
@@ -7773,7 +8337,7 @@ function frame(now) {
     if (aiming) drawAim();
   }
   controls.update();
-  renderer.render(scene, camera);
+  renderer.render(maze ? maze.scene : scene, maze ? maze.cam : camera);
   requestAnimationFrame(frame);
 }
 
