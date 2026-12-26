@@ -7386,16 +7386,17 @@ function lockThumb() { // the card picture, drawn by the game itself
 // The numbers: you 55 HP, Smiley 65 HP, the blaster does 5 damage and 2 knockback, Smiley does 7 damage every 7 seconds with an
 // unknown weapon, tiny glowing potions give 4 HP, red poison takes 5 HP. Secret walls slide open into shortcuts. When he's destroyed a
 // bright white opening appears behind him: walk into it. First person, in its own scene (`maze.scene`), drawn instead of the normal one.
-// Fair play: his attack needs to SEE you. His eyes glow for a second first, so ducking round a corner makes him miss.
+// Fair play: his attack needs to SEE you. His eyes glow for most of a second first, so ducking round a corner makes him miss.
 // Only on the device's own screen: with Play Together connected the maze is skipped. No quick flashing here (see SMILEY).
 // ===========================================================================
-const MAZE_N = 9, MAZE_C = 3, MAZE_H = 3, MAZE_HP = 55, MAZE_BOSS = 65, MAZE_GUN = 5, MAZE_KNOCK = 2, MAZE_HIT = 7, MAZE_EVERY = 7, MAZE_WARN = 1.1;
-const MAZE_HEAL = 4, MAZE_POISON = 5, MAZE_POTIONS = 14, MAZE_REDS = 8, MAZE_SECRETS = 4, MAZE_COOL = 0.55, MAZE_R = 0.34;
+const MAZE_N = 9, MAZE_C = 3, MAZE_H = 3, MAZE_HP = 55, MAZE_BOSS = 65, MAZE_GUN = 5, MAZE_KNOCK = 2, MAZE_HIT = 7, MAZE_EVERY = 7, MAZE_WARN = 0.7, MAZE_ANGRY = 30;
+const MAZE_HEAL = 4, MAZE_POISON = 5, MAZE_POTIONS = 9, MAZE_REDS = 12, MAZE_SECRETS = 4, MAZE_COOL = 0.55, MAZE_R = 0.34;
 const MAZE_SAY = {
   start: ["Welcome home.", "Let's play hide and seek. I'm seeking.", "Nobody has ever left."],
   blink: ["Behind you. Maybe.", "Come and find me.", "You're getting lost. Good.", "I know every wall in here."],
   hit: ["Did that hurt? What was it?", "You'll never guess what I used.", "I have lots more of those."],
   miss: ["Stop hiding.", "I almost had you."],
+  angry: ["Now I'm not playing.", "You made me stop having fun."],
   end: ["Oh... but I was smiling."],
 };
 let maze = null; const mazeEl = {};
@@ -7501,17 +7502,18 @@ function startMaze() {
   // you start in one corner, he starts far away
   const d0 = mazeFlood(open, 0), start = 0, home = d0.indexOf(Math.max(...d0)); [m.x, m.z] = mazeAt(start);
   const first = mazeDirs.find(([a, b]) => mazeIn(a, b) && open.has("0>" + mazeKey(a, b))); m.yaw = Math.atan2(-first[0], -first[1]);
-  const s = m.boss = { hp: MAZE_BOSS, x: 0, z: 0, y: 1.45, kx: 0, kz: 0, clock: MAZE_EVERY + 2, warn: 0, hits: 0, mesh: makeSmiley(), pop: 1, zip: 0 }; [s.x, s.z] = mazeAt(home); sc.add(s.mesh);
+  const s = m.boss = { hp: MAZE_BOSS, x: 0, z: 0, y: 1.45, kx: 0, kz: 0, clock: MAZE_EVERY + 2, warn: 0, hits: 0, row: 0, mesh: makeSmiley(), pop: 1, zip: 0 }; [s.x, s.z] = mazeAt(home); sc.add(s.mesh);
   s.light = new THREE.PointLight("#ffc34a", 0.9, 7, 1.5); sc.add(s.light); mazeFace(1);
   // potions and poison
   const glow = m.glow = mazeGlow(), ball = new THREE.SphereGeometry(0.095, 14, 12), neck = new THREE.CylinderGeometry(0.035, 0.045, 0.11, 10), cork = new THREE.CylinderGeometry(0.042, 0.042, 0.04, 10), corkMat = new THREE.MeshStandardMaterial({ color: "#a8743e", roughness: 1 });
   const cells = [...Array(MAZE_N * MAZE_N).keys()].filter(c => c !== start && c !== home).sort(() => Math.random() - 0.5);
-  for (let n = 0; n < MAZE_POTIONS + MAZE_REDS; n++) {
-    const bad = n >= MAZE_POTIONS, col = bad ? "#ff2a3a" : "#5dffb0", c = cells[n], [cx, cz] = mazeAt(c), g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: col });
-    const x = cx + (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.3), z = cz + (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.3);
+  m.corkMat = corkMat; m.bottle = (x, z, bad) => {
+    const col = bad ? "#ff2a3a" : "#5dffb0", g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: col });
     const nk = new THREE.Mesh(neck, mat), ck = new THREE.Mesh(cork, corkMat), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: col, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 })); nk.position.y = 0.12; ck.position.y = 0.19; h.scale.setScalar(0.8); g.scale.setScalar(0.62);
-    g.add(new THREE.Mesh(ball, mat), nk, ck, h); g.position.set(x, 0.25, z); sc.add(g); m.items.push({ x, z, bad, g, w: Math.random() * 6 });
-  }
+    g.add(new THREE.Mesh(ball, mat), nk, ck, h); g.position.set(x, 0.25, z); sc.add(g); m.items.push({ x, z, bad, g, w: Math.random() * 6 }); return g;
+  };
+  const off = () => (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.3);
+  for (let n = 0; n < MAZE_POTIONS + MAZE_REDS; n++) { const [cx, cz] = mazeAt(cells[n]); m.bottle(cx + off(), cz + off(), n >= MAZE_POTIONS); }
   const did = new Set(); sc.traverse(o => { if (!o.material || did.has(o.material)) return; for (let q = o; q; q = q.parent) if (q === s.mesh) return; did.add(o.material); o.material.color.convertSRGBToLinear(); }); // true colors (Smiley's are already right)
   if (slock) slock.act.lvl = SMILEY_MAX;
   if (slockView) slockView.cv.hidden = true;
@@ -7598,18 +7600,20 @@ function mazeShoot() {
 function mazeAim() { // is he in front of you? A bit forgiving, it's hard to aim on a phone
   const m = maze, s = m.boss, dx = s.x - m.x, dz = s.z - m.z, d = Math.hypot(dx, dz); if (d > 14 || m.phase !== "fight") return false;
   const off = Math.atan2(-dx, -dz) - m.yaw, a = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))), up = Math.abs(Math.atan2(s.y - 1.5, d) - m.pitch);
-  return a < Math.atan2(0.85, d) + 0.05 && up < Math.atan2(1, d) + 0.12 && mazeSees(m.x, m.z, s.x, s.z);
+  return a < Math.atan2(0.75, d) + 0.02 && up < Math.atan2(0.9, d) + 0.1 && mazeSees(m.x, m.z, s.x, s.z);
 }
 function mazeWound(dir) {
   const m = maze, s = m.boss, d = Math.hypot(dir.x, dir.z) || 1; s.hp = Math.max(0, s.hp - MAZE_GUN); s.hits++; s.pop = 0; s.kx = dir.x / d * MAZE_KNOCK; s.kz = dir.z / d * MAZE_KNOCK; m.seen = true;
   mazeBits(s.x, s.y, s.z, "#ffd23f", 9); beep(300, 0.1, 0.06, "triangle"); mazeHud();
   if (s.hp <= 0) mazeWin();
-  else if (s.hits % 4 === 0) s.leave = 0.45; // he's had enough: gone, and hunting you from somewhere else
+  else if (s.hp <= MAZE_ANGRY && !s.angry) { s.angry = true; s.leave = 0.9; mazeMsg("Smiley is ANGRY!", 2); mazeSay(MAZE_SAY.angry); beep(110, 0.7, 0.08, "sawtooth"); } // faster and sneakier from here on
+  else if (++s.row >= 2) s.leave = 0.35; // he's had enough: gone, and hunting you from somewhere else
 }
 function mazeBlink() {
-  const m = maze, s = m.boss, d = mazeFlood(m.open, mazeCell(m.x, m.z)); mazeBits(s.x, s.y, s.z, "#b06bff", 14);
-  const o = d.map((n, c) => [n, c]).filter(([n, c]) => n >= 5 && n <= 9 && !mazeSees(m.x, m.z, ...mazeAt(c))), c = (o.length ? o[Math.floor(Math.random() * o.length)] : [0, d.indexOf(Math.max(...d))])[1];
-  [s.x, s.z] = mazeAt(c); s.kx = s.kz = 0; s.warn = 0; s.clock = Math.max(s.clock, 3); beep(900, 0.08, 0.04, "sawtooth"); beep(400, 0.16, 0.04, "sawtooth"); mazeSay(MAZE_SAY.blink);
+  const m = maze, s = m.boss, d = mazeFlood(m.open, mazeCell(m.x, m.z)); mazeBits(s.x, s.y, s.z, "#b06bff", 14); s.row = 0;
+  if (Math.hypot(s.x - m.x, s.z - m.z) > 1.2 && m.items.length < 30) m.bottle(s.x, s.z, true).traverse(o => { if (o.material && o.material !== m.corkMat) o.material.color.convertSRGBToLinear(); }); // leaves a red poison where he was
+  const o = d.map((n, c) => [n, c]).filter(([n, c]) => n >= 3 && n <= 6 && !mazeSees(m.x, m.z, ...mazeAt(c))), c = (o.length ? o[Math.floor(Math.random() * o.length)] : [0, d.indexOf(Math.max(...d))])[1];
+  [s.x, s.z] = mazeAt(c); s.kx = s.kz = 0; s.warn = 0; s.clock = Math.max(s.clock, 1.5); beep(900, 0.08, 0.04, "sawtooth"); beep(400, 0.16, 0.04, "sawtooth"); if (!s.angry || Math.random() < 0.5) mazeSay(MAZE_SAY.blink);
 }
 function mazeWin() { // he drops, and a white opening appears behind him: walk into it
   const m = maze, s = m.boss; m.phase = "won"; m.endT = 0; m.fire = false; s.warn = 0; s.kx = s.kz = 0; mazeFace(1, true); mazeSay(MAZE_SAY.end); mazeBits(s.x, s.y, s.z, "#ffd23f", 24);
@@ -7683,22 +7687,24 @@ function updateMaze(dt) {
   mazeEl.dark.style.opacity = m.phase === "lost" ? Math.min(1, m.endT / 3) : Math.max(0, 1 - m.t / 1.4); mazeEl.hurt.style.opacity = m.hurt; mazeEl.white.style.opacity = m.leaving ? Math.min(1, m.leaving / 1.1) : 0;
 }
 function mazeBoss(dt) {
-  const m = maze, s = m.boss, dx = m.x - s.x, dz = m.z - s.z, d = Math.hypot(dx, dz) || 1, sees = d < 11 && mazeSees(s.x, s.z, m.x, m.z);
+  const m = maze, s = m.boss, dx = m.x - s.x, dz = m.z - s.z, d = Math.hypot(dx, dz) || 1, sees = d < 13 && mazeSees(s.x, s.z, m.x, m.z);
   if (m.t > 3 && !m.hello) { m.hello = true; mazeSay(MAZE_SAY.start); }
   if (sees && !m.seen) { m.seen = true; mazeMsg("There he is!"); }
   if (s.leave && (s.leave -= dt) <= 0) { s.leave = 0; mazeBlink(); return; }
   const kd = Math.hypot(s.kx, s.kz);
   if (kd > 0.02) { const k = Math.min(1, dt * 9); for (let i = 0; i < 4; i++) { s.x += s.kx * k / 4; s.z += s.kz * k / 4; mazePush(s, 0.62); } s.kx *= 1 - k; s.kz *= 1 - k; } // knocked back
   else if (m.t > 4 && !s.warn) { // hunting: straight at you when he sees you, otherwise through the maze
-    let tx = m.x, tz = m.z; const v = sees ? 1.2 : 2;
+    let tx = m.x, tz = m.z; const rage = s.angry ? 1.25 : 1, v = (sees ? 1.6 : 2.7) * rage;
     if (!sees) { const df = mazeFlood(m.open, mazeCell(m.x, m.z)), c = mazeCell(s.x, s.z), i = c % MAZE_N, j = (c - i) / MAZE_N; let to = c; for (const [a, b] of mazeDirs) if (mazeIn(i + a, j + b)) { const q = mazeKey(i + a, j + b); if (m.open.has(c + ">" + q) && df[q] < df[to]) to = q; } [tx, tz] = mazeAt(to); const [hx, hz] = mazeAt(c); if (to !== c) { if (tx !== hx && Math.abs(s.z - hz) > 0.25) { tx = s.x; tz = hz; } else if (tz !== hz && Math.abs(s.x - hx) > 0.25) { tz = s.z; tx = hx; } } }
-    const gx = tx - s.x, gz = tz - s.z, g = Math.hypot(gx, gz); if (g > 0.05 && !(sees && d < 3)) { s.x += gx / g * Math.min(g, v * dt); s.z += gz / g * Math.min(g, v * dt); } mazePush(s, 0.62);
+    const gx = tx - s.x, gz = tz - s.z, g = Math.hypot(gx, gz); if (g > 0.05 && !(sees && d < 3)) { s.x += gx / g * Math.min(g, v * dt); s.z += gz / g * Math.min(g, v * dt); }
+    if (sees) { s.sway = (s.sway || 0) - dt; if (s.sway <= 0) { s.sway = 0.35 + Math.random() * 0.6; s.side = s.side > 0 ? -1 : 1; } const w = 1.7 * rage * s.side * dt; s.x += -dz / d * w; s.z += dx / d * w; } // dodges from side to side
+    mazePush(s, 0.62);
   }
   if (d < 1.1) { s.x -= dx / d * (1.1 - d); s.z -= dz / d * (1.1 - d); mazePush(s, 0.62); }
   // the unknown weapon
   s.clock -= dt;
   if (s.warn > 0) {
-    s.warn -= dt; if (s.warn <= 0) { s.warn = 0; s.clock = MAZE_EVERY;
+    s.warn -= dt; if (s.warn <= 0) { s.warn = 0; s.clock = MAZE_EVERY; s.leave = s.angry ? 0.6 : 1.1; // hit and run
       if (sees) { mazeMsg(`??? hit you! -${MAZE_HIT} HP`, 1.8); beep(70, 0.5, 0.1, "sawtooth"); beep(1400, 0.25, 0.025, "sine"); mazeHurt(MAZE_HIT); if (m.phase === "fight" && Math.random() < 0.5) mazeSay(MAZE_SAY.hit); }
       else { mazeMsg("It missed you!"); if (Math.random() < 0.5) mazeSay(MAZE_SAY.miss); } }
   } else if (s.clock <= MAZE_WARN && sees && !s.leave) { s.warn = MAZE_WARN; if (!m.told) { m.told = true; mazeMsg("He's about to attack! Hide!", 1.2); } [220, 262, 311, 370].forEach((q, i) => setTimeout(() => { if (maze) beep(q, 0.24, 0.05, "triangle"); }, i * 250)); }
